@@ -296,6 +296,13 @@
        BẢNG MÀU CHUẨN GIỐNG HỆT GOOGLE SHEETS BẢNG LỊCH TRỰC
        ========================================================= */
     .cell-CR { background: #ffff00 !important; color: #cc0000 !important; font-weight: 400; }
+    /* Riêng hàng Phan Duy Lâm (hàng 8) và Bùi Chí Trung (hàng 9): trực CR hiển thị nền trắng, chữ đen, nét mảnh */
+tbody tr:nth-child(8) .cell-CR,
+tbody tr:nth-child(9) .cell-CR {
+  background: #ffffff !important;
+  color: #000000 !important;
+  font-weight: 400 !important;
+}
     .cell-VP { background: #ffffff !important; color: #cc0000 !important; font-weight: 400; }
     .cell-NG { background: #9fc5e8 !important; color: #000000 !important; font-weight: 400; }
     .cell-H  { background: #b6d7a8 !important; color: #000000 !important; font-weight: 400; }
