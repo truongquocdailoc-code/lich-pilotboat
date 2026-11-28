@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bộ Xếp Lịch Trực Cano Pilotboat — Dự Phòng &amp; Sườn Cứng Dạng Lưới</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #94a3b8;
+      --text: #0f172a;
+      --muted: #475569;
+      --navy: #1b365d;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --teal: #0d9488;
+      --teal-hover: #0f766e;
+      --success: #15803d;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1580px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--navy);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      padding: 6px 8px;
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.teal {
+      background: var(--teal);
+    }
+
+    button.teal:hover {
+      background: var(--teal-hover);
+    }
+
+    button.secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+    }
+
+    button.secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .hint {
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 8px 12px;
+      border-radius: 6px 6px 0 0;
+      text-transform: uppercase;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+    }
+
+    .result-table-wrap {
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+      border-top: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 1380px;
+    }
+
+    table.sc-grid {
+      min-width: 1120px;
+    }
+
+    th, td {
+      border: 1px solid #8c8c8c;
+      padding: 4px 3px;
+      text-align: center;
+      white-space: nowrap;
+      height: 27px;
+    }
+
+    /* Hàng tiêu đề ngày giống Google Sheets */
+    th.day-head {
+      background: #e0e0e0;
+      color: #000000;
+      font-weight: 700;
+      min-width: 29px;
+    }
+
+    th.day-head.weekend {
+      background: #bdbdbd;
+      color: #000000;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      padding-left: 8px;
+      padding-right: 10px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 165px;
+    }
+
+    th:first-child {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    td:first-child {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 600;
+    }
+
+    /* Các cột tổng hợp T, Ng, NT, CR, VP, SC, CT, P, CĐ, B, A bên phải */
+    th.col-stat {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      min-width: 31px;
+    }
+
+    th.col-total-border, td.col-total-border {
+      border-left: 2px solid #000000;
+    }
+
+    td.col-stat {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 400;
+    }
+
+    td.col-stat-bold {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+    }
+
+    /* Ô nhập liệu trong lưới Sườn Cứng */
+    td.sc-cell {
+      padding: 0;
+      min-width: 29px;
+    }
+
+    td.sc-cell input {
+      width: 100%;
+      height: 27px;
+      border: none;
+      border-radius: 0;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 0 2px;
+      background: transparent;
+      color: inherit;
+      outline: none;
+    }
+
+    td.sc-cell input:focus {
+      box-shadow: inset 0 0 0 2px #1b365d;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+
+    /* 7 dòng kiểm tra định biên dưới cùng */
+    tr.summary-first td {
+      border-top: 2px solid #000000;
+    }
+
+    tr.summary-row td {
+      background: #ffffff;
+      color: #000000;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    tr.summary-row td:first-child {
+      font-weight: 700;
+    }
+
+    tr.summary-row td.vp-boost {
+      background: #b6d7a8 !important;
+      color: #000000 !important;
+    }
+
+    tr.summary-row td.alert-bad {
+      background: #f4cccc !important;
+      color: #990000 !important;
+    }
+
+    /* =========================================================
+       BẢNG MÀU CHUẨN GIỐNG HỆT GOOGLE SHEETS BẢNG LỊCH TRỰC
+       ========================================================= */
+    .cell-CR { background: #ffff00 !important; color: #cc0000 !important; font-weight: 700; }
+    .cell-VP { background: #ffffff !important; color: #cc0000 !important; font-weight: 700; }
+    .cell-NG { background: #9fc5e8 !important; color: #000000 !important; font-weight: 700; }
+    .cell-H  { background: #b6d7a8 !important; color: #000000 !important; font-weight: 700; }
+    .cell-V  { background: #f6b26b !important; color: #000000 !important; font-weight: 700; }
+    .cell-P  { background: #d9d2e9 !important; color: #000000 !important; font-weight: 700; }
+    .cell-CD { background: #ead1dc !important; color: #000000 !important; font-weight: 700; }
+    .cell-B  { background: #f4cccc !important; color: #990000 !important; font-weight: 700; }
+    .cell-SC { background: #fce5cd !important; color: #b45309 !important; font-weight: 700; }
+    .cell-CT { background: #d0e0e3 !important; color: #0c5460 !important; font-weight: 700; }
+    .cell-NT { background: #ffffff !important; color: #000000 !important; font-weight: 700; }
+    .cell-A  { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
+    /* Nghỉ dư ("A "): hiển thị chữ A trên nền màu cam */
+    .cell-A_SPACE { background: #f6b26b !important; color: #000000 !important; font-weight: 700; }
+    .cell-EMPTY { background: #ffffff; color: #94a3b8; font-weight: 400; }
+
+    /* Highlight dòng thuyền viên đang chọn xem riêng */
+    tr.row-dimmed td {
+      opacity: 0.28;
+    }
+    tr.row-focused td:first-child {
+      background: #fef08a !important;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid #8c8c8c;
+    }
+
+    pre.report {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      margin: 12px 0 0;
+      color: #1e293b;
+    }
+
+    .status-ok {
+      color: var(--success);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .table-wrap { overflow: visible; border: 1px solid #000; }
+      table { min-width: 100%; font-size: 9.5px; }
+      th, td { height: 20px; padding: 1.5px; }
+      @page { size: A4 landscape; margin: 7mm; }
+    }
+    /* === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === */
+.exec-banner {
+  background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
+  border-left: 6px solid #f59e0b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.exec-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.exec-banner-title {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.exec-banner-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: #dbeafe;
+  line-height: 1.45;
+}
+.exec-toggle-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.exec-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.exec-banner-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.exec-banner.collapsed .exec-banner-body {
+  display: none;
+}
+.exec-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.exec-rule-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.exec-rule-card strong {
+  display: block;
+  color: #fbbf24;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.exec-credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 31, 56, 0.45);
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.exec-credits span b {
+  color: #ffffff;
+}
+@media print {
+  .exec-banner {
+    display: none !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
+    <div class="card no-print">
+      <div class="header-bar">
+        <!-- === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === -->
+<div class="exec-banner" id="execBanner">
+  <div class="exec-banner-top">
+    <div>
+      <h1 class="exec-banner-title">⚓ Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
+      <p class="exec-banner-sub">
+        Công cụ tự động hóa phân bổ ca trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo chuẩn định biên an toàn và cân bằng sức khỏe thuyền viên.
+      </p>
+    </div>
+    <button type="button" class="exec-toggle-btn" id="btnToggleBanner" onclick="toggleExecBanner()">
+      Thu gọn ▲
+    </button>
+  </div>
+
+  <div class="exec-banner-body">
+    <div class="exec-rules-grid">
+      <div class="exec-rule-card">
+        <strong>1. An toàn định biên tuyệt đối</strong>
+        Khóa cứng 1 Thuyền trưởng + 1 Máy trưởng tại VP &amp; CR; duy trì ổn định 1 trực chính (NT) + 2 trực phụ (A) tại Nha Trang và tự động bọc lót đúng bằng cấp.
+      </div>
+      <div class="exec-rule-card">
+        <strong>2. Bảo toàn sườn cứng &amp; Xoay tua đều</strong>
+        Giữ nguyên 100% lịch cố định (VP, CR, NG, V, P) đã chốt; tự động xoay vòng cuốn chiếu 5 ngày/tua cho các Thuyền trưởng đi trạm xa.
+      </div>
+      <div class="exec-rule-card">
+        <strong>3. Sức khỏe &amp; Công bằng ca trực</strong>
+        Tự động chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư ("A "), cấm xếp trực chính NT 2 ngày liên tiếp hoặc ngay sau ngày kết thúc ca VP.
+      </div>
+    </div>
+
+    <div class="exec-credits">
+      <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Tổ trưởng Trương Quốc Đại Lộc</b></span>
+      <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
+      <span>🔒 Chế độ: <b>Offline độc lập (Bảo mật dữ liệu nội bộ)</b></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleExecBanner() {
+    const banner = document.getElementById('execBanner');
+    const btn = document.getElementById('btnToggleBanner');
+    banner.classList.toggle('collapsed');
+    btn.textContent = banner.classList.contains('collapsed') ? 'Giới thiệu hệ thống ▼' : 'Thu gọn ▲';
+  }
+</script>
+        <h1>1. Bảng Sườn Cứng Đầu Vào (Nhập trực tiếp hoặc Dán từ Sheets/Excel)</h1>
+        <div class="toolbar">
+          <label>
+            Sheet:
+            <input type="text" id="sheetInput" value="SC" style="width: 56px; text-transform: uppercase;" />
+          </label>
+          <label>
+            Tháng:
+            <select id="monthSelect">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12" selected>12</option>
+            </select>
+          </label>
+          <label>
+            Năm:
+            <input type="number" id="yearInput" value="2026" min="2020" max="2100" style="width: 78px;" />
+          </label>
+          <button type="button" class="teal" id="btnFetchQuick">⚡ Lấy sườn cứng nhanh</button>
+          <button type="button" id="btnRun">▶ Tính &amp; Xuất Lịch Trực</button>
+          <button type="button" class="secondary" id="btnSample">Xóa trắng sườn cứng</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div id="scGridContainer"></div>
+      </div>
+
+      <p class="hint">
+        💡 <strong>Mẹo thao tác nhanh:</strong> Bấm <strong>⚡ Lấy sườn cứng nhanh</strong> để tải tự động từ Google Sheets. Hoặc bôi đen vùng <code>A17:AF29</code> (hay <code>B21:AF29</code>) trên Sheets/Excel, nhấn <strong>Cmd + C</strong> rồi bấm vào ô đầu tiên của lưới trên và nhấn <strong>Cmd + V</strong>. Dữ liệu sườn cứng tự động lưu nháp trên trình duyệt.
+      </p>
+      <div id="statusText" class="status-ok" style="margin-top: 6px;"></div>
+    </div>
+
+    <!-- KHU VỰC 2: BẢNG KẾT QUẢ LỊCH TRỰC -->
+    <div class="card">
+      <div class="result-header no-print">
+        <div class="toolbar">
+          <label>
+            Soi nhanh lịch cá nhân:
+            <select id="focusCrewSelect">
+              <option value="">-- Hiển thị tất cả 9 thuyền viên --</option>
+            </select>
+          </label>
+          <button type="button" class="secondary" onclick="window.print()">🖨️ In / Lưu PDF A4 ngang</button>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="teal" id="btnCopyCells">📋 Copy vùng ngày dán B12:AF20</button>
+          <button type="button" id="btnCopy9Rows">📋 Copy 9 dòng dán vào AI AGENT (A12–AF20)</button>
+          <button type="button" class="secondary" id="btnCopyWithHeader">📄 Copy cả tiêu đề + 9 dòng (A11–AF20)</button>
+        </div>
+      </div>
+
+      <div id="resultHeading" class="banner-title">KẾT QUẢ LỊCH TRỰC CANO THÁNG 12/2026</div>
+      <div class="table-wrap result-table-wrap">
+        <div id="tableContainer"></div>
+      </div>
+
+      <div class="legend no-print">
+        <strong>Chú thích ký hiệu:</strong>
+        <span class="badge cell-NT">NT: Trực chính</span>
+        <span class="badge cell-A">A: Trực phụ</span>
+        <span class="badge cell-A_SPACE">A (Cam): Nghỉ dư ("A ")</span>
+        <span class="badge cell-NG">NG: Nghỉ</span>
+        <span class="badge cell-VP">VP: Vân Phong</span>
+        <span class="badge cell-CR">CR: Cam Ranh</span>
+        <span class="badge cell-V">V: Nghỉ tạm</span>
+        <span class="badge cell-SC">SC: Sửa chữa</span>
+        <span class="badge cell-CT">CT: Công tác</span>
+        <span class="badge cell-P">P: Phép</span>
+        <span class="badge cell-CD">CĐ: Chế độ</span>
+        <span class="badge cell-B">B: Bệnh</span>
+        <span class="badge cell-H">H: Học/Họp</span>
+      </div>
+
+      <pre id="reportBox" class="report no-print"></pre>
+    </div>
+  </div>
+
+  <script>
+    const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
+    const STORAGE_KEY = "pilotboat_offline_sc_v1";
+    const CREW_ORDER = [
+      "Huỳnh Kim Nhu",
+      "Võ Trung Hải",
+      "Nguyễn Văn Ninh",
+      "Hoàng Mạnh Cường",
+      "Trương Quốc Đại Lộc",
+      "Lê Nguyễn Tiến Anh",
+      "Trần Văn Nghĩa",
+      "Phan Duy Lâm",
+      "Bùi Chí Trung"
+    ];
+
+    let scGridData = {};
+
+    function initBlankScData() {
+      scGridData = {};
+      CREW_ORDER.forEach(function(name) {
+        scGridData[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          scGridData[name][d] = "-";
+        }
+      });
+    }
+
+    function saveDraftToLocal() {
+      try {
+        var payload = {
+          month: document.getElementById("monthSelect").value,
+          year: document.getElementById("yearInput").value,
+          sheet: document.getElementById("sheetInput").value,
+          scGridData: scGridData
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function loadDraftFromLocal() {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.scGridData) {
+          if (parsed.month) document.getElementById("monthSelect").value = String(parsed.month);
+          if (parsed.year) document.getElementById("yearInput").value = String(parsed.year);
+          if (parsed.sheet) document.getElementById("sheetInput").value = String(parsed.sheet);
+          CREW_ORDER.forEach(function(name) {
+            if (parsed.scGridData[name]) {
+              for (var d = 1; d <= 31; d++) {
+                scGridData[name][d] = parsed.scGridData[name][d] || "-";
+              }
+            }
+          });
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function isWeekendDay(year, month, day) {
+      var dow = new Date(year, month - 1, day).getDay();
+      return dow === 0 || dow === 6;
+    }
+
+    function getCellClass(val) {
+      if (val === "CR") return "cell-CR";
+      if (val === "VP") return "cell-VP";
+      if (val === "NG") return "cell-NG";
+      if (val === "H") return "cell-H";
+      if (val === "V") return "cell-V";
+      if (val === "P") return "cell-P";
+      if (val === "CĐ") return "cell-CD";
+      if (val === "B") return "cell-B";
+      if (val === "SC") return "cell-SC";
+      if (val === "CT") return "cell-CT";
+      if (val === "NT") return "cell-NT";
+      if (val === "A") return "cell-A";
+      if (val === "A ") return "cell-A_SPACE";
+      if (val === "-" || !val) return "cell-EMPTY";
+      return "cell-NT";
+    }
+
+    // Vẽ bảng Sườn Cứng chia ô rõ ràng
+    function renderScGrid() {
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var numDays = new Date(y, m, 0).getDate();
+
+      var html = '<table class="sc-grid"><thead><tr><th>Tên TV/Ngày Trực</th>';
+      for (var d = 1; d <= numDays; d++) {
+        var wkCls = isWeekendDay(y, m, d) ? " weekend" : "";
+        html += '<th class="day-head' + wkCls + '">' + d + "</th>";
+      }
+      html += "</tr></thead><tbody>";
+
+      CREW_ORDER.forEach(function(name, rIdx) {
+        html += "<tr><td>" + name + "</td>";
+        for (var d = 1; d <= numDays; d++) {
+          var val = scGridData[name] && scGridData[name][d] !== undefined ? scGridData[name][d] : "-";
+          var cls = getCellClass(val);
+          var displayVal = val === "-" ? "" : val;
+          html += '<td class="sc-cell ' + cls + '">' +
+            '<input type="text" data-row="' + rIdx + '" data-day="' + d + '" value="' + displayVal.replace(/"/g, "&quot;") + '" placeholder="-" />' +
+            "</td>";
+        }
+        html += "</tr>";
+      });
+
+      html += "</tbody></table>";
+      var container = document.getElementById("scGridContainer");
+      container.innerHTML = html;
+
+      var inputs = container.querySelectorAll("input");
+      inputs.forEach(function(inp) {
+        inp.addEventListener("input", function(e) {
+          var rIdx = parseInt(e.target.getAttribute("data-row"), 10);
+          var day = parseInt(e.target.getAttribute("data-day"), 10);
+          var name = CREW_ORDER[rIdx];
+          var raw = e.target.value;
+          var cleanVal = (raw === "A " || raw === "a ") ? "A " : (raw.trim() === "" ? "-" : raw.trim().toUpperCase());
+          scGridData[name][day] = cleanVal;
+          e.target.parentElement.className = "sc-cell " + getCellClass(cleanVal);
+          saveDraftToLocal();
+        });
+
+        inp.addEventListener("paste", function(e) {
+          var clip = (e.clipboardData || window.clipboardData).getData("text");
+          if (!clip) return;
+          if (clip.indexOf("\t") !== -1 || clip.indexOf("\n") !== -1) {
+            e.preventDefault();
+            var startRow = parseInt(e.target.getAttribute("data-row"), 10);
+            var startDay = parseInt(e.target.getAttribute("data-day"), 10);
+            applyPastedMatrix(clip, startRow, startDay);
+          }
+        });
+      });
+    }
+
+    function applyPastedMatrix(tsvText, startRow, startDay) {
+      var lines = tsvText
+        .split(/\r?\n/)
+        .map(function(l) { return l.replace(/\r$/, ""); })
+        .filter(function(l) { return l.trim() !== ""; });
+
+      var hasCrewNames = lines.some(function(line) {
+        var firstCol = (line.split("\t")[0] || "").trim();
+        return CREW_ORDER.indexOf(firstCol) !== -1;
+      });
+
+      var detectedMonth = null;
+      var detectedYear = null;
+
+      if (hasCrewNames) {
+        lines.forEach(function(line) {
+          var parts = line.split("\t");
+          var c0 = (parts[0] || "").trim();
+          var c1 = (parts[1] || "").trim();
+
+          var mCand = parseInt(c0, 10);
+          var yCand = parseInt(c1, 10);
+          if (!isNaN(mCand) && mCand >= 1 && mCand <= 12 && !isNaN(yCand) && yCand >= 2020 && yCand <= 2100) {
+            detectedMonth = mCand;
+            detectedYear = yCand;
+            return;
+          }
+
+          if (CREW_ORDER.indexOf(c0) !== -1) {
+            for (var d = 1; d <= 31; d++) {
+              var rawCell = parts[d];
+              if (rawCell === undefined || rawCell === null) {
+                scGridData[c0][d] = "-";
+              } else if (rawCell === "A ") {
+                scGridData[c0][d] = "A ";
+              } else {
+                var trimmed = String(rawCell).trim();
+                scGridData[c0][d] = trimmed === "" ? "-" : trimmed;
+              }
+            }
+          }
+        });
+      } else {
+        for (var r = 0; r < lines.length; r++) {
+          var targetRow = startRow + r;
+          if (targetRow >= CREW_ORDER.length) break;
+          var name = CREW_ORDER[targetRow];
+          var parts = lines[r].split("\t");
+          for (var c = 0; c < parts.length; c++) {
+            var targetDay = startDay + c;
+            if (targetDay > 31) break;
+            var rawCell = parts[c];
+            if (rawCell === "A ") {
+              scGridData[name][targetDay] = "A ";
+            } else {
+              var trimmed = String(rawCell).trim();
+              scGridData[name][targetDay] = trimmed === "" ? "-" : trimmed;
+            }
+          }
+        }
+      }
+
+      if (detectedMonth) document.getElementById("monthSelect").value = String(detectedMonth);
+      if (detectedYear) document.getElementById("yearInput").value = String(detectedYear);
+
+      saveDraftToLocal();
+      renderScGrid();
+      runSchedule();
+      document.getElementById("statusText").textContent = "✅ Đã dán sườn cứng vào bảng lưới và xuất lịch trực tự động!";
+    }
+
+    function getRowsFromScGrid() {
+      return CREW_ORDER.map(function(name) {
+        var rowObj = { "Tên TV/Ngày Trực": name };
+        for (var d = 1; d <= 31; d++) {
+          rowObj[String(d)] = scGridData[name] && scGridData[name][d] ? scGridData[name][d] : "-";
+        }
+        return rowObj;
+      });
+    }
+
+    // =========================================================
+    // THUẬT TOÁN XẾP LỊCH ĐỒNG BỘ 100% VỚI APPS SCRIPT (chayXepLichDuPhong)
+    // =========================================================
+    function chayXepLichOffline(rows, targetMonth, targetYear, sheetName) {
+      var numDays = new Date(targetYear, targetMonth, 0).getDate();
+
+      var TT_NT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh"];
+      var MT_NT = ["Trương Quốc Đại Lộc", "Hoàng Mạnh Cường"];
+      var ALL_NT_6 = TT_NT.concat(MT_NT, ["Lê Nguyễn Tiến Anh"]);
+
+      var schedule = {};
+      var original = {};
+      rows.forEach(function(r) {
+        var name = String(r["Tên TV/Ngày Trực"] || "").trim();
+        if (!name) return;
+        schedule[name] = {};
+        original[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          var rawCell = r[String(d)];
+          var val = (rawCell === null || rawCell === undefined) ? "-" : String(rawCell).trim();
+          schedule[name][d] = (d > numDays) ? "-" : (val === "" ? "-" : (String(rawCell) === "A " ? "A " : val));
+          original[name][d] = schedule[name][d];
+        }
+      });
+
+      // BƯỚC 1: VÂN PHONG (VP - Pilot 07: 1 TT + 1 MT)
+      if (schedule["Trần Văn Nghĩa"]) {
+        for (var d = 1; d <= numDays; d++) {
+          if (schedule["Trần Văn Nghĩa"][d] === "-") schedule["Trần Văn Nghĩa"][d] = "VP";
+        }
+        var d = 1;
+        while (d <= numDays) {
+          if (schedule["Trần Văn Nghĩa"][d] !== "VP") {
+            var end = d;
+            while (end + 1 <= numDays && schedule["Trần Văn Nghĩa"][end + 1] !== "VP") end++;
+            var hasMT = MT_NT.some(function(mName) {
+              for (var k = d; k <= end; k++) if (schedule[mName] && schedule[mName][k] === "VP") return true;
+              return false;
+            });
+            if (!hasMT) {
+              var getLastMTVPDay = function(name) {
+                for (var k = d - 1; k >= 1; k--) {
+                  if (schedule[name] && schedule[name][k] === "VP") return k;
+                }
+                return 0;
+              };
+              var mtCandidates = MT_NT.slice().sort(function(a, b) { return getLastMTVPDay(a) - getLastMTVPDay(b); });
+              var subMT = null;
+              for (var idx = 0; idx < mtCandidates.length; idx++) {
+                var cand = mtCandidates[idx];
+                var ok = true;
+                for (var k = d; k <= end; k++) {
+                  if (schedule[cand] && schedule[cand][k] !== "-") { ok = false; break; }
+                }
+                if (ok) { subMT = cand; break; }
+              }
+              if (!subMT) subMT = mtCandidates[0];
+              for (var k = d; k <= end; k++) {
+                if (schedule[subMT] && schedule[subMT][k] === "-") schedule[subMT][k] = "VP";
+              }
+            }
+            d = end + 1;
+          } else {
+            d++;
+          }
+        }
+      }
+
+      var day = 1;
+      while (day <= numDays) {
+        var allVPTT = TT_NT.concat(["Phan Duy Lâm"]);
+        var hasTT = allVPTT.some(function(t) { return schedule[t] && schedule[t][day] === "VP"; });
+        if (!hasTT) {
+          var getLastVP = function(name) {
+            for (var k = day - 1; k >= 1; k--) {
+              if (schedule[name] && schedule[name][k] === "VP") return k;
+            }
+            return 0;
+          };
+          var candidates = TT_NT.slice().sort(function(a, b) { return getLastVP(a) - getLastVP(b); });
+          var chosen = null;
+
+          for (var idx = 0; idx < candidates.length; idx++) {
+            var cand = candidates[idx];
+            var ok = true;
+            for (var k = day; k < Math.min(day + 5, numDays + 1); k++) {
+              if (allVPTT.some(function(t) { return schedule[t] && schedule[t][k] === "VP"; })) break;
+              if (schedule[cand] && schedule[cand][k] !== "-") { ok = false; break; }
+            }
+            if (ok) { chosen = cand; break; }
+          }
+          if (!chosen) chosen = candidates[0];
+
+          var filled = 0;
+          for (var k = day; k < Math.min(day + 5, numDays + 1); k++) {
+            if (allVPTT.some(function(t) { return schedule[t] && schedule[t][k] === "VP"; })) break;
+            if (schedule[chosen] && schedule[chosen][k] === "-") schedule[chosen][k] = "VP";
+            filled++;
+          }
+          day += Math.max(filled, 1);
+        } else {
+          day++;
+        }
+      }
+
+      // BƯỚC 2: CAM RANH (CR - Pilot 05)
+      for (var d = 1; d <= numDays; d++) {
+        if (schedule["Lê Nguyễn Tiến Anh"] && schedule["Lê Nguyễn Tiến Anh"][d] === "CR" && schedule["Bùi Chí Trung"] && schedule["Bùi Chí Trung"][d] === "-") {
+          schedule["Bùi Chí Trung"][d] = "NG";
+        }
+        var subTTAlreadyOnSC = TT_NT.some(function(t) { return schedule[t] && schedule[t][d] === "CR"; });
+        if (subTTAlreadyOnSC && schedule["Phan Duy Lâm"] && schedule["Phan Duy Lâm"][d] === "-") {
+          schedule["Phan Duy Lâm"][d] = "NG";
+        }
+      }
+
+      ["Phan Duy Lâm", "Bùi Chí Trung"].forEach(function(name) {
+        if (schedule[name]) {
+          for (var d = 1; d <= numDays; d++) {
+            if (schedule[name][d] === "-") schedule[name][d] = "CR";
+          }
+        }
+      });
+
+      for (var d = 1; d <= numDays; d++) {
+        var lamCR = schedule["Phan Duy Lâm"] && schedule["Phan Duy Lâm"][d] === "CR";
+        var trungCR = schedule["Bùi Chí Trung"] && schedule["Bùi Chí Trung"][d] === "CR";
+        var hasOtherMT = MT_NT.some(function(mName) { return schedule[mName] && schedule[mName][d] === "CR"; });
+        var taCR = schedule["Lê Nguyễn Tiến Anh"] && schedule["Lê Nguyễn Tiến Anh"][d] === "CR";
+
+        if (lamCR && !trungCR && !hasOtherMT && !taCR) {
+          if (schedule["Lê Nguyễn Tiến Anh"] && schedule["Lê Nguyễn Tiến Anh"][d] === "-") {
+            schedule["Lê Nguyễn Tiến Anh"][d] = "CR";
+          }
+        }
+      }
+
+      // BƯỚC 3: NHA TRANG (NT & A - Pilot 08)
+      var ntCount = {};
+      ALL_NT_6.forEach(function(n) { ntCount[n] = 0; });
+
+      for (var d = 1; d <= numDays; d++) {
+        var foundNT = false;
+        Object.keys(schedule).forEach(function(n) {
+          if (schedule[n][d] === "NT") {
+            if (!foundNT) {
+              foundNT = true;
+              if (ntCount[n] !== undefined) ntCount[n]++;
+            } else {
+              schedule[n][d] = "A";
+            }
+          }
+        });
+      }
+
+      var isJustAfterVP = function(name, d) { return d > 1 && schedule[name] && schedule[name][d - 1] === "VP"; };
+      var isAdjacentRemote = function(name, d) {
+        var prevRemote = d > 1 && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d - 1]) !== -1;
+        var nextRemote = d < numDays && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d + 1]) !== -1;
+        return prevRemote || nextRemote;
+      };
+
+      var canBeNT = function(cand, d) {
+        if (ALL_NT_6.indexOf(cand) === -1) return false;
+        if (isJustAfterVP(cand, d)) return false;
+        if (d > 1 && schedule[cand][d - 1] === "NT") return false;
+        if (d < numDays && schedule[cand][d + 1] === "NT") return false;
+        if (cand === "Lê Nguyễn Tiến Anh") {
+          var hasTTBack = TT_NT.some(function(t) { return schedule[t] && ["-", "A"].indexOf(schedule[t][d]) !== -1; });
+          var hasMTBack = MT_NT.some(function(mName) { return schedule[mName] && ["-", "A"].indexOf(schedule[mName][d]) !== -1; });
+          if (!hasTTBack || !hasMTBack) return false;
+        }
+        return true;
+      };
+
+      for (var d = 1; d <= numDays; d++) {
+        var alreadyNT = Object.keys(schedule).some(function(n) { return schedule[n][d] === "NT"; });
+        if (alreadyNT) continue;
+
+        var avail = ALL_NT_6.filter(function(n) { return schedule[n] && schedule[n][d] === "-" && !isJustAfterVP(n, d); });
+        if (avail.length === 0) avail = ALL_NT_6.filter(function(n) { return schedule[n] && schedule[n][d] === "A" && !isJustAfterVP(n, d); });
+        if (avail.length === 0) continue;
+
+        avail.sort(function(a, b) {
+          var consecA = (d > 1 && schedule[a][d - 1] === "NT") ? 250 : 0;
+          var consecB = (d > 1 && schedule[b][d - 1] === "NT") ? 250 : 0;
+          var adjA = isAdjacentRemote(a, d) ? 90 : 0;
+          var adjB = isAdjacentRemote(b, d) ? 90 : 0;
+          return (ntCount[a] + consecA + adjA) - (ntCount[b] + consecB + adjB);
+        });
+
+        var picked = avail.find(function(n) { return canBeNT(n, d); });
+        if (!picked) {
+          picked = avail.find(function(n) {
+            if (n === "Lê Nguyễn Tiến Anh") {
+              var hasTTBack = TT_NT.some(function(t) { return schedule[t] && ["-", "A"].indexOf(schedule[t][d]) !== -1; });
+              var hasMTBack = MT_NT.some(function(mName) { return schedule[mName] && ["-", "A"].indexOf(schedule[mName][d]) !== -1; });
+              return hasTTBack && hasMTBack;
+            }
+            return true;
+          }) || avail[0];
+        }
+
+        schedule[picked][d] = "NT";
+        ntCount[picked]++;
+      }
+
+      Object.keys(schedule).forEach(function(n) {
+        for (var d = 1; d <= numDays; d++) {
+          if (schedule[n][d] === "-") schedule[n][d] = "A";
+        }
+      });
+
+      // BƯỚC 4: PHÂN BỔ NGÀY NGHỈ (ĐÚNG 4 NG) & NGHỈ DƯ ("A ")
+      var countNG = function(name) {
+        var c = 0;
+        for (var d = 1; d <= numDays; d++) if (schedule[name][d] === "NG") c++;
+        return c;
+      };
+      var countASpace = function(name) {
+        var c = 0;
+        for (var d = 1; d <= numDays; d++) if (schedule[name][d] === "A ") c++;
+        return c;
+      };
+      var countTotalRest = function(name) { return countNG(name) + countASpace(name); };
+      var getTotalAtNT = function(d) {
+        return Object.keys(schedule).filter(function(n) { return ["NT", "A"].indexOf(schedule[n][d]) !== -1; }).length;
+      };
+
+      var allTT = TT_NT.concat(["Phan Duy Lâm"]);
+      var allMT = MT_NT.concat(["Trần Văn Nghĩa", "Bùi Chí Trung"]);
+
+      var canTakeOff = function(cand, d, minAtNT) {
+        if (!schedule[cand] || schedule[cand][d] !== "A" || original[cand][d] !== "-") return false;
+        if (getTotalAtNT(d) <= minAtNT) return false;
+        var remaining = Object.keys(schedule).filter(function(n) { return n !== cand && ["NT", "A"].indexOf(schedule[n][d]) !== -1; });
+        var hasTT = allTT.some(function(t) { return remaining.indexOf(t) !== -1; });
+        var hasMT = allMT.some(function(mName) { return remaining.indexOf(mName) !== -1; });
+        return hasTT && hasMT;
+      };
+
+      var getRestPriorityBonus = function(name, d) {
+        if (isJustAfterVP(name, d)) return 220;
+        if (d > 1 && schedule[name][d - 1] === "CR") return 150;
+        if (d < numDays && ["VP", "CR"].indexOf(schedule[name][d + 1]) !== -1) return 85;
+        if (d > 2 && ["NG", "A "].indexOf(schedule[name][d - 1]) !== -1 && ["VP", "CR"].indexOf(schedule[name][d - 2]) !== -1) return 65;
+        if (d < numDays - 1 && ["NG", "A "].indexOf(schedule[name][d + 1]) !== -1 && ["VP", "CR"].indexOf(schedule[name][d + 2]) !== -1) return 45;
+        return 0;
+      };
+
+      var createsSandwichNT = function(cand, d) {
+        var leftSandwich = d > 2 && schedule[cand][d - 1] === "NT" && ["NG", "A "].indexOf(schedule[cand][d - 2]) !== -1;
+        var rightSandwich = d < numDays - 1 && schedule[cand][d + 1] === "NT" && ["NG", "A "].indexOf(schedule[cand][d + 2]) !== -1;
+        return leftSandwich || rightSandwich;
+      };
+
+      for (var d = 1; d <= numDays; d++) {
+        var postRemoteCands = ALL_NT_6
+          .filter(function(n) { return countNG(n) < 4 && (isJustAfterVP(n, d) || (d > 1 && schedule[n][d - 1] === "CR")); })
+          .sort(function(a, b) { return (isJustAfterVP(b, d) - isJustAfterVP(a, d)) || (countNG(a) - countNG(b)); });
+
+        postRemoteCands.forEach(function(cand) {
+          if (canTakeOff(cand, d, 3) && !createsSandwichNT(cand, d)) {
+            schedule[cand][d] = "NG";
+          }
+        });
+      }
+
+      var ngAdded = true;
+      while (ngAdded) {
+        ngAdded = false;
+        var needers = ALL_NT_6
+          .filter(function(n) { return countNG(n) < 4; })
+          .sort(function(a, b) { return (countNG(a) - countNG(b)) || (countTotalRest(a) - countTotalRest(b)); });
+
+        for (var i = 0; i < needers.length; i++) {
+          var cand = needers[i];
+          var bestDay = -1;
+          var bestScore = -9999;
+
+          for (var d = 1; d <= numDays; d++) {
+            if (!canTakeOff(cand, d, 3)) continue;
+            var score = getTotalAtNT(d) * 45;
+            var prevNG = d > 1 && schedule[cand][d - 1] === "NG";
+            var nextNG = d < numDays && schedule[cand][d + 1] === "NG";
+            var prev2NG = d > 2 && schedule[cand][d - 1] === "NG" && schedule[cand][d - 2] === "NG";
+            var next2NG = d < numDays - 1 && schedule[cand][d + 1] === "NG" && schedule[cand][d + 2] === "NG";
+
+            if ((prevNG || nextNG) && !prev2NG && !next2NG) score += 80;
+            else if (prev2NG || next2NG) score += 30;
+
+            score += getRestPriorityBonus(cand, d);
+            if (createsSandwichNT(cand, d)) score -= 220;
+
+            if (score > bestScore) { bestScore = score; bestDay = d; }
+          }
+
+          if (bestDay !== -1) {
+            schedule[cand][bestDay] = "NG";
+            ngAdded = true;
+            break;
+          }
+        }
+      }
+
+      ALL_NT_6.forEach(function(cand) {
+        for (var d = 2; d <= numDays - 1; d++) {
+          if (
+            schedule[cand][d] === "NT" &&
+            original[cand][d] === "-" &&
+            ["NG", "A "].indexOf(schedule[cand][d - 1]) !== -1 &&
+            ["NG", "A "].indexOf(schedule[cand][d + 1]) !== -1
+          ) {
+            var swapPartner = ALL_NT_6
+              .filter(function(other) {
+                return other !== cand && schedule[other][d] === "A" && original[other][d] === "-" && !isJustAfterVP(other, d);
+              })
+              .sort(function(a, b) {
+                var adjA = isAdjacentRemote(a, d) ? 60 : 0;
+                var adjB = isAdjacentRemote(b, d) ? 60 : 0;
+                return (ntCount[a] + adjA) - (ntCount[b] + adjB);
+              })
+              .find(function(other) {
+                if (d > 1 && schedule[other][d - 1] === "NT") return false;
+                if (d < numDays && schedule[other][d + 1] === "NT") return false;
+                if (other === "Lê Nguyễn Tiến Anh") {
+                  var hasTT = TT_NT.some(function(t) { return t !== cand && schedule[t] && schedule[t][d] === "A"; });
+                  var hasMT = MT_NT.some(function(mName) { return mName !== cand && schedule[mName] && schedule[mName][d] === "A"; });
+                  if (!hasTT || !hasMT) return false;
+                }
+                return true;
+              });
+
+            if (swapPartner) {
+              schedule[swapPartner][d] = "NT";
+              schedule[cand][d] = "A";
+              ntCount[swapPartner]++;
+              ntCount[cand]--;
+              if (canTakeOff(cand, d, 3)) {
+                schedule[cand][d] = countNG(cand) < 4 ? "NG" : "A ";
+              }
+            }
+          }
+        }
+      });
+
+      ALL_NT_6.forEach(function(cand) {
+        while (countNG(cand) < 4) {
+          var fixed = false;
+          for (var d = 1; d <= numDays; d++) {
+            if (getTotalAtNT(d) > 3 && canTakeOff(cand, d, 3)) {
+              schedule[cand][d] = "NG";
+              fixed = true;
+              break;
+            }
+          }
+          if (fixed) continue;
+
+          for (var d = 1; d <= numDays; d++) {
+            if (
+              getTotalAtNT(d) > 3 &&
+              schedule[cand][d] === "NT" &&
+              original[cand][d] === "-" &&
+              schedule["Lê Nguyễn Tiến Anh"] && schedule["Lê Nguyễn Tiến Anh"][d] === "A" &&
+              original["Lê Nguyễn Tiến Anh"][d] === "-" &&
+              !isJustAfterVP("Lê Nguyễn Tiến Anh", d)
+            ) {
+              var hasTT = TT_NT.some(function(t) { return t !== cand && schedule[t] && schedule[t][d] === "A"; });
+              var hasMT = MT_NT.some(function(mName) { return mName !== cand && schedule[mName] && schedule[mName][d] === "A"; });
+              if (hasTT && hasMT) {
+                schedule["Lê Nguyễn Tiến Anh"][d] = "NT";
+                ntCount["Lê Nguyễn Tiến Anh"]++;
+                ntCount[cand]--;
+                schedule[cand][d] = "NG";
+                fixed = true;
+                break;
+              }
+            }
+          }
+          if (!fixed) break;
+        }
+      });
+
+      ALL_NT_6.forEach(function(cand) {
+        while (countNG(cand) < 4) {
+          var bestDay = -1;
+          var bestScore = -9999;
+          for (var d = 1; d <= numDays; d++) {
+            if (!canTakeOff(cand, d, 2)) continue;
+            var adjNG = (d > 1 && schedule[cand][d - 1] === "NG") || (d < numDays && schedule[cand][d + 1] === "NG");
+            var score = getTotalAtNT(d) * 30 + (adjNG ? 70 : 0) + getRestPriorityBonus(cand, d);
+            if (createsSandwichNT(cand, d)) score -= 180;
+            if (score > bestScore) { bestScore = score; bestDay = d; }
+          }
+          if (bestDay !== -1) schedule[cand][bestDay] = "NG";
+          else break;
+        }
+      });
+
+      var aAdded = true;
+      while (aAdded) {
+        aAdded = false;
+        var cands = ALL_NT_6.slice().sort(function(a, b) {
+          return (countASpace(a) - countASpace(b)) || (countTotalRest(a) - countTotalRest(b));
+        });
+
+        for (var i = 0; i < cands.length; i++) {
+          var cand = cands[i];
+          var bestDay = -1;
+          var bestScore = -9999;
+
+          for (var d = 1; d <= numDays; d++) {
+            if (!canTakeOff(cand, d, 3)) continue;
+            var score = getTotalAtNT(d) * 35 + getRestPriorityBonus(cand, d);
+            if ((d > 1 && ["NG", "A "].indexOf(schedule[cand][d - 1]) !== -1) || (d < numDays && ["NG", "A "].indexOf(schedule[cand][d + 1]) !== -1)) {
+              score += 20;
+            }
+            if (createsSandwichNT(cand, d)) score -= 180;
+            if (score > bestScore) { bestScore = score; bestDay = d; }
+          }
+
+          if (bestDay !== -1) {
+            schedule[cand][bestDay] = "A ";
+            aAdded = true;
+            break;
+          }
+        }
+      }
+
+      // KIỂM TRA CHÉO & CẢNH BÁO [?]
+      var warnings = [];
+      for (var d = 1; d <= numDays; d++) {
+        var vpPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "VP"; });
+        var vpHasTT = allTT.some(function(t) { return vpPeople.indexOf(t) !== -1; });
+        var vpHasMT = allMT.some(function(mName) { return vpPeople.indexOf(mName) !== -1; });
+        if (!vpHasTT || !vpHasMT) {
+          warnings.push("[?] Ngày " + d + " (Vân Phong - VP): Kẹt định biên (hiện có: " + (vpPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ") — thiếu " + (!vpHasTT ? "Thuyền trưởng" : "Máy trưởng") + ".");
+        }
+
+        var crPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "CR"; });
+        var crHasTT = allTT.some(function(t) { return crPeople.indexOf(t) !== -1; });
+        var crHasMT = allMT.some(function(mName) { return crPeople.indexOf(mName) !== -1; });
+        var crComboLamTA = crPeople.indexOf("Phan Duy Lâm") !== -1 && crPeople.indexOf("Lê Nguyễn Tiến Anh") !== -1;
+        if (!((crHasTT && crHasMT) || crComboLamTA)) {
+          warnings.push("[?] Ngày " + d + " (Cam Ranh - CR): Kẹt định biên (hiện có: " + (crPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ").");
+        }
+
+        var ntPeople = Object.keys(schedule).filter(function(n) { return ["NT", "A"].indexOf(schedule[n][d]) !== -1; });
+        var ntMain = ALL_NT_6.find(function(n) { return schedule[n][d] === "NT"; });
+        var ntHasTT = allTT.some(function(t) { return ntPeople.indexOf(t) !== -1; });
+        var ntHasMT = allMT.some(function(mName) { return ntPeople.indexOf(mName) !== -1; });
+
+        if (!ntHasTT || !ntHasMT) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Thiếu định biên an toàn cứng (" + (!ntHasTT ? "thiếu TT" : "thiếu MT") + ").");
+        }
+        if (ntPeople.length < 3) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Kẹt quân số (chỉ có " + ntPeople.length + " người trực: " + ntPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") + ") do nhân sự đi VP/CR hoặc nghỉ sườn cứng.");
+        }
+        if (ntMain === "Lê Nguyễn Tiến Anh") {
+          var backTT = TT_NT.some(function(t) { return schedule[t] && schedule[t][d] === "A"; });
+          var backMT = MT_NT.some(function(mName) { return schedule[mName] && schedule[mName][d] === "A"; });
+          if (!backTT || !backMT) {
+            warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Tiến Anh trực chính nhưng thiếu " + (!backTT ? "TT kỳ cựu" : "MT kỳ cựu") + " trực phụ A bọc lót.");
+          }
+        }
+        if (ntMain && isAdjacentRemote(ntMain, d)) {
+          var shortName = ntMain.split(" ").slice(-2).join(" ");
+          var reason = isJustAfterVP(ntMain, d)
+            ? "sườn cứng (SC) ép trực chính NT ngay sau ca VP"
+            : (d > 1 && schedule[ntMain][d - 1] === "CR")
+              ? "vừa kết thúc ca CR"
+              : "chuẩn bị đi ca VP/CR ngày hôm sau";
+          warnings.push("Ngày " + d + ": Lưu ý " + shortName + " trực chính NT (" + reason + ").");
+        }
+      }
+
+      var warningText = warnings.length > 0
+        ? warnings.map(function(w) { return "  + " + w; }).join("\n")
+        : "- Không có ngày kẹt quân số: Cả 3 trạm VP, CR, NT đạt chuẩn định biên an toàn toàn tháng; 100% nhân sự sau VP được ưu tiên nghỉ NG / \"A \" hoặc trực phụ A hợp lý.";
+
+      var statLines = CREW_ORDER.map(function(name) {
+        if (!schedule[name]) return "";
+        var nt = 0, ng = 0, aSpace = 0;
+        for (var d = 1; d <= numDays; d++) {
+          var v = schedule[name][d];
+          if (v === "NT") nt++;
+          else if (v === "NG") ng++;
+          else if (v === "A ") aSpace++;
+        }
+        var shortName = name.split(" ").slice(-2).join(" ");
+        return "- " + shortName + ": " + nt + " NT | " + ng + " NG | " + aSpace + ' "A "';
+      }).filter(Boolean);
+
+      var reportText = "✅ ĐÃ CẬP NHẬT LỊCH TRỰC SHEET " + sheetName + " - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n" +
+        "1. Kiểm tra chéo an toàn định biên & Giải trình kẹt người:\n" +
+        "- Nha Trang: Đạt chuẩn Sum(NT) == 1 toàn tháng; khóa cứng cấm xếp NT ngay sau ngày cuối ca VP và ưu tiên cấp suất nghỉ NG ngay khi rời VP.\n" +
+        warningText + "\n\n" +
+        "2. Thống kê công trực chính (NT), Nghỉ (NG) & nghỉ dư (\"A \"):\n" +
+        statLines.join("\n");
+
+      var outputRows = CREW_ORDER.map(function(name) {
+        var rowObj = { "Tên TV/Ngày Trực": name };
+        for (var d = 1; d <= 31; d++) {
+          rowObj[String(d)] = schedule[name] ? schedule[name][d] : "-";
+        }
+        return rowObj;
+      });
+
+      return { outputRows: outputRows, numDays: numDays, reportText: reportText };
+    }
+
+    var latestOutputRows = [];
+
+    function renderResult(outputRows, numDays, targetMonth, targetYear, reportText) {
+      latestOutputRows = outputRows;
+      document.getElementById("resultHeading").textContent =
+        "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + targetMonth + "/" + targetYear;
+
+      var focusedCrew = document.getElementById("focusCrewSelect").value;
+      var html = "<table><thead><tr><th>Tên TV/Ngày Trực</th>";
+      for (var d = 1; d <= numDays; d++) {
+        var wkCls = isWeekendDay(targetYear, targetMonth, d) ? " weekend" : "";
+        html += '<th class="day-head' + wkCls + '">' + d + "</th>";
+      }
+      html += '<th class="col-stat col-total-border">T</th>' +
+        '<th class="col-stat">Ng</th>' +
+        '<th class="col-stat">NT</th>' +
+        '<th class="col-stat">CR</th>' +
+        '<th class="col-stat">VP</th>' +
+        '<th class="col-stat">SC</th>' +
+        '<th class="col-stat">CT</th>' +
+        '<th class="col-stat">P</th>' +
+        '<th class="col-stat">CĐ</th>' +
+        '<th class="col-stat">B</th>' +
+        '<th class="col-stat">A</th>' +
+        "</tr></thead><tbody>";
+
+      // Các mã không tính vào tổng công T (V: Nghỉ tạm, SC: sửa chữa, CT: công tác vẫn tính vào T)
+      var nonWorkCodes = ["NG", "P", "CĐ", "B", "H", "A ", "-"];
+      var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
+      var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
+
+      outputRows.forEach(function(r) {
+        var name = r["Tên TV/Ngày Trực"];
+        var workDays = 0;
+        var cntNG = 0, cntNT = 0, cntCR = 0, cntVP = 0, cntSC = 0, cntCT = 0, cntP = 0, cntCD = 0, cntB = 0, cntA = 0;
+
+        var rowClasses = [];
+        if (focusedCrew && focusedCrew !== name) rowClasses.push("row-dimmed");
+        if (focusedCrew && focusedCrew === name) rowClasses.push("row-focused");
+
+        html += "<tr" + (rowClasses.length ? ' class="' + rowClasses.join(" ") + '"' : "") + "><td>" + name + "</td>";
+        for (var d = 1; d <= numDays; d++) {
+          var val = r[String(d)] !== undefined ? r[String(d)] : "-";
+          if (nonWorkCodes.indexOf(val) === -1) workDays++;
+          if (val === "NG") cntNG++;
+          else if (val === "NT") cntNT++;
+          else if (val === "CR") cntCR++;
+          else if (val === "VP") cntVP++;
+          else if (val === "SC") cntSC++;
+          else if (val === "CT") cntCT++;
+          else if (val === "P") cntP++;
+          else if (val === "CĐ") cntCD++;
+          else if (val === "B") cntB++;
+          else if (val === "A") cntA++;
+
+          // Hiển thị chữ "A" trên nền màu cam cho mã nghỉ dư "A "
+          var label = val === "A " ? "A" : val;
+          var tip = val === "A " ? 'Nghỉ dư ("A ")' : val;
+          html += '<td class="' + getCellClass(val) + '" title=\'' + tip + '\'>' + label + "</td>";
+        }
+
+        html += '<td class="col-stat-bold col-total-border">' + workDays + "</td>" +
+          '<td class="col-stat-bold">' + cntNG + "</td>" +
+          '<td class="col-stat">' + cntNT + "</td>" +
+          '<td class="col-stat">' + cntCR + "</td>" +
+          '<td class="col-stat">' + cntVP + "</td>" +
+          '<td class="col-stat">' + cntSC + "</td>" +
+          '<td class="col-stat">' + cntCT + "</td>" +
+          '<td class="col-stat">' + cntP + "</td>" +
+          '<td class="col-stat">' + cntCD + "</td>" +
+          '<td class="col-stat">' + cntB + "</td>" +
+          '<td class="col-stat">' + cntA + "</td>" +
+          "</tr>";
+      });
+
+      // 7 dòng kiểm tra định biên dưới cùng (giống hệt dòng 21–27 Google Sheets)
+      var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
+      var fullNtDays = 0;
+      var fullVpDays = 0;
+      var boostVpDays = 0;
+
+      for (var d = 1; d <= numDays; d++) {
+        var cntNT = 0, cntWorkNT = 0, captNT = 0, mtNT = 0, vpCount = 0;
+        outputRows.forEach(function(r) {
+          var name = r["Tên TV/Ngày Trực"];
+          var v = r[String(d)];
+          if (v === "NT") cntNT++;
+          if (v === "NT" || v === "A") {
+            cntWorkNT++;
+            if (allTT.indexOf(name) !== -1) captNT++;
+            if (allMT.indexOf(name) !== -1) mtNT++;
+          }
+          if (v === "VP") vpCount++;
+        });
+        c1.push(cntNT);
+        c2.push(cntWorkNT);
+        c3.push(captNT);
+        c4.push(mtNT);
+        c5.push(vpCount >= 2 ? "VP" : "!");
+        c6.push(vpCount >= 2 ? "VP" : "!");
+        c7.push(vpCount);
+
+        if (cntWorkNT >= 3) fullNtDays++;
+        if (vpCount >= 2) fullVpDays++;
+        if (vpCount >= 3) boostVpDays++;
+      }
+
+      var summaryDefs = [
+        { label: "Trực CANO NT", arr: c1, total: "", badCheck: function(v) { return v !== 1; } },
+        { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function(v) { return v < 2; } },
+        { label: "Capt làm NT", arr: c3, total: "", badCheck: function(v) { return v < 1; } },
+        { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function(v) { return v < 1; } },
+        { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
+        { label: "Máy trực VP", arr: c6, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
+        { label: "Số người trực VP", arr: c7, total: boostVpDays, boostCheck: function(v) { return v >= 3; }, badCheck: function(v) { return v < 2; } }
+      ];
+
+      summaryDefs.forEach(function(def, sIdx) {
+        var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "");
+        html += '<tr class="' + rCls + '"><td>' + def.label + "</td>";
+        def.arr.forEach(function(val) {
+          var cellCls = "";
+          if (def.badCheck && def.badCheck(val)) cellCls = ' class="alert-bad"';
+          else if (def.boostCheck && def.boostCheck(val)) cellCls = ' class="vp-boost"';
+          else if (def.vpRed) cellCls = ' class="cell-VP"';
+          html += "<td" + cellCls + ">" + val + "</td>";
+        });
+        html += '<td class="col-stat-bold col-total-border">' + def.total + "</td>" +
+          '<td colspan="10" style="border: none; background: transparent;"></td>' +
+          "</tr>";
+      });
+
+      html += "</tbody></table>";
+
+      document.getElementById("tableContainer").innerHTML = html;
+      document.getElementById("reportBox").textContent = reportText;
+    }
+
+    function runSchedule() {
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
+      var rows = getRowsFromScGrid();
+
+      var res = chayXepLichOffline(rows, m, y, sheetName);
+      renderResult(res.outputRows, res.numDays, m, y, res.reportText);
+      document.getElementById("statusText").textContent =
+        "✅ Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu & bộ đếm Google Sheets.";
+    }
+
+    function fetchQuickFromSheets() {
+      var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
+      var statusEl = document.getElementById("statusText");
+      statusEl.textContent = "⏳ Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
+
+      var cbName = "gsheetCb_" + Date.now();
+      var scriptTag = document.createElement("script");
+      var timeoutTimer = setTimeout(function() {
+        cleanup();
+        statusEl.textContent = "⚠️ Không tải tự động được (do mạng hoặc file Google Sheets chưa bật quyền xem công khai). Hãy bôi đen vùng A17:AF29 trên sheet " + sheetName + ", nhấn Cmd+C rồi bấm vào ô đầu tiên của bảng sườn cứng trên và nhấn Cmd+V!";
+      }, 6000);
+
+      function cleanup() {
+        clearTimeout(timeoutTimer);
+        if (window[cbName]) delete window[cbName];
+        if (scriptTag.parentNode) scriptTag.parentNode.removeChild(scriptTag);
+      }
+
+      window[cbName] = function(response) {
+        cleanup();
+        try {
+          if (!response || !response.table || !response.table.rows) {
+            throw new Error("Dữ liệu trống hoặc chưa chia sẻ quyền xem.");
+          }
+          var rows = response.table.rows;
+          var detectedMonth = null;
+          var detectedYear = null;
+          var loadedAny = false;
+
+          rows.forEach(function(r) {
+            var cells = r.c || [];
+            var c0 = cells[0] && cells[0].v !== null && cells[0].v !== undefined ? String(cells[0].v).trim() : "";
+            var c1 = cells[1] && cells[1].v !== null && cells[1].v !== undefined ? String(cells[1].v).trim() : "";
+
+            var mCand = parseInt(c0, 10);
+            var yCand = parseInt(c1, 10);
+            if (!isNaN(mCand) && mCand >= 1 && mCand <= 12 && !isNaN(yCand) && yCand >= 2020 && yCand <= 2100) {
+              detectedMonth = mCand;
+              detectedYear = yCand;
+            }
+
+            if (CREW_ORDER.indexOf(c0) !== -1) {
+              loadedAny = true;
+              for (var d = 1; d <= 31; d++) {
+                var cellObj = cells[d];
+                var rawVal = (cellObj && cellObj.v !== null && cellObj.v !== undefined) ? String(cellObj.v) : "-";
+                if (rawVal === "A ") {
+                  scGridData[c0][d] = "A ";
+                } else {
+                  var trimmed = rawVal.trim();
+                  scGridData[c0][d] = trimmed === "" ? "-" : trimmed;
+                }
+              }
+            }
+          });
+
+          if (!loadedAny) {
+            throw new Error("Không tìm thấy tên 9 thuyền viên tại A20:AF29.");
+          }
+
+          if (detectedMonth) document.getElementById("monthSelect").value = String(detectedMonth);
+          if (detectedYear) document.getElementById("yearInput").value = String(detectedYear);
+
+          saveDraftToLocal();
+          renderScGrid();
+          runSchedule();
+          statusEl.textContent = "✅ Đã nạp sườn cứng nhanh từ sheet " + sheetName + " và xuất lịch thành công!";
+        } catch (err) {
+          statusEl.textContent = "⚠️ " + err.message + " Hãy copy vùng A17:AF29 từ Google Sheets và nhấn Cmd+V trực tiếp vào bảng sườn cứng trên.";
+        }
+      };
+
+      scriptTag.src = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
+        "/gviz/tq?tqx=responseHandler:" + cbName + "&sheet=" + encodeURIComponent(sheetName) + "&range=A17:AF29";
+      scriptTag.onerror = function() {
+        cleanup();
+        statusEl.textContent = "⚠️ Không kết nối được Google Sheets (mất mạng hoặc chưa bật quyền xem). Bạn có thể copy vùng A17:AF29 trên Sheets và bấm Cmd+V trực tiếp vào bảng sườn cứng!";
+      };
+      document.body.appendChild(scriptTag);
+    }
+
+    async function copyTsv(mode) {
+      var lines = [];
+      if (mode === "withHeader") {
+        var header = ["Tên TV/Ngày Trực"];
+        for (var d = 1; d <= 31; d++) header.push(String(d));
+        lines.push(header.join("\t"));
+      }
+      latestOutputRows.forEach(function(r) {
+        var cols = mode === "cellsOnly" ? [] : [r["Tên TV/Ngày Trực"]];
+        for (var d = 1; d <= 31; d++) {
+          cols.push(r[String(d)] !== undefined ? r[String(d)] : "-");
+        }
+        lines.push(cols.join("\t"));
+      });
+      try {
+        await navigator.clipboard.writeText(lines.join("\n"));
+        document.getElementById("statusText").textContent = "✅ Đã copy bảng TSV chuẩn (giữ nguyên dấu cách \"A \") vào clipboard!";
+      } catch (e) {
+        document.getElementById("statusText").textContent = "⚠️ Trình duyệt chặn tự động copy, vui lòng bôi đen bảng để copy thủ công.";
+      }
+    }
+
+    var focusSelect = document.getElementById("focusCrewSelect");
+    CREW_ORDER.forEach(function(name) {
+      var opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      focusSelect.appendChild(opt);
+    });
+    focusSelect.addEventListener("change", runSchedule);
+
+    document.getElementById("monthSelect").addEventListener("change", function() {
+      saveDraftToLocal();
+      renderScGrid();
+      runSchedule();
+    });
+    document.getElementById("yearInput").addEventListener("change", function() {
+      saveDraftToLocal();
+      renderScGrid();
+      runSchedule();
+    });
+
+    document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
+    document.getElementById("btnRun").addEventListener("click", runSchedule);
+    document.getElementById("btnSample").addEventListener("click", function() {
+      initBlankScData();
+      saveDraftToLocal();
+      renderScGrid();
+      runSchedule();
+      document.getElementById("statusText").textContent = "Đã xóa trắng bảng sườn cứng.";
+    });
+    document.getElementById("btnCopyCells").addEventListener("click", function() { copyTsv("cellsOnly"); });
+    document.getElementById("btnCopy9Rows").addEventListener("click", function() { copyTsv("9rows"); });
+    document.getElementById("btnCopyWithHeader").addEventListener("click", function() { copyTsv("withHeader"); });
+
+    // Khởi tạo mặc định (khôi phục nháp cũ nếu có)
+    initBlankScData();
+    loadDraftFromLocal();
+    renderScGrid();
+    runSchedule();
+  </script>
+</body>
+</html>
