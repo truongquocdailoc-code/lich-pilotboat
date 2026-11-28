@@ -1,9 +1,53 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bộ Xếp Lịch Trực Cano Pilotboat — Dự Phòng &amp; Sườn Cứng Dạng Lưới</title>
+  /* === MÀN HÌNH KHÓA ĐĂNG NHẬP GOOGLE === */
+.container {
+  display: none; /* Mặc định ẩn toàn bộ bảng lịch trực cho đến khi đăng nhập hợp lệ */
+}
+#googleAuthGate {
+  max-width: 440px;
+  margin: 80px auto;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 32px 28px;
+  text-align: center;
+  box-shadow: 0 10px 28px rgba(27, 54, 93, 0.14);
+  border-top: 6px solid #1b365d;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#googleAuthGate h2 {
+  margin: 0 0 10px 0;
+  color: #1b365d;
+  font-size: 19px;
+  text-transform: uppercase;
+}
+#googleAuthGate p {
+  margin: 0 0 22px 0;
+  color: #475569;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.google-btn-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+#authErrorMsg {
+  display: none;
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
   <style>
     :root {
       --bg: #f1f5f9;
@@ -459,6 +503,78 @@
   </style>
 </head>
 <body>
+  <!-- === CỔNG XÁC THỰC TÀI KHOẢN GOOGLE === -->
+<div id="googleAuthGate">
+  <h2>⚓ Hệ Thống Điều Phối Pilotboat</h2>
+  <p>Vui lòng đăng nhập bằng tài khoản Google đã được cấp quyền để truy cập bảng lịch trực nội bộ.</p>
+  
+  <div class="google-btn-wrap">
+    <div id="g_id_onload"
+         data-client_id="1036246180390-2u37riei9l3q0njoesh2gc9h9t958cl7.apps.googleusercontent.com"
+         data-callback="handleGoogleCredentialResponse"
+         data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin"
+         data-type="standard"
+         data-size="large"
+         data-theme="outline"
+         data-text="sign_in_with"
+         data-shape="rectangular"
+         data-logo_alignment="left">
+    </div>
+  </div>
+
+  <div id="authErrorMsg"></div>
+</div>
+
+<script>
+  // DANH SÁCH CÁC TÀI KHOẢN GMAIL ĐƯỢC PHÉP XEM (Điền chữ thường toàn bộ)
+  const ALLOWED_EMAILS = [
+    "truongquocdailoc@gmail.com",
+    "email_cua_sep@gmail.com"
+  ];
+
+  // Giải mã thông tin người dùng từ thẻ xác thực Google JWT
+  function parseJwt(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  }
+
+  function unlockScheduleApp(email) {
+    document.getElementById('googleAuthGate').style.display = 'none';
+    document.querySelector('.container').style.display = 'block';
+    sessionStorage.setItem('pilotboat_auth_email', email);
+  }
+
+  function handleGoogleCredentialResponse(response) {
+    try {
+      const userData = parseJwt(response.credential);
+      const email = (userData.email || '').toLowerCase().trim();
+
+      if (ALLOWED_EMAILS.includes(email)) {
+        unlockScheduleApp(email);
+      } else {
+        const errBox = document.getElementById('authErrorMsg');
+        errBox.style.display = 'block';
+        errBox.innerHTML = '⛔ Tài khoản <b>' + email + '</b> chưa được cấp quyền truy cập.<br>Vui lòng liên hệ Tổ trưởng để thêm vào danh sách.';
+      }
+    } catch (e) {
+      alert('Lỗi xác thực Google: ' + e.message);
+    }
+  }
+
+  // Giữ trạng thái đã đăng nhập khi tải lại trang trong cùng phiên làm việc
+  window.addEventListener('DOMContentLoaded', function() {
+    const savedEmail = sessionStorage.getItem('pilotboat_auth_email');
+    if (savedEmail && ALLOWED_EMAILS.includes(savedEmail)) {
+      unlockScheduleApp(savedEmail);
+    }
+  });
+</script>
   <div class="container">
     <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
     <div class="card no-print">
