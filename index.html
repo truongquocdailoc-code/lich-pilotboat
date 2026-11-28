@@ -1,59 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bộ Xếp Lịch Trực Cano Pilotboat — Dự Phòng &amp; Sườn Cứng Dạng Lưới</title>
   <style>
-    /* === MÀN HÌNH KHÓA ĐĂNG NHẬP GOOGLE === */
-    .container {
-      display: none; /* Mặc định ẩn toàn bộ bảng lịch trực cho đến khi đăng nhập hợp lệ */
-      max-width: 1580px;
-      margin: 0 auto;
-    }
-    #googleAuthGate {
-      max-width: 440px;
-      margin: 80px auto;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 32px 28px;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(27, 54, 93, 0.14);
-      border-top: 6px solid #1b365d;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    #googleAuthGate h2 {
-      margin: 0 0 10px 0;
-      color: #1b365d;
-      font-size: 19px;
-      text-transform: uppercase;
-    }
-    #googleAuthGate p {
-      margin: 0 0 22px 0;
-      color: #475569;
-      font-size: 13.5px;
-      line-height: 1.5;
-    }
-    .google-btn-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
-      min-height: 44px;
-    }
-    #authErrorMsg {
-      display: none;
-      margin-top: 14px;
-      padding: 10px 12px;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      text-align: left;
-    }
-
     :root {
       --bg: #f1f5f9;
       --card: #ffffff;
@@ -81,6 +32,11 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1580px;
+      margin: 0 auto;
     }
 
     .card {
@@ -405,227 +361,154 @@
       th, td { height: 20px; padding: 1.5px; }
       @page { size: A4 landscape; margin: 7mm; }
     }
-
     /* === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === */
-    .exec-banner {
-      background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
-      color: #ffffff;
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
-      border-left: 6px solid #f59e0b;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      width: 100%;
-    }
-    .exec-banner-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .exec-banner-title {
-      margin: 0 0 6px 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-    .exec-banner-sub {
-      margin: 0;
-      font-size: 13.5px;
-      color: #dbeafe;
-      line-height: 1.45;
-    }
-    .exec-toggle-btn {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 6px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-    }
-    .exec-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-    .exec-banner-body {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-    }
-    .exec-banner.collapsed .exec-banner-body {
-      display: none;
-    }
-    .exec-rules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .exec-rule-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #f1f5f9;
-    }
-    .exec-rule-card strong {
-      display: block;
-      color: #fbbf24;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-    .exec-credits {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 31, 56, 0.45);
-      padding: 9px 14px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .exec-credits span b {
-      color: #ffffff;
-    }
-    @media print {
-      .exec-banner {
-        display: none !important;
-      }
-    }
+.exec-banner {
+  background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
+  color: #ffffff;
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
+  border-left: 6px solid #f59e0b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.exec-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.exec-banner-title {
+  margin: 0 0 6px 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.exec-banner-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: #dbeafe;
+  line-height: 1.45;
+}
+.exec-toggle-btn {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.exec-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+.exec-banner-body {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+.exec-banner.collapsed .exec-banner-body {
+  display: none;
+}
+.exec-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.exec-rule-card {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #f1f5f9;
+}
+.exec-rule-card strong {
+  display: block;
+  color: #fbbf24;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.exec-credits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 31, 56, 0.45);
+  padding: 9px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+}
+.exec-credits span b {
+  color: #ffffff;
+}
+@media print {
+  .exec-banner {
+    display: none !important;
+  }
+}
   </style>
 </head>
 <body>
-  <!-- === CỔNG XÁC THỰC TÀI KHOẢN GOOGLE === -->
-  <div id="googleAuthGate">
-    <h2>⚓ Hệ Thống Điều Phối Pilotboat</h2>
-    <p>Vui lòng đăng nhập bằng tài khoản Google đã được cấp quyền để truy cập bảng lịch trực nội bộ.</p>
-    
-    <div class="google-btn-wrap">
-      <div id="g_id_onload"
-           data-client_id="1036246180390-2u37riei9l3q0njoesh2gc9h9t958cl7.apps.googleusercontent.com"
-           data-callback="handleGoogleCredentialResponse"
-           data-auto_prompt="false">
-      </div>
-      <div class="g_id_signin"
-           data-type="standard"
-           data-size="large"
-           data-theme="outline"
-           data-text="sign_in_with"
-           data-shape="rectangular"
-           data-logo_alignment="left">
-      </div>
-    </div>
-
-    <div id="authErrorMsg"></div>
-  </div>
-
-  <script>
-    // DANH SÁCH CÁC TÀI KHOẢN GMAIL ĐƯỢC PHÉP XEM (Điền chữ thường toàn bộ)
-    const ALLOWED_EMAILS = [
-      "truongquocdailoc@gmail.com",
-      "email_cua_sep@gmail.com"
-    ];
-
-    // Giải mã thông tin người dùng từ thẻ xác thực Google JWT
-    function parseJwt(token) {
-      const base64Url = token.split('.')[1];
-      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-      const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-      }).join(''));
-      return JSON.parse(jsonPayload);
-    }
-
-    function unlockScheduleApp(email) {
-      document.getElementById('googleAuthGate').style.display = 'none';
-      document.querySelector('.container').style.display = 'block';
-      sessionStorage.setItem('pilotboat_auth_email', email);
-    }
-
-    function handleGoogleCredentialResponse(response) {
-      try {
-        const userData = parseJwt(response.credential);
-        const email = (userData.email || '').toLowerCase().trim();
-
-        if (ALLOWED_EMAILS.includes(email)) {
-          unlockScheduleApp(email);
-        } else {
-          const errBox = document.getElementById('authErrorMsg');
-          errBox.style.display = 'block';
-          errBox.innerHTML = '⛔ Tài khoản <b>' + email + '</b> chưa được cấp quyền truy cập.<br>Vui lòng liên hệ Tổ trưởng để thêm vào danh sách.';
-        }
-      } catch (e) {
-        alert('Lỗi xác thực Google: ' + e.message);
-      }
-    }
-
-    // Giữ trạng thái đã đăng nhập & kiểm tra giao thức mở tệp
-    window.addEventListener('DOMContentLoaded', function() {
-      if (window.location.protocol === 'file:') {
-        const errBox = document.getElementById('authErrorMsg');
-        errBox.style.display = 'block';
-        errBox.innerHTML = '⚠️ <b>Lưu ý kỹ thuật:</b> Bạn đang mở trực tiếp tệp từ ổ cứng (<code>file://</code>). Google không hiển thị nút đăng nhập ở chế độ này.<br>Hãy mở qua <code>http://localhost:8080</code> hoặc đường link web (HTTPS) đã khai báo trên Google Cloud.';
-      }
-
-      const savedEmail = sessionStorage.getItem('pilotboat_auth_email');
-      if (savedEmail && ALLOWED_EMAILS.includes(savedEmail)) {
-        unlockScheduleApp(savedEmail);
-      }
-    });
-  </script>
-
   <div class="container">
     <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
     <div class="card no-print">
-      <!-- === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === -->
-      <div class="exec-banner" id="execBanner">
-        <div class="exec-banner-top">
-          <div>
-            <h1 class="exec-banner-title">⚓ Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
-            <p class="exec-banner-sub">
-              Công cụ tự động hóa phân bổ ca trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo chuẩn định biên an toàn và cân bằng sức khỏe thuyền viên.
-            </p>
-          </div>
-          <button type="button" class="exec-toggle-btn" id="btnToggleBanner" onclick="toggleExecBanner()">
-            Thu gọn ▲
-          </button>
-        </div>
-
-        <div class="exec-banner-body">
-          <div class="exec-rules-grid">
-            <div class="exec-rule-card">
-              <strong>1. An toàn định biên tuyệt đối</strong>
-              Khóa cứng 1 Thuyền trưởng + 1 Máy trưởng tại VP &amp; CR; duy trì ổn định 1 trực chính (NT) + 2 trực phụ (A) tại Nha Trang và tự động bọc lót đúng bằng cấp.
-            </div>
-            <div class="exec-rule-card">
-              <strong>2. Bảo toàn sườn cứng &amp; Xoay tua đều</strong>
-              Giữ nguyên 100% lịch cố định (VP, CR, NG, V, P) đã chốt; tự động xoay vòng cuốn chiếu 5 ngày/tua cho các Thuyền trưởng đi trạm xa.
-            </div>
-            <div class="exec-rule-card">
-              <strong>3. Sức khỏe &amp; Công bằng ca trực</strong>
-              Tự động chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư ("A "), cấm xếp trực chính NT 2 ngày liên tiếp hoặc ngay sau ngày kết thúc ca VP.
-            </div>
-          </div>
-
-          <div class="exec-credits">
-            <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Tổ trưởng Trương Quốc Đại Lộc</b></span>
-            <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
-            <span>🔒 Chế độ: <b>Offline độc lập (Bảo mật dữ liệu nội bộ)</b></span>
-          </div>
-        </div>
-      </div>
-
       <div class="header-bar">
+        <!-- === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === -->
+<div class="exec-banner" id="execBanner">
+  <div class="exec-banner-top">
+    <div>
+      <h1 class="exec-banner-title">⚓ Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
+      <p class="exec-banner-sub">
+        Công cụ tự động hóa phân bổ ca trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo chuẩn định biên an toàn và cân bằng sức khỏe thuyền viên.
+      </p>
+    </div>
+    <button type="button" class="exec-toggle-btn" id="btnToggleBanner" onclick="toggleExecBanner()">
+      Thu gọn ▲
+    </button>
+  </div>
+
+  <div class="exec-banner-body">
+    <div class="exec-rules-grid">
+      <div class="exec-rule-card">
+        <strong>1. An toàn định biên tuyệt đối</strong>
+        Khóa cứng 1 Thuyền trưởng + 1 Máy trưởng tại VP &amp; CR; duy trì ổn định 1 trực chính (NT) + 2 trực phụ (A) tại Nha Trang và tự động bọc lót đúng bằng cấp.
+      </div>
+      <div class="exec-rule-card">
+        <strong>2. Bảo toàn sườn cứng &amp; Xoay tua đều</strong>
+        Giữ nguyên 100% lịch cố định (VP, CR, NG, V, P) đã chốt; tự động xoay vòng cuốn chiếu 5 ngày/tua cho các Thuyền trưởng đi trạm xa.
+      </div>
+      <div class="exec-rule-card">
+        <strong>3. Sức khỏe &amp; Công bằng ca trực</strong>
+        Tự động chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư ("A "), cấm xếp trực chính NT 2 ngày liên tiếp hoặc ngay sau ngày kết thúc ca VP.
+      </div>
+    </div>
+
+    <div class="exec-credits">
+      <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Tổ trưởng Trương Quốc Đại Lộc</b></span>
+      <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
+      <span>🔒 Chế độ: <b>Offline độc lập (Bảo mật dữ liệu nội bộ)</b></span>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleExecBanner() {
+    const banner = document.getElementById('execBanner');
+    const btn = document.getElementById('btnToggleBanner');
+    banner.classList.toggle('collapsed');
+    btn.textContent = banner.classList.contains('collapsed') ? 'Giới thiệu hệ thống ▼' : 'Thu gọn ▲';
+  }
+</script>
         <h1>1. Bảng Sườn Cứng Đầu Vào (Nhập trực tiếp hoặc Dán từ Sheets/Excel)</h1>
         <div class="toolbar">
           <label>
@@ -715,13 +598,6 @@
   </div>
 
   <script>
-    function toggleExecBanner() {
-      const banner = document.getElementById('execBanner');
-      const btn = document.getElementById('btnToggleBanner');
-      banner.classList.toggle('collapsed');
-      btn.textContent = banner.classList.contains('collapsed') ? 'Giới thiệu hệ thống ▼' : 'Thu gọn ▲';
-    }
-
     const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
     const STORAGE_KEY = "pilotboat_offline_sc_v1";
     const CREW_ORDER = [
@@ -943,7 +819,7 @@
     }
 
     // =========================================================
-    // THUẬT TOÁN XẾP LỊCH ĐỒNG BỘ 100% VỚI APPS SCRIPT
+    // THUẬT TOÁN XẾP LỊCH ĐỒNG BỘ 100% VỚI APPS SCRIPT (chayXepLichDuPhong)
     // =========================================================
     function chayXepLichOffline(rows, targetMonth, targetYear, sheetName) {
       var numDays = new Date(targetYear, targetMonth, 0).getDate();
@@ -1479,6 +1355,7 @@
         '<th class="col-stat">A</th>' +
         "</tr></thead><tbody>";
 
+      // Các mã không tính vào tổng công T (V: Nghỉ tạm, SC: sửa chữa, CT: công tác vẫn tính vào T)
       var nonWorkCodes = ["NG", "P", "CĐ", "B", "H", "A ", "-"];
       var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
       var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
@@ -1507,6 +1384,7 @@
           else if (val === "B") cntB++;
           else if (val === "A") cntA++;
 
+          // Hiển thị chữ "A" trên nền màu cam cho mã nghỉ dư "A "
           var label = val === "A " ? "A" : val;
           var tip = val === "A " ? 'Nghỉ dư ("A ")' : val;
           html += '<td class="' + getCellClass(val) + '" title=\'' + tip + '\'>' + label + "</td>";
@@ -1526,6 +1404,7 @@
           "</tr>";
       });
 
+      // 7 dòng kiểm tra định biên dưới cùng (giống hệt dòng 21–27 Google Sheets)
       var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
       var fullNtDays = 0;
       var fullVpDays = 0;
