@@ -732,7 +732,7 @@
       <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel (Chỉ giữ 4 nút cơ bản: VP, NT, CR, NG) -->
       <div class="brush-bar" id="brushToolbar">
         <span class="brush-label">🖌️ Cọ quét nhanh:</span>
-        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng (Excel)</button>
+        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng</button>
         <button type="button" class="brush-btn cell-VP" data-brush="VP">VP</button>
         <button type="button" class="brush-btn cell-NT" data-brush="NT">NT</button>
         <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
@@ -1092,6 +1092,13 @@
       });
 
       document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && activeBrush !== null) {
+          e.preventDefault();
+          var selectBtn = bar.querySelector('.brush-btn[data-brush=""]');
+          if (selectBtn) selectBtn.click();
+          showStatus("🖱️ Đã chuyển về chế độ Chọn vùng (Excel).", false);
+          return;
+        }
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
           var activeTag = document.activeElement ? document.activeElement.tagName : "";
           var inScInput = document.activeElement && document.activeElement.closest("#scGridContainer");
