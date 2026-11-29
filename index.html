@@ -729,10 +729,10 @@
         </div>
       </div>
 
-      <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel (Chỉ giữ 4 nút cơ bản: VP, NT, CR, NG) -->
+      <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel -->
       <div class="brush-bar" id="brushToolbar">
         <span class="brush-label">🖌️ Cọ quét nhanh:</span>
-        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng</button>
+        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng (Excel)</button>
         <button type="button" class="brush-btn cell-VP" data-brush="VP">VP</button>
         <button type="button" class="brush-btn cell-NT" data-brush="NT">NT</button>
         <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
@@ -745,7 +745,7 @@
       </div>
 
       <p class="hint">
-        💡 <strong>Thao tác nhanh trên Sườn Cứng:</strong> Kéo chuột bôi đen nhiều ô rồi nhấn <strong>Delete</strong> để xóa hàng loạt, hoặc gõ mã ca + nhấn <strong>Enter</strong> để điền đồng loạt cả vùng (nhấn <strong>Cmd + Z</strong> để hoàn tác). Hoặc chọn 1 trong 4 nút cơ bản (<strong>VP, NT, CR, NG</strong>) trên thanh Cọ quét nhanh rồi kéo lướt chuột qua các ô để tô trực tiếp.
+        💡 <strong>Thao tác nhanh trên Sườn Cứng:</strong> Kéo chuột bôi đen nhiều ô rồi nhấn <strong>Delete</strong> để xóa hàng loạt, hoặc gõ mã ca + nhấn <strong>Enter</strong> để điền đồng loạt cả vùng (nhấn <strong>Cmd + Z</strong> để hoàn tác). Hoặc chọn 1 trong 4 nút cơ bản (<strong>VP, NT, CR, NG</strong>) trên thanh Cọ quét nhanh rồi kéo lướt chuột qua các ô để tô trực tiếp (nhấn <strong>Esc</strong> để quay lại chế độ Chọn vùng).
       </p>
       <div id="statusText" class="status-ok" style="margin-top: 6px;"></div>
     </div>
@@ -1099,6 +1099,7 @@
           showStatus("🖱️ Đã chuyển về chế độ Chọn vùng (Excel).", false);
           return;
         }
+
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
           var activeTag = document.activeElement ? document.activeElement.tagName : "";
           var inScInput = document.activeElement && document.activeElement.closest("#scGridContainer");
@@ -1198,6 +1199,7 @@
           }
 
           if (e.key === "Enter") {
+            if (e.isComposing) return;
             e.preventDefault();
             if (isMulti) {
               var codeToFill = inp.value;
@@ -1241,17 +1243,13 @@
             }
             return;
           }
-
-          if (isMulti && !multiTypingStarted && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-            inp.value = "";
-            multiTypingStarted = true;
-          }
         });
 
         inp.addEventListener("input", function(e) {
           var rect = getSelectedRect();
           var isMulti = rect && (rect.maxR > rect.minR || rect.maxD > rect.minD);
           if (isMulti) {
+            multiTypingStarted = true;
             var cleanPreview = normalizeShiftCode(e.target.value);
             e.target.parentElement.className = "sc-cell " + getCellClass(cleanPreview) + " sc-selected";
             return;
@@ -2239,7 +2237,6 @@
     // XUẤT FILE EXCEL CHUẨN (.XLSX) TÔ MÀU GIỐNG HỆT TRÊN WEB
     // =========================================================
     function getExcelStyleForShift(val, rowIndex) {
-      // Hàng 8 (index 7: Phan Duy Lâm) & Hàng 9 (index 8: Bùi Chí Trung): CR nền trắng chữ đen
       if (val === "CR" && (rowIndex === 7 || rowIndex === 8)) {
         return { bg: "FFFFFFFF", fg: "FF000000" };
       }
@@ -2288,11 +2285,10 @@
           views: [{ state: "frozen", xSplit: 1, ySplit: 2 }]
         });
 
-        var totalCols = 1 + numDays + 11; // Tên TV + numDays + 11 cột thống kê
+        var totalCols = 1 + numDays + 11;
         var thinBorder = { style: "thin", color: { argb: "FF8C8C8C" } };
         var thickBlack = { style: "medium", color: { argb: "FF000000" } };
 
-        // Dòng 1: Banner Tiêu đề
         var titleRow = ws.addRow(["KẾT QUẢ LỊCH TRỰC CANO THÁNG " + m + "/" + y]);
         titleRow.height = 28;
         ws.mergeCells(1, 1, 1, totalCols);
@@ -2301,7 +2297,6 @@
         titleCell.font = { name: "Arial", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
         titleCell.alignment = { horizontal: "center", vertical: "middle" };
 
-        // Dòng 2: Tiêu đề cột
         var statHeaders = ["T", "Ng", "NT", "CR", "VP", "SC", "CT", "P", "CĐ", "B", "A"];
         var headerVals = ["Tên TV/Ngày Trực"];
         for (var d = 1; d <= numDays; d++) headerVals.push(d);
@@ -2331,7 +2326,6 @@
           }
         }
 
-        // Dòng 3..11: Dữ liệu 9 thuyền viên
         var nonWorkCodes = ["NG", "P", "CĐ", "B", "H", "A ", "-"];
         var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
         var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
@@ -2363,14 +2357,12 @@
           var excelRow = ws.addRow(rowVals);
           excelRow.height = 22;
 
-          // Cột A: Tên thuyền viên
           var nameCell = excelRow.getCell(1);
           nameCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
           nameCell.font = { name: "Arial", size: 10, bold: true, color: { argb: "FF000000" } };
           nameCell.alignment = { horizontal: "left", vertical: "middle" };
           nameCell.border = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder };
 
-          // Các cột ngày 1..numDays
           for (var d = 1; d <= numDays; d++) {
             var rawVal = r[String(d)] !== undefined ? r[String(d)] : "-";
             var styleInfo = getExcelStyleForShift(rawVal, rIdx);
@@ -2381,7 +2373,6 @@
             dCell.border = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder };
           }
 
-          // Các cột thống kê bên phải
           for (var s = 0; s < 11; s++) {
             var colIdx = 1 + numDays + 1 + s;
             var sCell = excelRow.getCell(colIdx);
@@ -2397,7 +2388,6 @@
           }
         });
 
-        // 7 dòng kiểm tra định biên dưới cùng
         var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
         var fullNtDays = 0, fullVpDays = 0, boostVpDays = 0;
 
@@ -2473,7 +2463,6 @@
           totCell.border = { top: topBdr, bottom: thinBorder, left: thickBlack, right: thinBorder };
         });
 
-        // Căn độ rộng cột chuẩn đẹp
         ws.getColumn(1).width = 23;
         for (var c = 2; c <= 1 + numDays; c++) {
           ws.getColumn(c).width = 4.3;
