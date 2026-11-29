@@ -151,6 +151,46 @@
       background: #cbd5e1;
     }
 
+    /* Thanh cọ quét mã nhanh cho Sườn Cứng */
+    .brush-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+    }
+
+    .brush-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-right: 4px;
+    }
+
+    .brush-btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #1e293b;
+    }
+
+    .brush-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .brush-btn.active {
+      outline: 2.5px solid #0f4c81;
+      outline-offset: 1px;
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+    }
+
     .hint {
       margin: 8px 0 0;
       font-size: 12.5px;
@@ -199,6 +239,7 @@
 
     table.sc-grid {
       min-width: 1120px;
+      user-select: none;
     }
 
     th, td {
@@ -266,10 +307,23 @@
       font-weight: 700;
     }
 
-    /* Ô nhập liệu trong lưới Sườn Cứng */
+    /* Ô nhập liệu & bôi đen chọn vùng trong lưới Sườn Cứng */
     td.sc-cell {
       padding: 0;
       min-width: 29px;
+      position: relative;
+    }
+
+    td.sc-cell.sc-selected {
+      box-shadow: inset 0 0 0 2px #0f4c81 !important;
+    }
+
+    td.sc-cell.sc-selected::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 76, 129, 0.16);
+      pointer-events: none;
     }
 
     td.sc-cell input {
@@ -286,9 +340,13 @@
       outline: none;
     }
 
+    td.sc-cell input.brush-cursor {
+      cursor: crosshair;
+    }
+
     td.sc-cell input:focus {
       box-shadow: inset 0 0 0 2px #1b365d;
-      background: #ffffff !important;
+      background: rgba(255, 255, 255, 0.85) !important;
       color: #000000 !important;
     }
 
@@ -547,6 +605,7 @@
         display: none !important;
       }
     }
+
     /* === POPUP THÔNG BÁO NỔI (TOAST) === */
     .toast-popup {
       position: fixed;
@@ -634,7 +693,7 @@
           </div>
         </div>
 
-        <h1>1. Bảng Sườn Cứng Đầu Vào (Nhập trực tiếp hoặc Dán từ Sheets/Excel)</h1>
+        <h1>1. Bảng Sườn Cứng Đầu Vào (Kéo chọn nhiều ô như Excel hoặc Dùng cọ quét nhanh)</h1>
         <div class="toolbar">
           <label>
             Sheet:
@@ -667,12 +726,26 @@
         </div>
       </div>
 
+      <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel -->
+      <div class="brush-bar" id="brushToolbar">
+        <span class="brush-label">🖌️ Cọ quét nhanh:</span>
+        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng (Excel)</button>
+        <button type="button" class="brush-btn cell-VP" data-brush="VP">VP</button>
+        <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
+        <button type="button" class="brush-btn cell-NG" data-brush="NG">NG</button>
+        <button type="button" class="brush-btn cell-V" data-brush="V">V</button>
+        <button type="button" class="brush-btn cell-P" data-brush="P">P</button>
+        <button type="button" class="brush-btn cell-H" data-brush="H">H</button>
+        <button type="button" class="brush-btn" data-brush="-">🧹 Xóa ô</button>
+        <button type="button" class="secondary" id="btnUndoSc" style="margin-left: auto; padding: 4px 10px; font-size: 12px;" disabled>↩️ Hoàn tác (Cmd+Z)</button>
+      </div>
+
       <div class="table-wrap">
         <div id="scGridContainer"></div>
       </div>
 
       <p class="hint">
-        💡 <strong>Mẹo thao tác nhanh:</strong> Bấm <strong>⚡ Lấy sườn cứng nhanh</strong> để tải tự động từ Google Sheets. Hoặc bôi đen vùng <code>A17:AF29</code> (hay <code>B21:AF29</code>) trên Sheets/Excel, nhấn <strong>Cmd + C</strong> rồi bấm vào ô đầu tiên của lưới trên và nhấn <strong>Cmd + V</strong>. Dữ liệu sườn cứng tự động lưu nháp trên trình duyệt.
+        💡 <strong>Thao tác nhanh trên Sườn Cứng:</strong> Kéo chuột bôi đen nhiều ô rồi nhấn <strong>Delete</strong> để xóa hàng loạt, hoặc gõ mã ca + nhấn <strong>Enter</strong> để điền đồng loạt cả vùng (nhấn <strong>Cmd + Z</strong> để hoàn tác). Hoặc chọn một nút trên thanh <strong>Cọ quét nhanh</strong> rồi kéo lướt chuột qua các ô để tô trực tiếp.
       </p>
       <div id="statusText" class="status-ok" style="margin-top: 6px;"></div>
     </div>
@@ -692,9 +765,8 @@
         </div>
         <div class="toolbar">
           <button type="button" class="orange" id="btnPushSheets">🚀 Đẩy kết quả vào SC!A53:AF62</button>
-          <button type="button" class="teal" id="btnCopyCells">📋 Copy vùng ngày B12:AF20</button>
           <button type="button" id="btnCopy9Rows">📋 Copy 9 dòng (A12–AF20)</button>
-          <button type="button" class="secondary" id="btnCopyWithHeader">📄 Copy tiêu đề + 9 dòng</button>
+          <button type="button" class="teal" id="btnExportExcel">📥 Tải file Excel</button>
         </div>
       </div>
 
@@ -728,12 +800,13 @@
     </div>
   </div>
 
-  <!-- Bảng chọn nhanh mã ca (Đổi ca nóng) -->
   <!-- Popup thông báo nổi bật -->
   <div id="toastPopup" class="toast-popup no-print">
     <span id="toastMessage"></span>
     <button type="button" class="toast-close" onclick="hideToastPopup()">✕</button>
   </div>
+
+  <!-- Bảng chọn nhanh mã ca (Đổi ca nóng) -->
   <div id="quickShiftPopover" class="quick-shift-popover no-print">
     <div class="quick-shift-header">
       <span id="quickShiftTitle">Đổi ca</span>
@@ -777,11 +850,19 @@
     ];
 
     let scGridData = {};
+    let undoStack = [];
+    let activeBrush = null; // null = Chế độ chọn vùng Excel; string = Mã cọ quét
+    let selAnchor = null;   // { r, d }
+    let selFocus = null;    // { r, d }
+    let isDraggingSc = false;
+    let dragUndoSaved = false;
+
     let autoGeneratedRows = [];
     let latestOutputRows = [];
     let manualEditsMap = {};
     let activeEditTarget = null;
     let toastTimer = null;
+
     function showStatus(msg, isWarn) {
       var statusEl = document.getElementById("statusText");
       if (statusEl) statusEl.textContent = msg;
@@ -808,6 +889,37 @@
       const btn = document.getElementById("btnToggleBanner");
       banner.classList.toggle("collapsed");
       btn.textContent = banner.classList.contains("collapsed") ? "Giới thiệu hệ thống ▼" : "Thu gọn ▲";
+    }
+
+    function cloneScGridData(src) {
+      var copy = {};
+      CREW_ORDER.forEach(function(name) {
+        copy[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          copy[name][d] = (src[name] && src[name][d] !== undefined) ? src[name][d] : "-";
+        }
+      });
+      return copy;
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push(cloneScGridData(scGridData));
+      if (undoStack.length > 35) undoStack.shift();
+      updateUndoButton();
+    }
+
+    function updateUndoButton() {
+      var btn = document.getElementById("btnUndoSc");
+      if (btn) btn.disabled = undoStack.length === 0;
+    }
+
+    function undoScGrid() {
+      if (undoStack.length === 0) return;
+      scGridData = undoStack.pop();
+      updateUndoButton();
+      saveDraftToLocal();
+      renderScGrid();
+      showStatus("↩️ Đã hoàn tác thao tác trước đó trên bảng sườn cứng!", false);
     }
 
     function initBlankScData() {
@@ -877,6 +989,110 @@
       return "cell-NT";
     }
 
+    function normalizeShiftCode(raw) {
+      if (raw === "A " || raw === "a ") return "A ";
+      var trimmed = String(raw || "").trim().toUpperCase();
+      return (trimmed === "" || trimmed === "-") ? "-" : trimmed;
+    }
+
+    function getSelectedRect() {
+      if (!selAnchor || !selFocus) return null;
+      return {
+        minR: Math.min(selAnchor.r, selFocus.r),
+        maxR: Math.max(selAnchor.r, selFocus.r),
+        minD: Math.min(selAnchor.d, selFocus.d),
+        maxD: Math.max(selAnchor.d, selFocus.d)
+      };
+    }
+
+    function updateSelectionVisuals() {
+      var rect = getSelectedRect();
+      var container = document.getElementById("scGridContainer");
+      if (!container) return;
+      var tds = container.querySelectorAll("td.sc-cell");
+      tds.forEach(function(td) {
+        var r = parseInt(td.getAttribute("data-row"), 10);
+        var d = parseInt(td.getAttribute("data-day"), 10);
+        var inside = rect && r >= rect.minR && r <= rect.maxR && d >= rect.minD && d <= rect.maxD;
+        td.classList.toggle("sc-selected", Boolean(inside));
+      });
+    }
+
+    function setScCellValue(rIdx, day, code) {
+      var name = CREW_ORDER[rIdx];
+      if (!name) return;
+      var clean = normalizeShiftCode(code);
+      scGridData[name][day] = clean;
+
+      var container = document.getElementById("scGridContainer");
+      if (!container) return;
+      var td = container.querySelector('td.sc-cell[data-row="' + rIdx + '"][data-day="' + day + '"]');
+      if (td) {
+        var isSelected = td.classList.contains("sc-selected");
+        td.className = "sc-cell " + getCellClass(clean) + (isSelected ? " sc-selected" : "");
+        var inp = td.querySelector("input");
+        if (inp) inp.value = clean === "-" ? "" : clean;
+      }
+    }
+
+    function fillSelectionRange(code) {
+      var rect = getSelectedRect();
+      if (!rect) return;
+      pushUndoSnapshot();
+      var clean = normalizeShiftCode(code);
+      for (var r = rect.minR; r <= rect.maxR; r++) {
+        for (var d = rect.minD; d <= rect.maxD; d++) {
+          setScCellValue(r, d, clean);
+        }
+      }
+      saveDraftToLocal();
+      updateSelectionVisuals();
+    }
+
+    function initBrushToolbar() {
+      var bar = document.getElementById("brushToolbar");
+      var buttons = bar.querySelectorAll(".brush-btn");
+      buttons.forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          buttons.forEach(function(b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var bVal = btn.getAttribute("data-brush");
+          activeBrush = bVal === "" ? null : bVal;
+
+          // Khi chuyển sang cọ quét, bỏ khung bôi đen cũ và đổi con trỏ chuột
+          if (activeBrush !== null) {
+            selAnchor = null;
+            selFocus = null;
+            updateSelectionVisuals();
+          }
+          var inputs = document.querySelectorAll("#scGridContainer input");
+          inputs.forEach(function(inp) {
+            inp.classList.toggle("brush-cursor", activeBrush !== null);
+          });
+        });
+      });
+
+      document.getElementById("btnUndoSc").addEventListener("click", undoScGrid);
+
+      document.addEventListener("mouseup", function() {
+        isDraggingSc = false;
+        dragUndoSaved = false;
+      });
+
+      // Hỗ trợ phím tắt Cmd+Z / Ctrl+Z và Delete cho vùng bôi đen nhiều ô
+      document.addEventListener("keydown", function(e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+          var activeTag = document.activeElement ? document.activeElement.tagName : "";
+          var inScInput = document.activeElement && document.activeElement.closest("#scGridContainer");
+          if (inScInput || activeTag === "BODY") {
+            e.preventDefault();
+            undoScGrid();
+          }
+        }
+      });
+    }
+
+    // Vẽ bảng Sườn Cứng chia ô rõ ràng + hỗ trợ kéo chọn vùng Excel & Cọ quét nhanh
     function renderScGrid() {
       var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
       var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
@@ -895,8 +1111,9 @@
           var val = scGridData[name] && scGridData[name][d] !== undefined ? scGridData[name][d] : "-";
           var cls = getCellClass(val);
           var displayVal = val === "-" ? "" : val;
-          html += '<td class="sc-cell ' + cls + '">' +
-            '<input type="text" data-row="' + rIdx + '" data-day="' + d + '" value="' + displayVal.replace(/"/g, "&quot;") + '" placeholder="-" />' +
+          var brushCls = activeBrush !== null ? " brush-cursor" : "";
+          html += '<td class="sc-cell ' + cls + '" data-row="' + rIdx + '" data-day="' + d + '">' +
+            '<input type="text" class="' + brushCls + '" data-row="' + rIdx + '" data-day="' + d + '" value="' + displayVal.replace(/"/g, "&quot;") + '" placeholder="-" />' +
             "</td>";
         }
         html += "</tr>";
@@ -908,14 +1125,127 @@
 
       var inputs = container.querySelectorAll("input");
       inputs.forEach(function(inp) {
+        var rIdx = parseInt(inp.getAttribute("data-row"), 10);
+        var day = parseInt(inp.getAttribute("data-day"), 10);
+
+        inp.addEventListener("mousedown", function(e) {
+          if (e.button !== 0) return;
+          isDraggingSc = true;
+
+          if (activeBrush !== null) {
+            e.preventDefault();
+            if (!dragUndoSaved) {
+              pushUndoSnapshot();
+              dragUndoSaved = true;
+            }
+            setScCellValue(rIdx, day, activeBrush);
+            saveDraftToLocal();
+          } else {
+            selAnchor = { r: rIdx, d: day };
+            selFocus = { r: rIdx, d: day };
+            updateSelectionVisuals();
+            // Bôi đen chữ trong ô để gõ đè hoặc nhấn Delete xóa ngay
+            setTimeout(function() { inp.select(); }, 0);
+          }
+        });
+
+        inp.addEventListener("mouseenter", function() {
+          if (!isDraggingSc) return;
+          if (activeBrush !== null) {
+            setScCellValue(rIdx, day, activeBrush);
+            saveDraftToLocal();
+          } else {
+            selFocus = { r: rIdx, d: day };
+            updateSelectionVisuals();
+            // Khi đang kéo chọn nhiều ô, bỏ focus input để chuẩn bị nhận Delete hoặc gõ hàng loạt
+            if (selAnchor && (selAnchor.r !== selFocus.r || selAnchor.d !== selFocus.d)) {
+              inp.focus();
+              inp.select();
+            }
+          }
+        });
+
+        inp.addEventListener("keydown", function(e) {
+          var rect = getSelectedRect();
+          var isMulti = rect && (rect.maxR > rect.minR || rect.maxD > rect.minD);
+
+          // Xóa hàng loạt bằng Delete hoặc Backspace
+          if (e.key === "Delete" || e.key === "Backspace") {
+            if (isMulti) {
+              e.preventDefault();
+              fillSelectionRange("-");
+              return;
+            }
+            // Nếu đang chọn 1 ô và chữ đang được bôi đen hết hoặc ô trống
+            if (inp.selectionStart === 0 && inp.selectionEnd === inp.value.length) {
+              e.preventDefault();
+              pushUndoSnapshot();
+              setScCellValue(rIdx, day, "-");
+              saveDraftToLocal();
+              return;
+            }
+          }
+
+          // Nhấn Enter: nếu đang chọn nhiều ô -> điền đồng loạt mã vừa gõ vào tất cả các ô được chọn
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (isMulti) {
+              var codeToFill = inp.value;
+              fillSelectionRange(codeToFill);
+              showStatus("✏️ Đã điền đồng loạt mã [" + normalizeShiftCode(codeToFill) + "] cho " + ((rect.maxR - rect.minR + 1) * (rect.maxD - rect.minD + 1)) + " ô!", false);
+            } else {
+              // Di chuyển xuống 1 dòng giống Excel
+              var nextR = Math.min(CREW_ORDER.length - 1, rIdx + 1);
+              var nextInp = container.querySelector('input[data-row="' + nextR + '"][data-day="' + day + '"]');
+              if (nextInp) {
+                selAnchor = { r: nextR, d: day };
+                selFocus = { r: nextR, d: day };
+                updateSelectionVisuals();
+                nextInp.focus();
+                nextInp.select();
+              }
+            }
+            return;
+          }
+
+          // Điều hướng bằng 4 phím mũi tên như Excel
+          if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(e.key) !== -1) {
+            var targetR = rIdx;
+            var targetD = day;
+            if (e.key === "ArrowUp") targetR = Math.max(0, rIdx - 1);
+            if (e.key === "ArrowDown") targetR = Math.min(CREW_ORDER.length - 1, rIdx + 1);
+            if (e.key === "ArrowLeft") targetD = Math.max(1, day - 1);
+            if (e.key === "ArrowRight") targetD = Math.min(numDays, day + 1);
+
+            if (targetR !== rIdx || targetD !== day) {
+              e.preventDefault();
+              var navInp = container.querySelector('input[data-row="' + targetR + '"][data-day="' + targetD + '"]');
+              if (navInp) {
+                selAnchor = { r: targetR, d: targetD };
+                selFocus = { r: targetR, d: targetD };
+                updateSelectionVisuals();
+                navInp.focus();
+                navInp.select();
+              }
+            }
+          }
+        });
+
         inp.addEventListener("input", function(e) {
-          var rIdx = parseInt(e.target.getAttribute("data-row"), 10);
-          var day = parseInt(e.target.getAttribute("data-day"), 10);
+          var rect = getSelectedRect();
+          var isMulti = rect && (rect.maxR > rect.minR || rect.maxD > rect.minD);
+          if (isMulti) {
+            // Đang bôi đen nhiều ô: chờ nhấn Enter để áp dụng hàng loạt (nhưng vẫn cập nhật màu ô hiện tại)
+            var cleanPreview = normalizeShiftCode(e.target.value);
+            e.target.parentElement.className = "sc-cell " + getCellClass(cleanPreview) + " sc-selected";
+            return;
+          }
+
+          pushUndoSnapshot();
           var name = CREW_ORDER[rIdx];
-          var raw = e.target.value;
-          var cleanVal = (raw === "A " || raw === "a ") ? "A " : (raw.trim() === "" ? "-" : raw.trim().toUpperCase());
+          var cleanVal = normalizeShiftCode(e.target.value);
           scGridData[name][day] = cleanVal;
-          e.target.parentElement.className = "sc-cell " + getCellClass(cleanVal);
+          e.target.parentElement.className = "sc-cell " + getCellClass(cleanVal) + " sc-selected";
           saveDraftToLocal();
         });
 
@@ -924,9 +1254,8 @@
           if (!clip) return;
           if (clip.indexOf("\t") !== -1 || clip.indexOf("\n") !== -1) {
             e.preventDefault();
-            var startRow = parseInt(e.target.getAttribute("data-row"), 10);
-            var startDay = parseInt(e.target.getAttribute("data-day"), 10);
-            applyPastedMatrix(clip, startRow, startDay);
+            pushUndoSnapshot();
+            applyPastedMatrix(clip, rIdx, day);
           }
         });
       });
@@ -1000,7 +1329,7 @@
       saveDraftToLocal();
       renderScGrid();
       runSchedule();
-      document.getElementById("statusText").textContent = "✅ Đã dán sườn cứng vào bảng lưới và xuất lịch trực tự động!";
+      showStatus("✅ Đã dán sườn cứng vào bảng lưới và xuất lịch trực tự động!", false);
     }
 
     function getRowsFromScGrid() {
@@ -1014,7 +1343,7 @@
     }
 
     // =========================================================
-    // HÀM KIỂM TRA CHÉO & SINH BÁO CÁO (DÙNG CHUNG CHO CẢ TỰ ĐỘNG & ĐỔI CA NÓNG)
+    // HÀM KIỂM TRA CHÉO & SINH BÁO CÁO (DÙNG CHUNG CHO TỰ ĐỘNG & ĐỔI CA NÓNG)
     // =========================================================
     function buildReportFromSchedule(schedule, numDays, targetMonth, targetYear, sheetName, isManualEdited) {
       var TT_NT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh"];
@@ -1713,7 +2042,6 @@
       container.innerHTML = html;
       document.getElementById("reportBox").textContent = reportText;
 
-      // Gắn sự kiện bấm đổi ca nóng cho từng ô kết quả
       container.querySelectorAll("td.res-editable").forEach(function(td) {
         td.addEventListener("click", function(e) {
           e.stopPropagation();
@@ -1807,8 +2135,7 @@
       var schedMap = rowsToScheduleMap(latestOutputRows);
       var newReport = buildReportFromSchedule(schedMap, numDays, m, y, sheetName, Object.keys(manualEditsMap).length > 0);
       renderResult(latestOutputRows, numDays, m, y, newReport);
-      document.getElementById("statusText").textContent =
-        "✏️ Đã đổi ca ngày " + day + " của " + name + " thành [" + newCode + "] và kiểm tra lại định biên!";
+      showStatus("✏️ Đã đổi ca ngày " + day + " của " + name + " thành [" + newCode + "]!", false);
     }
 
     function resetManualEdits() {
@@ -1822,7 +2149,7 @@
       var schedMap = rowsToScheduleMap(restored);
       var report = buildReportFromSchedule(schedMap, numDays, m, y, sheetName, false);
       renderResult(restored, numDays, m, y, report);
-      document.getElementById("statusText").textContent = "↩️ Đã khôi phục lại toàn bộ lịch tự động ban đầu.";
+      showStatus("↩️ Đã khôi phục lại toàn bộ lịch tự động ban đầu.", false);
     }
 
     function runSchedule(keepFocusOnly) {
@@ -1852,7 +2179,7 @@
     // =========================================================
     async function pushResultToGoogleSheets() {
       if (!latestOutputRows || latestOutputRows.length === 0) {
-        alert("Chưa có dữ liệu lịch trực để đẩy lên Google Sheets!");
+        showStatus("⚠️ Chưa có dữ liệu lịch trực để đẩy lên Google Sheets!", true);
         return;
       }
 
@@ -1861,7 +2188,6 @@
       var targetSheet = "SC";
       var titleText = "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + m + "/" + y + " - WEB GITHUB.IO";
 
-      // Xây dựng đúng ma trận 10 dòng x 32 cột cho vùng A53:AF62
       var headerRow = ["Tên TV/Ngày Trực"];
       for (var d = 1; d <= 31; d++) {
         headerRow.push(d);
@@ -1877,11 +2203,10 @@
       });
 
       var btn = document.getElementById("btnPushSheets");
-      var statusEl = document.getElementById("statusText");
       var oldLabel = btn.textContent;
       btn.disabled = true;
       btn.textContent = "⏳ Đang đẩy lên SC!A53:AF62...";
-      statusEl.textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
+      document.getElementById("statusText").textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
 
       try {
         await fetch(WEB_APP_URL, {
@@ -1899,23 +2224,60 @@
 
         showStatus("✅ Đã đẩy thành công lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
-        statusEl.textContent = "⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + err.message + "). Kiểm tra lại mạng Internet.";
+        showStatus("⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + err.message + ").", true);
       } finally {
         btn.disabled = false;
         btn.textContent = oldLabel;
       }
     }
 
+    // =========================================================
+    // TẢI FILE EXCEL (.XLS) GIỮ NGUYÊN BẢNG MÀU & CÔNG THỨC ĐẾM
+    // =========================================================
+    function exportResultToExcel() {
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var tableHtml = document.getElementById("tableContainer").innerHTML;
+      var title = "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + m + "/" + y;
+
+      var htmlDoc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+        '<head><meta charset="UTF-8"><style>' +
+        'table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 11pt; }' +
+        'th, td { border: 1px solid #000000; padding: 4px; text-align: center; }' +
+        'th { background: #1b365d; color: #ffffff; font-weight: bold; }' +
+        '.cell-CR { background: #ffff00; color: #cc0000; }' +
+        '.cell-VP { background: #ffffff; color: #cc0000; }' +
+        '.cell-NG { background: #9fc5e8; color: #000000; }' +
+        '.cell-H  { background: #b6d7a8; color: #000000; }' +
+        '.cell-V, .cell-A_SPACE { background: #f6b26b; color: #000000; }' +
+        '.cell-P  { background: #d9d2e9; color: #000000; }' +
+        '.cell-CD { background: #ead1dc; color: #000000; }' +
+        '.cell-B  { background: #f4cccc; color: #990000; }' +
+        '.alert-bad { background: #f4cccc; color: #990000; font-weight: bold; }' +
+        '.vp-boost { background: #b6d7a8; color: #000000; }' +
+        '</style></head><body><h3>' + title + '</h3>' + tableHtml + '</body></html>';
+
+      var blob = new Blob(["\ufeff", htmlDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "Lich_Truc_Pilotboat_T" + m + "_" + y + ".xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showStatus("📥 Đã tải xuống tệp Excel Lich_Truc_Pilotboat_T" + m + "_" + y + ".xls!", false);
+    }
+
     function fetchQuickFromSheets() {
       var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
-      var statusEl = document.getElementById("statusText");
-      statusEl.textContent = "⏳ Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
+      document.getElementById("statusText").textContent = "⏳ Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
 
       var cbName = "gsheetCb_" + Date.now();
       var scriptTag = document.createElement("script");
       var timeoutTimer = setTimeout(function() {
         cleanup();
-        statusEl.textContent = "⚠️ Không tải tự động được (do mạng hoặc file Google Sheets chưa bật quyền xem công khai). Hãy bôi đen vùng A17:AF29 trên sheet " + sheetName + ", nhấn Cmd+C rồi bấm vào ô đầu tiên của bảng sườn cứng trên và nhấn Cmd+V!";
+        showStatus("⚠️ Không tải tự động được từ Google Sheets. Hãy copy vùng A17:AF29 rồi dán (Cmd+V) vào lưới sườn cứng!", true);
       }, 6000);
 
       function cleanup() {
@@ -1930,6 +2292,7 @@
           if (!response || !response.table || !response.table.rows) {
             throw new Error("Dữ liệu trống hoặc chưa chia sẻ quyền xem.");
           }
+          pushUndoSnapshot();
           var rows = response.table.rows;
           var detectedMonth = null;
           var detectedYear = null;
@@ -1972,9 +2335,9 @@
           saveDraftToLocal();
           renderScGrid();
           runSchedule();
-          statusEl.textContent = "✅ Đã nạp sườn cứng nhanh từ sheet " + sheetName + " và xuất lịch thành công!";
+          showStatus("✅ Đã nạp sườn cứng nhanh từ sheet " + sheetName + " và xuất lịch thành công!", false);
         } catch (err) {
-          statusEl.textContent = "⚠️ " + err.message + " Hãy copy vùng A17:AF29 từ Google Sheets và nhấn Cmd+V trực tiếp vào bảng sườn cứng trên.";
+          showStatus("⚠️ " + err.message, true);
         }
       };
 
@@ -1982,20 +2345,15 @@
         "/gviz/tq?tqx=responseHandler:" + cbName + "&sheet=" + encodeURIComponent(sheetName) + "&range=A17:AF29";
       scriptTag.onerror = function() {
         cleanup();
-        statusEl.textContent = "⚠️ Không kết nối được Google Sheets (mất mạng hoặc chưa bật quyền xem). Bạn có thể copy vùng A17:AF29 trên Sheets và bấm Cmd+V trực tiếp vào bảng sườn cứng!";
+        showStatus("⚠️ Không kết nối được Google Sheets. Hãy copy vùng A17:AF29 và bấm Cmd+V vào bảng sườn cứng!", true);
       };
       document.body.appendChild(scriptTag);
     }
 
-    async function copyTsv(mode) {
+    async function copyTsv9Rows() {
       var lines = [];
-      if (mode === "withHeader") {
-        var header = ["Tên TV/Ngày Trực"];
-        for (var d = 1; d <= 31; d++) header.push(String(d));
-        lines.push(header.join("\t"));
-      }
       latestOutputRows.forEach(function(r) {
-        var cols = mode === "cellsOnly" ? [] : [r["Tên TV/Ngày Trực"]];
+        var cols = [r["Tên TV/Ngày Trực"]];
         for (var d = 1; d <= 31; d++) {
           cols.push(r[String(d)] !== undefined ? r[String(d)] : "-");
         }
@@ -2003,9 +2361,9 @@
       });
       try {
         await navigator.clipboard.writeText(lines.join("\n"));
-        document.getElementById("statusText").textContent = "✅ Đã copy bảng TSV chuẩn (giữ nguyên dấu cách \"A \") vào clipboard!";
+        showStatus("✅ Đã copy 9 dòng lịch trực chuẩn (A12–AF20, giữ nguyên \"A \") vào clipboard!", false);
       } catch (e) {
-        document.getElementById("statusText").textContent = "⚠️ Trình duyệt chặn tự động copy, vui lòng bôi đen bảng để copy thủ công.";
+        showStatus("⚠️ Trình duyệt chặn tự động copy, vui lòng bôi đen bảng để copy thủ công.", true);
       }
     }
 
@@ -2033,16 +2391,16 @@
     document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
     document.getElementById("btnResetManual").addEventListener("click", resetManualEdits);
     document.getElementById("btnPushSheets").addEventListener("click", pushResultToGoogleSheets);
+    document.getElementById("btnCopy9Rows").addEventListener("click", copyTsv9Rows);
+    document.getElementById("btnExportExcel").addEventListener("click", exportResultToExcel);
     document.getElementById("btnSample").addEventListener("click", function() {
+      pushUndoSnapshot();
       initBlankScData();
       saveDraftToLocal();
       renderScGrid();
       runSchedule();
-      document.getElementById("statusText").textContent = "Đã xóa trắng bảng sườn cứng.";
+      showStatus("🧹 Đã xóa trắng bảng sườn cứng (bấm Hoàn tác nếu cần khôi phục).", false);
     });
-    document.getElementById("btnCopyCells").addEventListener("click", function() { copyTsv("cellsOnly"); });
-    document.getElementById("btnCopy9Rows").addEventListener("click", function() { copyTsv("9rows"); });
-    document.getElementById("btnCopyWithHeader").addEventListener("click", function() { copyTsv("withHeader"); });
 
     // Đăng ký Service Worker để chạy chế độ App độc lập (PWA)
     if ("serviceWorker" in navigator) {
@@ -2052,6 +2410,7 @@
     }
 
     // Khởi tạo ứng dụng
+    initBrushToolbar();
     initQuickShiftPopover();
     initBlankScData();
     loadDraftFromLocal();
