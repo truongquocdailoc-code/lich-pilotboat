@@ -547,6 +547,49 @@
         display: none !important;
       }
     }
+    /* === POPUP THÔNG BÁO NỔI (TOAST) === */
+    .toast-popup {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-24px);
+      z-index: 10000;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+      border-left: 5px solid #22c55e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 92vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .toast-popup.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast-popup.warn {
+      border-left-color: #f59e0b;
+    }
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 15px;
+      padding: 0 4px;
+      cursor: pointer;
+    }
+    .toast-close:hover {
+      color: #ffffff;
+      background: transparent;
+    }
   </style>
 </head>
 <body>
@@ -686,6 +729,11 @@
   </div>
 
   <!-- Bảng chọn nhanh mã ca (Đổi ca nóng) -->
+  <!-- Popup thông báo nổi bật -->
+  <div id="toastPopup" class="toast-popup no-print">
+    <span id="toastMessage"></span>
+    <button type="button" class="toast-close" onclick="hideToastPopup()">✕</button>
+  </div>
   <div id="quickShiftPopover" class="quick-shift-popover no-print">
     <div class="quick-shift-header">
       <span id="quickShiftTitle">Đổi ca</span>
@@ -733,6 +781,27 @@
     let latestOutputRows = [];
     let manualEditsMap = {};
     let activeEditTarget = null;
+    let toastTimer = null;
+    function showStatus(msg, isWarn) {
+      var statusEl = document.getElementById("statusText");
+      if (statusEl) statusEl.textContent = msg;
+
+      var pop = document.getElementById("toastPopup");
+      var msgEl = document.getElementById("toastMessage");
+      if (!pop || !msgEl) return;
+
+      msgEl.textContent = msg;
+      pop.classList.toggle("warn", Boolean(isWarn));
+      pop.classList.add("show");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToastPopup, 4200);
+    }
+
+    function hideToastPopup() {
+      var pop = document.getElementById("toastPopup");
+      if (pop) pop.classList.remove("show");
+    }
 
     function toggleExecBanner() {
       const banner = document.getElementById("execBanner");
@@ -1828,7 +1897,7 @@
           })
         });
 
-        statusEl.textContent = "✅ Đã đẩy thành công lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (và tiêu đề A52)!";
+        showStatus("✅ Đã đẩy thành công lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
         statusEl.textContent = "⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + err.message + "). Kiểm tra lại mạng Internet.";
       } finally {
