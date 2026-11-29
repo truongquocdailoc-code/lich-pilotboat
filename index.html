@@ -2,8 +2,16 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bộ Xếp Lịch Trực Cano Pilotboat — Dự Phòng &amp; Sườn Cứng Dạng Lưới</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Bộ Xếp Lịch Trực Cano Pilotboat — Điều Phối &amp; Sườn Cứng</title>
+
+  <!-- Cấu hình App độc lập (PWA) cho iPhone / iPad / Android -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b365d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lịch Pilotboat" />
+
   <style>
     :root {
       --bg: #f1f5f9;
@@ -16,6 +24,8 @@
       --primary-hover: #0a365c;
       --teal: #0d9488;
       --teal-hover: #0f766e;
+      --orange: #d97706;
+      --orange-hover: #b45309;
       --success: #15803d;
       --warn-bg: #fffbeb;
       --warn-border: #f59e0b;
@@ -99,10 +109,20 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
     button:hover {
       background: var(--primary-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     button.teal {
@@ -111,6 +131,14 @@
 
     button.teal:hover {
       background: var(--teal-hover);
+    }
+
+    button.orange {
+      background: var(--orange);
+    }
+
+    button.orange:hover {
+      background: var(--orange-hover);
     }
 
     button.secondary {
@@ -181,7 +209,6 @@
       height: 27px;
     }
 
-    /* Hàng tiêu đề ngày giống Google Sheets */
     th.day-head {
       background: #e0e0e0;
       color: #000000;
@@ -216,7 +243,6 @@
       font-weight: 600;
     }
 
-    /* Các cột tổng hợp T, Ng, NT, CR, VP, SC, CT, P, CĐ, B, A bên phải */
     th.col-stat {
       background: var(--navy);
       color: #ffffff;
@@ -237,7 +263,7 @@
     td.col-stat-bold {
       background: #ffffff;
       color: #000000;
-      font-weight: 400;
+      font-weight: 700;
     }
 
     /* Ô nhập liệu trong lưới Sườn Cứng */
@@ -266,6 +292,66 @@
       color: #000000 !important;
     }
 
+    /* Ô kết quả có thể bấm đổi ca nóng */
+    td.res-editable {
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+    }
+
+    td.res-editable:hover {
+      box-shadow: inset 0 0 0 2px #0f4c81;
+    }
+
+    td.res-edited {
+      box-shadow: inset 0 0 0 2px #d97706 !important;
+    }
+
+    /* Menu chọn nhanh mã ca khi bấm vào ô kết quả */
+    .quick-shift-popover {
+      position: fixed;
+      z-index: 9999;
+      background: #ffffff;
+      border: 2px solid #1b365d;
+      border-radius: 8px;
+      padding: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      width: 236px;
+      display: none;
+    }
+
+    .quick-shift-header {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1b365d;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quick-shift-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .quick-shift-btn {
+      padding: 5px 2px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .quick-shift-btn:hover {
+      filter: brightness(0.94);
+    }
+
     /* 7 dòng kiểm tra định biên dưới cùng */
     tr.summary-first td {
       border-top: 2px solid #000000;
@@ -290,19 +376,19 @@
     tr.summary-row td.alert-bad {
       background: #f4cccc !important;
       color: #990000 !important;
+      font-weight: 700 !important;
     }
 
     /* =========================================================
        BẢNG MÀU CHUẨN GIỐNG HỆT GOOGLE SHEETS BẢNG LỊCH TRỰC
        ========================================================= */
     .cell-CR { background: #ffff00 !important; color: #cc0000 !important; font-weight: 400; }
-    /* Riêng hàng Phan Duy Lâm (hàng 8) và Bùi Chí Trung (hàng 9): trực CR hiển thị nền trắng, chữ đen, nét mảnh */
-tbody tr:nth-child(8) .cell-CR,
-tbody tr:nth-child(9) .cell-CR {
-  background: #ffffff !important;
-  color: #000000 !important;
-  font-weight: 400 !important;
-}
+    tbody tr:nth-child(8) .cell-CR,
+    tbody tr:nth-child(9) .cell-CR {
+      background: #ffffff !important;
+      color: #000000 !important;
+      font-weight: 400 !important;
+    }
     .cell-VP { background: #ffffff !important; color: #cc0000 !important; font-weight: 400; }
     .cell-NG { background: #9fc5e8 !important; color: #000000 !important; font-weight: 400; }
     .cell-H  { background: #b6d7a8 !important; color: #000000 !important; font-weight: 400; }
@@ -314,11 +400,9 @@ tbody tr:nth-child(9) .cell-CR {
     .cell-CT { background: #d0e0e3 !important; color: #0c5460 !important; font-weight: 400; }
     .cell-NT { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
     .cell-A  { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
-    /* Nghỉ dư ("A "): hiển thị chữ A trên nền màu cam */
     .cell-A_SPACE { background: #f6b26b !important; color: #000000 !important; font-weight: 400; }
     .cell-EMPTY { background: #ffffff; color: #94a3b8; font-weight: 400; }
 
-    /* Highlight dòng thuyền viên đang chọn xem riêng */
     tr.row-dimmed td {
       opacity: 0.28;
     }
@@ -368,101 +452,101 @@ tbody tr:nth-child(9) .cell-CR {
       th, td { height: 20px; padding: 1.5px; }
       @page { size: A4 landscape; margin: 7mm; }
     }
+
     /* === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === */
-.exec-banner {
-  background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 18px 22px;
-  margin-bottom: 18px;
-  box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
-  border-left: 6px solid #f59e0b;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-}
-.exec-banner-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-.exec-banner-title {
-  margin: 0 0 6px 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  color: #ffffff;
-}
-.exec-banner-sub {
-  margin: 0;
-  font-size: 13.5px;
-  color: #dbeafe;
-  line-height: 1.45;
-}
-.exec-toggle-btn {
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 6px;
-  padding: 5px 11px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.2s;
-}
-.exec-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.28);
-}
-.exec-banner-body {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
-}
-.exec-banner.collapsed .exec-banner-body {
-  display: none;
-}
-.exec-rules-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.exec-rule-card {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  padding: 10px 13px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #f1f5f9;
-}
-.exec-rule-card strong {
-  display: block;
-  color: #fbbf24;
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-.exec-credits {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  background: rgba(15, 31, 56, 0.45);
-  padding: 9px 14px;
-  border-radius: 6px;
-  font-size: 12px;
-  color: #cbd5e1;
-}
-.exec-credits span b {
-  color: #ffffff;
-}
-@media print {
-  .exec-banner {
-    display: none !important;
-  }
-}
+    .exec-banner {
+      width: 100%;
+      background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
+      border-left: 6px solid #f59e0b;
+    }
+    .exec-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .exec-banner-title {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+    .exec-banner-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: #dbeafe;
+      line-height: 1.45;
+    }
+    .exec-toggle-btn {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .exec-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .exec-banner-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .exec-banner.collapsed .exec-banner-body {
+      display: none;
+    }
+    .exec-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .exec-rule-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #f1f5f9;
+    }
+    .exec-rule-card strong {
+      display: block;
+      color: #fbbf24;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .exec-credits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 31, 56, 0.45);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .exec-credits span b {
+      color: #ffffff;
+    }
+    @media print {
+      .exec-banner {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -470,52 +554,43 @@ tbody tr:nth-child(9) .cell-CR {
     <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
     <div class="card no-print">
       <div class="header-bar">
-        <!-- === BĂNG RÔN GIỚI THIỆU HỆ THỐNG === -->
-<div class="exec-banner" id="execBanner">
-  <div class="exec-banner-top">
-    <div>
-      <h1 class="exec-banner-title">⚓ Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
-      <p class="exec-banner-sub">
-        Công cụ tự động hóa phân bổ ca trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo chuẩn định biên an toàn và cân bằng sức khỏe thuyền viên.
-      </p>
-    </div>
-    <button type="button" class="exec-toggle-btn" id="btnToggleBanner" onclick="toggleExecBanner()">
-      Thu gọn ▲
-    </button>
-  </div>
+        <div class="exec-banner" id="execBanner">
+          <div class="exec-banner-top">
+            <div>
+              <h1 class="exec-banner-title">⚓ Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
+              <p class="exec-banner-sub">
+                Công cụ tự động hóa phân bổ ca trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo chuẩn định biên an toàn và cân bằng sức khỏe thuyền viên.
+              </p>
+            </div>
+            <button type="button" class="exec-toggle-btn" id="btnToggleBanner" onclick="toggleExecBanner()">
+              Thu gọn ▲
+            </button>
+          </div>
 
-  <div class="exec-banner-body">
-    <div class="exec-rules-grid">
-      <div class="exec-rule-card">
-        <strong>1. An toàn định biên tuyệt đối</strong>
-        Khóa cứng 1 Thuyền trưởng + 1 Máy trưởng tại VP &amp; CR; duy trì ổn định 1 trực chính (NT) + 2 trực phụ (A) tại Nha Trang và tự động bọc lót đúng bằng cấp.
-      </div>
-      <div class="exec-rule-card">
-        <strong>2. Bảo toàn sườn cứng &amp; Xoay tua đều</strong>
-        Giữ nguyên 100% lịch cố định (VP, CR, NG, V, P) đã chốt; tự động xoay vòng cuốn chiếu 5 ngày/tua cho các Thuyền trưởng đi trạm xa.
-      </div>
-      <div class="exec-rule-card">
-        <strong>3. Sức khỏe &amp; Công bằng ca trực</strong>
-        Tự động chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư ("A "), cấm xếp trực chính NT 2 ngày liên tiếp hoặc ngay sau ngày kết thúc ca VP.
-      </div>
-    </div>
+          <div class="exec-banner-body">
+            <div class="exec-rules-grid">
+              <div class="exec-rule-card">
+                <strong>1. An toàn định biên tuyệt đối</strong>
+                Khóa cứng 1 Thuyền trưởng + 1 Máy trưởng tại VP &amp; CR; duy trì ổn định 1 trực chính (NT) + 2 trực phụ (A) tại Nha Trang và tự động bọc lót đúng bằng cấp.
+              </div>
+              <div class="exec-rule-card">
+                <strong>2. Bảo toàn sườn cứng &amp; Xoay tua đều</strong>
+                Giữ nguyên 100% lịch cố định (VP, CR, NG, V, P) đã chốt; tự động xoay vòng cuốn chiếu 5 ngày/tua cho các Thuyền trưởng đi trạm xa.
+              </div>
+              <div class="exec-rule-card">
+                <strong>3. Sức khỏe &amp; Công bằng ca trực</strong>
+                Tự động chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư ("A "), cấm xếp trực chính NT 2 ngày liên tiếp hoặc ngay sau ngày kết thúc ca VP.
+              </div>
+            </div>
 
-    <div class="exec-credits">
-      <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Trương Quốc Đại Lộc</b></span>
-      <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
-      <span>🔒 Chế độ: <b>Offline độc lập (Bảo mật dữ liệu nội bộ)</b></span>
-    </div>
-  </div>
-</div>
+            <div class="exec-credits">
+              <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Trương Quốc Đại Lộc</b></span>
+              <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
+              <span>🔒 Chế độ: <b>PWA Độc lập (Hỗ trợ Offline &amp; Đồng bộ Google Sheets)</b></span>
+            </div>
+          </div>
+        </div>
 
-<script>
-  function toggleExecBanner() {
-    const banner = document.getElementById('execBanner');
-    const btn = document.getElementById('btnToggleBanner');
-    banner.classList.toggle('collapsed');
-    btn.textContent = banner.classList.contains('collapsed') ? 'Giới thiệu hệ thống ▼' : 'Thu gọn ▲';
-  }
-</script>
         <h1>1. Bảng Sườn Cứng Đầu Vào (Nhập trực tiếp hoặc Dán từ Sheets/Excel)</h1>
         <div class="toolbar">
           <label>
@@ -569,12 +644,14 @@ tbody tr:nth-child(9) .cell-CR {
               <option value="">-- Hiển thị tất cả 9 thuyền viên --</option>
             </select>
           </label>
+          <button type="button" class="secondary" id="btnResetManual" style="display:none;">↩️ Khôi phục lịch tự động</button>
           <button type="button" class="secondary" onclick="window.print()">🖨️ In / Lưu PDF A4 ngang</button>
         </div>
         <div class="toolbar">
-          <button type="button" class="teal" id="btnCopyCells">📋 Copy vùng ngày dán B12:AF20</button>
-          <button type="button" id="btnCopy9Rows">📋 Copy 9 dòng dán vào AI AGENT (A12–AF20)</button>
-          <button type="button" class="secondary" id="btnCopyWithHeader">📄 Copy cả tiêu đề + 9 dòng (A11–AF20)</button>
+          <button type="button" class="orange" id="btnPushSheets">🚀 Đẩy kết quả vào SC!A53:AF62</button>
+          <button type="button" class="teal" id="btnCopyCells">📋 Copy vùng ngày B12:AF20</button>
+          <button type="button" id="btnCopy9Rows">📋 Copy 9 dòng (A12–AF20)</button>
+          <button type="button" class="secondary" id="btnCopyWithHeader">📄 Copy tiêu đề + 9 dòng</button>
         </div>
       </div>
 
@@ -582,6 +659,10 @@ tbody tr:nth-child(9) .cell-CR {
       <div class="table-wrap result-table-wrap">
         <div id="tableContainer"></div>
       </div>
+
+      <p class="hint no-print" style="margin-top: 6px;">
+        ✏️ <strong>Đổi ca nóng trực tiếp:</strong> Bấm vào bất kỳ ô ngày nào trên bảng kết quả phía trên để đổi nhanh mã ca; hệ thống tự động tính lại tổng công và kiểm tra chéo định biên an toàn ngay lập tức.
+      </p>
 
       <div class="legend no-print">
         <strong>Chú thích ký hiệu:</strong>
@@ -604,9 +685,20 @@ tbody tr:nth-child(9) .cell-CR {
     </div>
   </div>
 
+  <!-- Bảng chọn nhanh mã ca (Đổi ca nóng) -->
+  <div id="quickShiftPopover" class="quick-shift-popover no-print">
+    <div class="quick-shift-header">
+      <span id="quickShiftTitle">Đổi ca</span>
+      <span style="cursor:pointer; padding:0 4px;" onclick="closeQuickShiftPopover()">✕</span>
+    </div>
+    <div class="quick-shift-grid" id="quickShiftGrid"></div>
+  </div>
+
   <script>
     const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
     const STORAGE_KEY = "pilotboat_offline_sc_v1";
+
     const CREW_ORDER = [
       "Huỳnh Kim Nhu",
       "Võ Trung Hải",
@@ -619,7 +711,35 @@ tbody tr:nth-child(9) .cell-CR {
       "Bùi Chí Trung"
     ];
 
+    const SHIFT_OPTIONS = [
+      { code: "NT", label: "NT", cls: "cell-NT" },
+      { code: "A",  label: "A",  cls: "cell-A" },
+      { code: "A ", label: "A dư", cls: "cell-A_SPACE" },
+      { code: "NG", label: "NG", cls: "cell-NG" },
+      { code: "VP", label: "VP", cls: "cell-VP" },
+      { code: "CR", label: "CR", cls: "cell-CR" },
+      { code: "V",  label: "V",  cls: "cell-V" },
+      { code: "P",  label: "P",  cls: "cell-P" },
+      { code: "SC", label: "SC", cls: "cell-SC" },
+      { code: "CT", label: "CT", cls: "cell-CT" },
+      { code: "CĐ", label: "CĐ", cls: "cell-CD" },
+      { code: "B",  label: "B",  cls: "cell-B" },
+      { code: "H",  label: "H",  cls: "cell-H" },
+      { code: "-",  label: "-",  cls: "cell-EMPTY" }
+    ];
+
     let scGridData = {};
+    let autoGeneratedRows = [];
+    let latestOutputRows = [];
+    let manualEditsMap = {};
+    let activeEditTarget = null;
+
+    function toggleExecBanner() {
+      const banner = document.getElementById("execBanner");
+      const btn = document.getElementById("btnToggleBanner");
+      banner.classList.toggle("collapsed");
+      btn.textContent = banner.classList.contains("collapsed") ? "Giới thiệu hệ thống ▼" : "Thu gọn ▲";
+    }
 
     function initBlankScData() {
       scGridData = {};
@@ -688,7 +808,6 @@ tbody tr:nth-child(9) .cell-CR {
       return "cell-NT";
     }
 
-    // Vẽ bảng Sườn Cứng chia ô rõ ràng
     function renderScGrid() {
       var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
       var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
@@ -826,7 +945,109 @@ tbody tr:nth-child(9) .cell-CR {
     }
 
     // =========================================================
-    // THUẬT TOÁN XẾP LỊCH ĐỒNG BỘ 100% VỚI APPS SCRIPT (chayXepLichDuPhong)
+    // HÀM KIỂM TRA CHÉO & SINH BÁO CÁO (DÙNG CHUNG CHO CẢ TỰ ĐỘNG & ĐỔI CA NÓNG)
+    // =========================================================
+    function buildReportFromSchedule(schedule, numDays, targetMonth, targetYear, sheetName, isManualEdited) {
+      var TT_NT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh"];
+      var MT_NT = ["Trương Quốc Đại Lộc", "Hoàng Mạnh Cường"];
+      var ALL_NT_6 = TT_NT.concat(MT_NT, ["Lê Nguyễn Tiến Anh"]);
+      var allTT = TT_NT.concat(["Phan Duy Lâm"]);
+      var allMT = MT_NT.concat(["Trần Văn Nghĩa", "Bùi Chí Trung"]);
+
+      var isJustAfterVP = function(name, d) {
+        return d > 1 && schedule[name] && schedule[name][d - 1] === "VP";
+      };
+      var isAdjacentRemote = function(name, d) {
+        var prevRemote = d > 1 && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d - 1]) !== -1;
+        var nextRemote = d < numDays && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d + 1]) !== -1;
+        return prevRemote || nextRemote;
+      };
+
+      var warnings = [];
+      for (var d = 1; d <= numDays; d++) {
+        var vpPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "VP"; });
+        var vpHasTT = allTT.some(function(t) { return vpPeople.indexOf(t) !== -1; });
+        var vpHasMT = allMT.some(function(mName) { return vpPeople.indexOf(mName) !== -1; });
+        if (!vpHasTT || !vpHasMT) {
+          warnings.push("[?] Ngày " + d + " (Vân Phong - VP): Kẹt định biên (hiện có: " + (vpPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ") — thiếu " + (!vpHasTT ? "Thuyền trưởng" : "Máy trưởng") + ".");
+        }
+
+        var crPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "CR"; });
+        var crHasTT = allTT.some(function(t) { return crPeople.indexOf(t) !== -1; });
+        var crHasMT = allMT.some(function(mName) { return crPeople.indexOf(mName) !== -1; });
+        var crComboLamTA = crPeople.indexOf("Phan Duy Lâm") !== -1 && crPeople.indexOf("Lê Nguyễn Tiến Anh") !== -1;
+        if (!((crHasTT && crHasMT) || crComboLamTA)) {
+          warnings.push("[?] Ngày " + d + " (Cam Ranh - CR): Kẹt định biên (hiện có: " + (crPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ").");
+        }
+
+        var ntMainList = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "NT"; });
+        if (ntMainList.length !== 1) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Sai số lượng trực chính (đang có " + ntMainList.length + " người trực chính NT: " + (ntMainList.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ").");
+        }
+
+        var ntPeople = Object.keys(schedule).filter(function(n) { return ["NT", "A"].indexOf(schedule[n][d]) !== -1; });
+        var ntMain = ntMainList[0];
+        var ntHasTT = allTT.some(function(t) { return ntPeople.indexOf(t) !== -1; });
+        var ntHasMT = allMT.some(function(mName) { return ntPeople.indexOf(mName) !== -1; });
+
+        if (!ntHasTT || !ntHasMT) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Thiếu định biên an toàn cứng (" + (!ntHasTT ? "thiếu TT" : "thiếu MT") + ").");
+        }
+        if (ntPeople.length < 3) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Kẹt quân số (chỉ có " + ntPeople.length + " người trực: " + ntPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") + ").");
+        }
+        if (ntMain === "Lê Nguyễn Tiến Anh") {
+          var backTT = TT_NT.some(function(t) { return schedule[t] && schedule[t][d] === "A"; });
+          var backMT = MT_NT.some(function(mName) { return schedule[mName] && schedule[mName][d] === "A"; });
+          if (!backTT || !backMT) {
+            warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Tiến Anh trực chính nhưng thiếu " + (!backTT ? "TT kỳ cựu" : "MT kỳ cựu") + " trực phụ A bọc lót.");
+          }
+        }
+        if (ntMain && d > 1 && schedule[ntMain][d - 1] === "NT") {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): " + ntMain.split(" ").slice(-2).join(" ") + " đang trực chính NT 2 ngày liên tiếp.");
+        }
+        if (ntMain && isAdjacentRemote(ntMain, d)) {
+          var shortName = ntMain.split(" ").slice(-2).join(" ");
+          var reason = isJustAfterVP(ntMain, d)
+            ? "trực chính NT ngay sau ca VP"
+            : (d > 1 && schedule[ntMain][d - 1] === "CR")
+              ? "vừa kết thúc ca CR"
+              : "chuẩn bị đi ca VP/CR ngày hôm sau";
+          warnings.push("Ngày " + d + ": Lưu ý " + shortName + " trực chính NT (" + reason + ").");
+        }
+      }
+
+      var warningText = warnings.length > 0
+        ? warnings.map(function(w) { return "  + " + w; }).join("\n")
+        : "- Không có ngày kẹt quân số: Cả 3 trạm VP, CR, NT đạt chuẩn định biên an toàn toàn tháng; 100% nhân sự sau VP được ưu tiên nghỉ NG / \"A \" hoặc trực phụ A hợp lý.";
+
+      var statLines = CREW_ORDER.map(function(name) {
+        if (!schedule[name]) return "";
+        var nt = 0, ng = 0, aSpace = 0;
+        for (var d = 1; d <= numDays; d++) {
+          var v = schedule[name][d];
+          if (v === "NT") nt++;
+          else if (v === "NG") ng++;
+          else if (v === "A ") aSpace++;
+        }
+        var shortName = name.split(" ").slice(-2).join(" ");
+        return "- " + shortName + ": " + nt + " NT | " + ng + " NG | " + aSpace + ' "A "';
+      }).filter(Boolean);
+
+      var headerNote = isManualEdited
+        ? "✏️ ĐÃ CHỈNH SỬA CA TRỰC TRỰC TIẾP (ĐỔI CA NÓNG) - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n"
+        : "✅ ĐÃ CẬP NHẬT LỊCH TRỰC SHEET " + sheetName + " - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n";
+
+      return headerNote +
+        "1. Kiểm tra chéo an toàn định biên & Giải trình kẹt người:\n" +
+        "- Nha Trang: Mục tiêu Sum(NT) == 1 toàn tháng; khóa cứng cấm xếp NT ngay sau ngày cuối ca VP và ưu tiên cấp suất nghỉ NG ngay khi rời VP.\n" +
+        warningText + "\n\n" +
+        "2. Thống kê công trực chính (NT), Nghỉ (NG) & nghỉ dư (\"A \"):\n" +
+        statLines.join("\n");
+    }
+
+    // =========================================================
+    // THUẬT TOÁN XẾP LỊCH ĐỒNG BỘ 100% VỚI APPS SCRIPT
     // =========================================================
     function chayXepLichOffline(rows, targetMonth, targetYear, sheetName) {
       var numDays = new Date(targetYear, targetMonth, 0).getDate();
@@ -850,7 +1071,7 @@ tbody tr:nth-child(9) .cell-CR {
         }
       });
 
-      // BƯỚC 1: VÂN PHONG (VP - Pilot 07: 1 TT + 1 MT)
+      // BƯỚC 1: VÂN PHONG (VP - Pilot 07)
       if (schedule["Trần Văn Nghĩa"]) {
         for (var d = 1; d <= numDays; d++) {
           if (schedule["Trần Văn Nghĩa"][d] === "-") schedule["Trần Văn Nghĩa"][d] = "VP";
@@ -1254,76 +1475,7 @@ tbody tr:nth-child(9) .cell-CR {
         }
       }
 
-      // KIỂM TRA CHÉO & CẢNH BÁO [?]
-      var warnings = [];
-      for (var d = 1; d <= numDays; d++) {
-        var vpPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "VP"; });
-        var vpHasTT = allTT.some(function(t) { return vpPeople.indexOf(t) !== -1; });
-        var vpHasMT = allMT.some(function(mName) { return vpPeople.indexOf(mName) !== -1; });
-        if (!vpHasTT || !vpHasMT) {
-          warnings.push("[?] Ngày " + d + " (Vân Phong - VP): Kẹt định biên (hiện có: " + (vpPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ") — thiếu " + (!vpHasTT ? "Thuyền trưởng" : "Máy trưởng") + ".");
-        }
-
-        var crPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "CR"; });
-        var crHasTT = allTT.some(function(t) { return crPeople.indexOf(t) !== -1; });
-        var crHasMT = allMT.some(function(mName) { return crPeople.indexOf(mName) !== -1; });
-        var crComboLamTA = crPeople.indexOf("Phan Duy Lâm") !== -1 && crPeople.indexOf("Lê Nguyễn Tiến Anh") !== -1;
-        if (!((crHasTT && crHasMT) || crComboLamTA)) {
-          warnings.push("[?] Ngày " + d + " (Cam Ranh - CR): Kẹt định biên (hiện có: " + (crPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ").");
-        }
-
-        var ntPeople = Object.keys(schedule).filter(function(n) { return ["NT", "A"].indexOf(schedule[n][d]) !== -1; });
-        var ntMain = ALL_NT_6.find(function(n) { return schedule[n][d] === "NT"; });
-        var ntHasTT = allTT.some(function(t) { return ntPeople.indexOf(t) !== -1; });
-        var ntHasMT = allMT.some(function(mName) { return ntPeople.indexOf(mName) !== -1; });
-
-        if (!ntHasTT || !ntHasMT) {
-          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Thiếu định biên an toàn cứng (" + (!ntHasTT ? "thiếu TT" : "thiếu MT") + ").");
-        }
-        if (ntPeople.length < 3) {
-          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Kẹt quân số (chỉ có " + ntPeople.length + " người trực: " + ntPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") + ") do nhân sự đi VP/CR hoặc nghỉ sườn cứng.");
-        }
-        if (ntMain === "Lê Nguyễn Tiến Anh") {
-          var backTT = TT_NT.some(function(t) { return schedule[t] && schedule[t][d] === "A"; });
-          var backMT = MT_NT.some(function(mName) { return schedule[mName] && schedule[mName][d] === "A"; });
-          if (!backTT || !backMT) {
-            warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Tiến Anh trực chính nhưng thiếu " + (!backTT ? "TT kỳ cựu" : "MT kỳ cựu") + " trực phụ A bọc lót.");
-          }
-        }
-        if (ntMain && isAdjacentRemote(ntMain, d)) {
-          var shortName = ntMain.split(" ").slice(-2).join(" ");
-          var reason = isJustAfterVP(ntMain, d)
-            ? "sườn cứng (SC) ép trực chính NT ngay sau ca VP"
-            : (d > 1 && schedule[ntMain][d - 1] === "CR")
-              ? "vừa kết thúc ca CR"
-              : "chuẩn bị đi ca VP/CR ngày hôm sau";
-          warnings.push("Ngày " + d + ": Lưu ý " + shortName + " trực chính NT (" + reason + ").");
-        }
-      }
-
-      var warningText = warnings.length > 0
-        ? warnings.map(function(w) { return "  + " + w; }).join("\n")
-        : "- Không có ngày kẹt quân số: Cả 3 trạm VP, CR, NT đạt chuẩn định biên an toàn toàn tháng; 100% nhân sự sau VP được ưu tiên nghỉ NG / \"A \" hoặc trực phụ A hợp lý.";
-
-      var statLines = CREW_ORDER.map(function(name) {
-        if (!schedule[name]) return "";
-        var nt = 0, ng = 0, aSpace = 0;
-        for (var d = 1; d <= numDays; d++) {
-          var v = schedule[name][d];
-          if (v === "NT") nt++;
-          else if (v === "NG") ng++;
-          else if (v === "A ") aSpace++;
-        }
-        var shortName = name.split(" ").slice(-2).join(" ");
-        return "- " + shortName + ": " + nt + " NT | " + ng + " NG | " + aSpace + ' "A "';
-      }).filter(Boolean);
-
-      var reportText = "✅ ĐÃ CẬP NHẬT LỊCH TRỰC SHEET " + sheetName + " - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n" +
-        "1. Kiểm tra chéo an toàn định biên & Giải trình kẹt người:\n" +
-        "- Nha Trang: Đạt chuẩn Sum(NT) == 1 toàn tháng; khóa cứng cấm xếp NT ngay sau ngày cuối ca VP và ưu tiên cấp suất nghỉ NG ngay khi rời VP.\n" +
-        warningText + "\n\n" +
-        "2. Thống kê công trực chính (NT), Nghỉ (NG) & nghỉ dư (\"A \"):\n" +
-        statLines.join("\n");
+      var reportText = buildReportFromSchedule(schedule, numDays, targetMonth, targetYear, sheetName, false);
 
       var outputRows = CREW_ORDER.map(function(name) {
         var rowObj = { "Tên TV/Ngày Trực": name };
@@ -1336,12 +1488,31 @@ tbody tr:nth-child(9) .cell-CR {
       return { outputRows: outputRows, numDays: numDays, reportText: reportText };
     }
 
-    var latestOutputRows = [];
+    function cloneRows(rows) {
+      return rows.map(function(r) {
+        return Object.assign({}, r);
+      });
+    }
+
+    function rowsToScheduleMap(rows) {
+      var map = {};
+      rows.forEach(function(r) {
+        var name = r["Tên TV/Ngày Trực"];
+        map[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          map[name][d] = r[String(d)] !== undefined ? r[String(d)] : "-";
+        }
+      });
+      return map;
+    }
 
     function renderResult(outputRows, numDays, targetMonth, targetYear, reportText) {
       latestOutputRows = outputRows;
+      var hasEdits = Object.keys(manualEditsMap).length > 0;
+      document.getElementById("btnResetManual").style.display = hasEdits ? "inline-flex" : "none";
+
       document.getElementById("resultHeading").textContent =
-        "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + targetMonth + "/" + targetYear;
+        "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + targetMonth + "/" + targetYear + (hasEdits ? " (ĐÃ ĐỔI CA TAY)" : "");
 
       var focusedCrew = document.getElementById("focusCrewSelect").value;
       var html = "<table><thead><tr><th>Tên TV/Ngày Trực</th>";
@@ -1362,12 +1533,11 @@ tbody tr:nth-child(9) .cell-CR {
         '<th class="col-stat">A</th>' +
         "</tr></thead><tbody>";
 
-      // Các mã không tính vào tổng công T (V: Nghỉ tạm, SC: sửa chữa, CT: công tác vẫn tính vào T)
       var nonWorkCodes = ["NG", "P", "CĐ", "B", "H", "A ", "-"];
       var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
       var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
 
-      outputRows.forEach(function(r) {
+      outputRows.forEach(function(r, rIdx) {
         var name = r["Tên TV/Ngày Trực"];
         var workDays = 0;
         var cntNG = 0, cntNT = 0, cntCR = 0, cntVP = 0, cntSC = 0, cntCT = 0, cntP = 0, cntCD = 0, cntB = 0, cntA = 0;
@@ -1391,10 +1561,11 @@ tbody tr:nth-child(9) .cell-CR {
           else if (val === "B") cntB++;
           else if (val === "A") cntA++;
 
-          // Hiển thị chữ "A" trên nền màu cam cho mã nghỉ dư "A "
           var label = val === "A " ? "A" : val;
-          var tip = val === "A " ? 'Nghỉ dư ("A ")' : val;
-          html += '<td class="' + getCellClass(val) + '" title=\'' + tip + '\'>' + label + "</td>";
+          var editKey = name + "_" + d;
+          var editedCls = manualEditsMap[editKey] ? " res-edited" : "";
+          var tip = (val === "A " ? 'Nghỉ dư ("A ")' : val) + " — Bấm để đổi ca";
+          html += '<td class="res-editable ' + getCellClass(val) + editedCls + '" data-ridx="' + rIdx + '" data-day="' + d + '" title=\'' + tip + '\'>' + label + "</td>";
         }
 
         html += '<td class="col-stat-bold col-total-border">' + workDays + "</td>" +
@@ -1411,7 +1582,6 @@ tbody tr:nth-child(9) .cell-CR {
           "</tr>";
       });
 
-      // 7 dòng kiểm tra định biên dưới cùng (giống hệt dòng 21–27 Google Sheets)
       var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
       var fullNtDays = 0;
       var fullVpDays = 0;
@@ -1470,20 +1640,201 @@ tbody tr:nth-child(9) .cell-CR {
 
       html += "</tbody></table>";
 
-      document.getElementById("tableContainer").innerHTML = html;
+      var container = document.getElementById("tableContainer");
+      container.innerHTML = html;
       document.getElementById("reportBox").textContent = reportText;
+
+      // Gắn sự kiện bấm đổi ca nóng cho từng ô kết quả
+      container.querySelectorAll("td.res-editable").forEach(function(td) {
+        td.addEventListener("click", function(e) {
+          e.stopPropagation();
+          var rIdx = parseInt(td.getAttribute("data-ridx"), 10);
+          var day = parseInt(td.getAttribute("data-day"), 10);
+          openQuickShiftPopover(td, rIdx, day);
+        });
+      });
     }
 
-    function runSchedule() {
+    // =========================================================
+    // POPUP ĐỔI CA NÓNG TRỰC TIẾP TRÊN BẢNG KẾT QUẢ
+    // =========================================================
+    function initQuickShiftPopover() {
+      var grid = document.getElementById("quickShiftGrid");
+      grid.innerHTML = "";
+      SHIFT_OPTIONS.forEach(function(opt) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-shift-btn " + opt.cls;
+        btn.textContent = opt.label;
+        btn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          applyHotShiftEdit(opt.code);
+        });
+        grid.appendChild(btn);
+      });
+
+      document.addEventListener("click", function(e) {
+        var pop = document.getElementById("quickShiftPopover");
+        if (pop.style.display === "block" && !pop.contains(e.target)) {
+          closeQuickShiftPopover();
+        }
+      });
+    }
+
+    function openQuickShiftPopover(cellEl, rIdx, day) {
+      var name = CREW_ORDER[rIdx];
+      activeEditTarget = { rIdx: rIdx, day: day, name: name };
+      var shortName = name.split(" ").slice(-2).join(" ");
+      document.getElementById("quickShiftTitle").textContent = shortName + " — Ngày " + day;
+
+      var pop = document.getElementById("quickShiftPopover");
+      pop.style.display = "block";
+
+      var rect = cellEl.getBoundingClientRect();
+      var popW = 236;
+      var popH = pop.offsetHeight || 175;
+      var left = rect.left;
+      var top = rect.bottom + 4;
+
+      if (left + popW > window.innerWidth - 10) {
+        left = window.innerWidth - popW - 10;
+      }
+      if (left < 10) left = 10;
+      if (top + popH > window.innerHeight - 10) {
+        top = rect.top - popH - 4;
+      }
+
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    function closeQuickShiftPopover() {
+      document.getElementById("quickShiftPopover").style.display = "none";
+      activeEditTarget = null;
+    }
+
+    function applyHotShiftEdit(newCode) {
+      if (!activeEditTarget) return;
+      var rIdx = activeEditTarget.rIdx;
+      var day = activeEditTarget.day;
+      var name = activeEditTarget.name;
+
+      latestOutputRows[rIdx][String(day)] = newCode;
+      var origVal = autoGeneratedRows[rIdx] ? autoGeneratedRows[rIdx][String(day)] : newCode;
+      var key = name + "_" + day;
+      if (newCode !== origVal) {
+        manualEditsMap[key] = true;
+      } else {
+        delete manualEditsMap[key];
+      }
+
+      closeQuickShiftPopover();
+
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var numDays = new Date(y, m, 0).getDate();
+      var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
+
+      var schedMap = rowsToScheduleMap(latestOutputRows);
+      var newReport = buildReportFromSchedule(schedMap, numDays, m, y, sheetName, Object.keys(manualEditsMap).length > 0);
+      renderResult(latestOutputRows, numDays, m, y, newReport);
+      document.getElementById("statusText").textContent =
+        "✏️ Đã đổi ca ngày " + day + " của " + name + " thành [" + newCode + "] và kiểm tra lại định biên!";
+    }
+
+    function resetManualEdits() {
+      manualEditsMap = {};
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var numDays = new Date(y, m, 0).getDate();
+      var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
+
+      var restored = cloneRows(autoGeneratedRows);
+      var schedMap = rowsToScheduleMap(restored);
+      var report = buildReportFromSchedule(schedMap, numDays, m, y, sheetName, false);
+      renderResult(restored, numDays, m, y, report);
+      document.getElementById("statusText").textContent = "↩️ Đã khôi phục lại toàn bộ lịch tự động ban đầu.";
+    }
+
+    function runSchedule(keepFocusOnly) {
       var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
       var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
       var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
-      var rows = getRowsFromScGrid();
 
+      if (keepFocusOnly === true && latestOutputRows.length > 0) {
+        var numDays = new Date(y, m, 0).getDate();
+        var schedMap = rowsToScheduleMap(latestOutputRows);
+        var report = buildReportFromSchedule(schedMap, numDays, m, y, sheetName, Object.keys(manualEditsMap).length > 0);
+        renderResult(latestOutputRows, numDays, m, y, report);
+        return;
+      }
+
+      manualEditsMap = {};
+      var rows = getRowsFromScGrid();
       var res = chayXepLichOffline(rows, m, y, sheetName);
-      renderResult(res.outputRows, res.numDays, m, y, res.reportText);
+      autoGeneratedRows = cloneRows(res.outputRows);
+      renderResult(cloneRows(res.outputRows), res.numDays, m, y, res.reportText);
       document.getElementById("statusText").textContent =
         "✅ Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu & bộ đếm Google Sheets.";
+    }
+
+    // =========================================================
+    // ĐẨY KẾT QUẢ TRỰC TIẾP LÊN GOOGLE SHEETS (SC!A53:AF62)
+    // =========================================================
+    async function pushResultToGoogleSheets() {
+      if (!latestOutputRows || latestOutputRows.length === 0) {
+        alert("Chưa có dữ liệu lịch trực để đẩy lên Google Sheets!");
+        return;
+      }
+
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var targetSheet = "SC";
+      var titleText = "KẾT QUẢ LỊCH TRỰC CANO THÁNG " + m + "/" + y + " - WEB GITHUB.IO";
+
+      // Xây dựng đúng ma trận 10 dòng x 32 cột cho vùng A53:AF62
+      var headerRow = ["Tên TV/Ngày Trực"];
+      for (var d = 1; d <= 31; d++) {
+        headerRow.push(d);
+      }
+
+      var matrix10x32 = [headerRow];
+      latestOutputRows.forEach(function(r) {
+        var rowArr = [r["Tên TV/Ngày Trực"]];
+        for (var d = 1; d <= 31; d++) {
+          rowArr.push(r[String(d)] !== undefined ? r[String(d)] : "-");
+        }
+        matrix10x32.push(rowArr);
+      });
+
+      var btn = document.getElementById("btnPushSheets");
+      var statusEl = document.getElementById("statusText");
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang đẩy lên SC!A53:AF62...";
+      statusEl.textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
+
+      try {
+        await fetch(WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            sheet: targetSheet,
+            title: titleText,
+            rows: matrix10x32
+          })
+        });
+
+        statusEl.textContent = "✅ Đã đẩy thành công lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (và tiêu đề A52)!";
+      } catch (err) {
+        statusEl.textContent = "⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + err.message + "). Kiểm tra lại mạng Internet.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldLabel;
+      }
     }
 
     function fetchQuickFromSheets() {
@@ -1596,7 +1947,7 @@ tbody tr:nth-child(9) .cell-CR {
       opt.textContent = name;
       focusSelect.appendChild(opt);
     });
-    focusSelect.addEventListener("change", runSchedule);
+    focusSelect.addEventListener("change", function() { runSchedule(true); });
 
     document.getElementById("monthSelect").addEventListener("change", function() {
       saveDraftToLocal();
@@ -1610,7 +1961,9 @@ tbody tr:nth-child(9) .cell-CR {
     });
 
     document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
-    document.getElementById("btnRun").addEventListener("click", runSchedule);
+    document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
+    document.getElementById("btnResetManual").addEventListener("click", resetManualEdits);
+    document.getElementById("btnPushSheets").addEventListener("click", pushResultToGoogleSheets);
     document.getElementById("btnSample").addEventListener("click", function() {
       initBlankScData();
       saveDraftToLocal();
@@ -1622,7 +1975,15 @@ tbody tr:nth-child(9) .cell-CR {
     document.getElementById("btnCopy9Rows").addEventListener("click", function() { copyTsv("9rows"); });
     document.getElementById("btnCopyWithHeader").addEventListener("click", function() { copyTsv("withHeader"); });
 
-    // Khởi tạo mặc định (khôi phục nháp cũ nếu có)
+    // Đăng ký Service Worker để chạy chế độ App độc lập (PWA)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").catch(function() {});
+      });
+    }
+
+    // Khởi tạo ứng dụng
+    initQuickShiftPopover();
     initBlankScData();
     loadDraftFromLocal();
     renderScGrid();
