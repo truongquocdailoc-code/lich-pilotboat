@@ -115,9 +115,19 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:hover {
-      background: var(--primary-hover);
-    }
+    button:hover:not(.active):not(.brush-btn) {
+  background: var(--primary-hover);
+}
+
+/* Đồng bộ hiệu ứng rê chuột nhẹ nhàng cho các nút trên thanh Cọ quét nhanh */
+.brush-btn:hover {
+  background: #e2e8f0;
+}
+
+.brush-btn.active:hover {
+  background: var(--navy);
+  opacity: 0.92;
+}
 
     button:active {
       transform: scale(0.98);
@@ -696,7 +706,7 @@
           </div>
         </div>
 
-        <h1>1. Bảng Sườn Cứng Đầu Vào (Kéo chọn nhiều ô như Excel hoặc Dùng cọ quét nhanh)</h1>
+        <h1>1. Bảng Sườn Cứng Đầu Vào</h1>
         <div class="toolbar">
           <label>
             Sheet:
@@ -732,7 +742,7 @@
       <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel -->
       <div class="brush-bar" id="brushToolbar">
         <span class="brush-label">🖌️ Cọ quét nhanh:</span>
-        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng (Excel)</button>
+        <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng</button>
         <button type="button" class="brush-btn cell-VP" data-brush="VP">VP</button>
         <button type="button" class="brush-btn cell-NT" data-brush="NT">NT</button>
         <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
