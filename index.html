@@ -658,10 +658,182 @@
       color: #ffffff;
       background: transparent;
     }
+    /* === HỆ THỐNG ĐĂNG NHẬP & ĐĂNG XUẤT PILOTBOAT === */
+.container {
+  display: none;
+}
+#loginGate {
+  max-width: 400px;
+  margin: 80px auto;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 28px 24px;
+  box-shadow: 0 10px 28px rgba(27, 54, 93, 0.15);
+  border-top: 6px solid #1b365d;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+#loginGate h2 {
+  margin: 0 0 8px 0;
+  color: #1b365d;
+  font-size: 18px;
+  text-align: center;
+  text-transform: uppercase;
+}
+#loginGate p {
+  margin: 0 0 18px 0;
+  color: #475569;
+  font-size: 13px;
+  text-align: center;
+}
+.login-field {
+  margin-bottom: 14px;
+}
+.login-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 5px;
+}
+.login-field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+.login-field input:focus {
+  outline: none;
+  border-color: #1b365d;
+}
+#btnLoginSubmit {
+  width: 100%;
+  padding: 10px;
+  background: #1b365d;
+  color: #ffffff;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 4px;
+}
+#btnLoginSubmit:hover {
+  background: #142847;
+}
+#loginErrorMsg {
+  display: none;
+  margin-top: 12px;
+  padding: 9px 12px;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 12.5px;
+  text-align: center;
+  font-weight: 600;
+}
+.auth-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #1e293b;
+}
+#btnLogout {
+  background: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#btnLogout:hover {
+  background: #b91c1c;
+}
+@media print {
+  .auth-topbar {
+    display: none !important;
+  }
+}
   </style>
 </head>
 <body>
+  <!-- === CỔNG ĐĂNG NHẬP HỆ THỐNG === -->
+<div id="loginGate">
+  <h2>⚓ Đăng Nhập Pilotboat</h2>
+  <p>Nhập ID và Mật khẩu được cấp để vào bảng điều phối lịch trực.</p>
+  <form id="pilotLoginForm">
+    <div class="login-field">
+      <label for="loginUser">Tên đăng nhập (ID)</label>
+      <input type="text" id="loginUser" placeholder="Nhập ID..." required autocomplete="username" />
+    </div>
+    <div class="login-field">
+      <label for="loginPass">Mật khẩu</label>
+      <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." required autocomplete="current-password" />
+    </div>
+    <button type="submit" id="btnLoginSubmit">Đăng nhập</button>
+    <div id="loginErrorMsg">⛔ Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.</div>
+  </form>
+</div>
+
+<script>
+  // === DANH SÁCH TÀI KHOẢN ĐƯỢC PHÉP TRUY CẬP ===
+  // Muốn thêm người: thêm dòng "ten_id": "mat_khau", (nhớ có dấu phẩy ở cuối các dòng trên)
+  // Muốn khóa/xóa người nào: xóa hẳn dòng của người đó rồi lưu lại
+  const ALLOWED_USERS = {
+    "admin": "admin",
+    "thuyentruong1": "123456"
+  };
+
+  function unlockPilotApp(userId) {
+    document.getElementById("loginGate").style.display = "none";
+    document.querySelector(".container").style.display = "block";
+    const userLabel = document.getElementById("currentUserDisplay");
+    if (userLabel) userLabel.textContent = userId;
+    sessionStorage.setItem("pilotboat_logged_user", userId);
+  }
+
+  function logoutPilotApp() {
+    sessionStorage.removeItem("pilotboat_logged_user");
+    document.getElementById("loginUser").value = "";
+    document.getElementById("loginPass").value = "";
+    document.getElementById("loginErrorMsg").style.display = "none";
+    document.querySelector(".container").style.display = "none";
+    document.getElementById("loginGate").style.display = "block";
+  }
+
+  document.getElementById("pilotLoginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const u = document.getElementById("loginUser").value.trim();
+    const p = document.getElementById("loginPass").value;
+    const errEl = document.getElementById("loginErrorMsg");
+
+    if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
+      errEl.style.display = "none";
+      unlockPilotApp(u);
+    } else {
+      errEl.style.display = "block";
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", function () {
+    const savedUser = sessionStorage.getItem("pilotboat_logged_user");
+    if (savedUser && Object.prototype.hasOwnProperty.call(ALLOWED_USERS, savedUser)) {
+      unlockPilotApp(savedUser);
+    }
+  });
+</script>
   <div class="container">
+    <div class="auth-topbar no-print">
+      <span>👤 Tài khoản: <strong id="currentUserDisplay">admin</strong></span>
+      <button type="button" id="btnLogout" onclick="logoutPilotApp()">🚪 Đăng xuất</button>
+    </div>
     <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
     <div class="card no-print">
       <div class="header-bar">
