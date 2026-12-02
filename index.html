@@ -784,23 +784,32 @@
 
 <script>
   // === DANH SÁCH TÀI KHOẢN ĐƯỢC PHÉP TRUY CẬP ===
-  // Muốn thêm người: thêm dòng "ten_id": "mat_khau", (nhớ có dấu phẩy ở cuối các dòng trên)
-  // Muốn khóa/xóa người nào: xóa hẳn dòng của người đó rồi lưu lại
   const ALLOWED_USERS = {
     "admin": "admin",
     "thuyentruong1": "123456"
   };
 
-  function unlockPilotApp(userId) {
+  // Thời hạn lưu đăng nhập tối đa: 12 giờ (tính bằng mili-giây)
+  const SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
+  const AUTH_SESSION_KEY = "pilotboat_auth_session_12h";
+
+  function unlockPilotApp(userId, existingExpiresAt) {
     document.getElementById("loginGate").style.display = "none";
     document.querySelector(".container").style.display = "block";
     const userLabel = document.getElementById("currentUserDisplay");
     if (userLabel) userLabel.textContent = userId;
-    sessionStorage.setItem("pilotboat_logged_user", userId);
+
+    // Giữ nguyên mốc hết hạn 12h tính từ lúc mới đăng nhập (nếu F5 tải lại trang)
+    const expiresAt = existingExpiresAt || (Date.now() + SESSION_DURATION_MS);
+    const sessionData = {
+      userId: userId,
+      expiresAt: expiresAt
+    };
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
   }
 
   function logoutPilotApp() {
-    sessionStorage.removeItem("pilotboat_logged_user");
+    sessionStorage.removeItem(AUTH_SESSION_KEY);
     document.getElementById("loginUser").value = "";
     document.getElementById("loginPass").value = "";
     document.getElementById("loginErrorMsg").style.display = "none";
@@ -816,16 +825,34 @@
 
     if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
       errEl.style.display = "none";
-      unlockPilotApp(u);
+      unlockPilotApp(u, null);
     } else {
       errEl.style.display = "block";
     }
   });
 
   window.addEventListener("DOMContentLoaded", function () {
-    const savedUser = sessionStorage.getItem("pilotboat_logged_user");
-    if (savedUser && Object.prototype.hasOwnProperty.call(ALLOWED_USERS, savedUser)) {
-      unlockPilotApp(savedUser);
+    try {
+      // Dọn dẹp khóa localStorage cũ nếu trước đó từng dùng
+      localStorage.removeItem("pilotboat_auth_session_v1");
+
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+
+      if (
+        saved &&
+        saved.userId &&
+        Object.prototype.hasOwnProperty.call(ALLOWED_USERS, saved.userId) &&
+        Date.now() < saved.expiresAt
+      ) {
+        unlockPilotApp(saved.userId, saved.expiresAt);
+      } else {
+        // Quá 12 giờ kể từ lúc đăng nhập hoặc tài khoản đã bị xóa -> tự khóa lại
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      }
+    } catch (err) {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
     }
   });
 </script>
