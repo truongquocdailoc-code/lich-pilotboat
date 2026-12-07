@@ -1171,70 +1171,103 @@
     <!-- =========================================================
          TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO
          ========================================================= -->
-    <div id="pageGioHD" class="app-page-view">
-      <div class="card">
-        <div class="header-bar">
-          <div>
-            <h1>⏱️ Theo Dõi Giờ Hoạt Động Đội Tàu Cano Pilotboat</h1>
-            <p class="hint" style="margin-top: 4px;">
-              Tổng hợp giờ hoạt động (Giờ HĐ), giờ chờ và nhiên liệu theo từng phương tiện từ hệ thống Nhật Ký Hành Trình.
-            </p>
-          </div>
-          <div class="toolbar">
-            <label>
-              Tháng:
-              <select id="gioHdMonthSelect">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12" selected>12</option>
-              </select>
-            </label>
-            <label>
-              Năm:
-              <input type="number" id="gioHdYearInput" value="2026" min="2020" max="2100" style="width: 78px;" />
-            </label>
-            <button type="button" class="teal" onclick="showStatus('ℹ️ Khu vực Giờ HĐ của cano đã sẵn sàng kết nối dữ liệu Google Sheets!', false)">🔄 Làm mới dữ liệu</button>
-          </div>
-        </div>
+    <!-- TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO -->
+ <div id="pageGioHD" class="app-page-view">
+   <div class="card">
+     <div class="header-bar">
+       <div>
+         <h1>⏱️ Theo Dõi Giờ Hoạt Động Đội Tàu Cano Pilotboat</h1>
+         <div style="font-size: 13px; color: #475569; margin-top: 2px;">
+           Đồng bộ trực tiếp từ sheet <b>CHECK NL</b> (Cột HĐ theo ngày &amp; CHECK lũy kế tháng).
+         </div>
+       </div>
+       <div class="toolbar">
+         <button type="button" class="teal" id="btnRefreshGioHD" onclick="loadGioHdFromSheet()">🔄 Làm mới dữ liệu</button>
+       </div>
+     </div>
 
-        <div class="cano-grid-cards">
-          <div class="cano-stat-card">
-            <h3>🚤 Cano Pilot 05 (P05) <span class="tag">Cam Ranh</span></h3>
-            <p>Trạng thái: <strong>Sẵn sàng kết nối sheet GIOHD / DATA</strong></p>
-          </div>
-          <div class="cano-stat-card">
-            <h3>🚤 Cano Pilot 05-TC <span class="tag">Tân Cảng CR</span></h3>
-            <p>Trạng thái: <strong>Sẵn sàng kết nối sheet GIOHD / DATA</strong></p>
-          </div>
-          <div class="cano-stat-card">
-            <h3>🚤 Cano Pilot 07 (P07) <span class="tag">Vân Phong</span></h3>
-            <p>Trạng thái: <strong>Sẵn sàng kết nối sheet GIOHD / DATA</strong></p>
-          </div>
-          <div class="cano-stat-card">
-            <h3>🚤 Cano Pilot 08 (P08) <span class="tag">Nha Trang</span></h3>
-            <p>Trạng thái: <strong>Sẵn sàng kết nối sheet GIOHD / DATA</strong></p>
-          </div>
-          <div class="cano-stat-card">
-            <h3>⚡ Máy Đèn P08-MĐ <span class="tag">Nha Trang</span></h3>
-            <p>Trạng thái: <strong>Sẵn sàng kết nối sheet GIOHD / DATA</strong></p>
-          </div>
-        </div>
+     <!-- Hàng 5 thẻ KPI tổng quan từ khối CHECK -->
+     <div class="cano-grid-cards" id="canoKpiGrid">
+       <div class="cano-stat-card" id="kpi-P05">
+         <h3>🚤 Cano Pilot 05 (P05)</h3>
+         <div class="cano-kpi-main">--:--</div>
+         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+       </div>
+       <div class="cano-stat-card" id="kpi-P05-TC">
+         <h3>🚤 Cano Pilot 05-TC</h3>
+         <div class="cano-kpi-main">--:--</div>
+         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+       </div>
+       <div class="cano-stat-card" id="kpi-P07">
+         <h3>🚤 Cano Pilot 07 (P07)</h3>
+         <div class="cano-kpi-main">--:--</div>
+         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+       </div>
+       <div class="cano-stat-card" id="kpi-P08">
+         <h3>🚤 Cano Pilot 08 (P08)</h3>
+         <div class="cano-kpi-main">--:--</div>
+         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+       </div>
+       <div class="cano-stat-card" id="kpi-P08-MD">
+         <h3>⚡ Máy Đèn P08-MĐ</h3>
+         <div class="cano-kpi-main">--:--</div>
+         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+       </div>
+     </div>
 
-        <div style="margin-top: 16px; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 20px; text-align: center; color: #475569;">
-          <strong>📋 Vùng hiển thị bảng chi tiết Giờ HĐ của Cano</strong><br />
-          <span style="font-size: 13px;">Bạn có thể gửi cấu trúc cột/vùng ô từ sheet <code>GIOHD</code> hoặc <code>DATA</code> để tích hợp hiển thị bảng tổng hợp &amp; biểu đồ giờ chạy tại đây.</span>
-        </div>
-      </div>
-    </div>
+     <!-- Thanh công cụ Copy báo cáo Zalo -->
+     <div class="zalo-bar no-print">
+       <strong style="color: #1e3a8a;">📲 Báo cáo Zalo:</strong>
+       <label>
+         Ngày:
+         <select id="gioHdReportDate"></select>
+       </label>
+       <label>
+         Mẫu tin:
+         <select id="gioHdReportMode">
+           <option value="both" selected>Giờ ngày + Lũy kế tháng</option>
+           <option value="day">Chỉ giờ hoạt động trong ngày</option>
+         </select>
+       </label>
+       <button type="button" class="btn-zalo" onclick="copyGioHdZaloReport()">📋 Copy tin nhắn gửi Zalo</button>
+       <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
+     </div>
+
+     <!-- Dải chú thích 3 ngưỡng màu & Bộ lọc -->
+     <div class="giohd-legend-bar">
+       <div class="legend-pills">
+         <span><b>Ngưỡng giờ/ngày:</b></span>
+         <span class="legend-pill hd-over8">TRÊN 8H</span>
+         <span class="legend-pill hd-4to8">TỪ 4H–8H</span>
+         <span class="legend-pill hd-under4">DƯỚI 4H</span>
+       </div>
+       <label style="font-size: 13px; cursor: pointer;">
+         <input type="checkbox" id="chkOnlyActiveDays" onchange="renderGioHdTable()" />
+         Chỉ hiện ngày có tàu chạy
+       </label>
+     </div>
+
+     <!-- Bảng chi tiết Giờ HĐ từng ngày -->
+     <div class="table-wrap" style="margin-top: 12px;">
+       <table id="gioHdTable">
+         <thead>
+           <tr>
+             <th style="min-width: 85px;">Ngày</th>
+             <th style="min-width: 90px;">P07 (VP)</th>
+             <th style="min-width: 90px;">P08 (NT)</th>
+             <th style="min-width: 95px;">P08-MĐ</th>
+             <th style="min-width: 90px;">P05 (CR)</th>
+             <th style="min-width: 95px;">P05-TC</th>
+             <th style="min-width: 100px;">Tổng ngày</th>
+           </tr>
+         </thead>
+         <tbody id="gioHdTableBody">
+           <tr><td colspan="7" style="padding: 16px; color: #64748b;">Bấm <b>"🔄 Làm mới dữ liệu"</b> hoặc chuyển sang tab này để tải bảng từ Google Sheets...</td></tr>
+         </tbody>
+       </table>
+     </div>
+   </div>
+ </div>
   </div>
 
   <!-- Popup thông báo nổi bật -->
@@ -1269,6 +1302,9 @@
 
       closeQuickShiftPopover();
 
+      if (pageId === "pageGioHD" && gioHdCache.rows.length === 0) {
+     loadGioHdFromSheet();
+   }
       try {
         sessionStorage.setItem(ACTIVE_PAGE_KEY, pageId);
         if (history.replaceState) {
@@ -1276,7 +1312,212 @@
         }
       } catch (e) {}
     }
+var gioHdCache = { rows: [] };
 
+ function parseDurationToMinutes(val) {
+   if (!val) return 0;
+   var s = String(val).trim();
+   if (!s || s === "-" || s === "0:00" || s === "00:00") return 0;
+   var parts = s.split(":");
+   if (parts.length >= 2) {
+     var h = parseInt(parts[0], 10) || 0;
+     var m = parseInt(parts[1], 10) || 0;
+     return h * 60 + m;
+   }
+   return 0;
+ }
+
+ function formatMinutesToHHMM(totalMins) {
+   if (!totalMins || totalMins <= 0) return "";
+   var h = Math.floor(totalMins / 60);
+   var m = totalMins % 60;
+   return h + ":" + (m < 10 ? "0" + m : m);
+ }
+
+ function getHdColorClass(mins) {
+   if (!mins || mins <= 0) return "";
+   if (mins > 480) return "hd-over8";   // Trên 8h
+   if (mins >= 240) return "hd-4to8";   // Từ 4h đến 8h
+   return "hd-under4";                  // Dưới 4h
+ }
+
+ function loadGioHdFromSheet() {
+   var statusEl = document.getElementById("gioHdStatusText");
+   if (statusEl) statusEl.textContent = "⏳ Đang đọc sheet CHECK NL...";
+
+   var cbName = "cbGioHd_" + Date.now();
+   var script = document.createElement("script");
+   window[cbName] = function (resp) {
+     delete window[cbName];
+     if (script.parentNode) script.parentNode.removeChild(script);
+
+     if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
+       if (statusEl) statusEl.textContent = "❌ Không đọc được dữ liệu từ CHECK NL.";
+       return;
+     }
+
+     var parsedRows = [];
+     resp.table.rows.forEach(function (r) {
+       var c = r.c || [];
+       function cellStr(idx) {
+         if (!c[idx]) return "";
+         return (c[idx].f !== undefined && c[idx].f !== null)
+           ? String(c[idx].f).trim()
+           : (c[idx].v !== null && c[idx].v !== undefined ? String(c[idx].v).trim() : "");
+       }
+       var dateLabel = cellStr(0);
+       if (!dateLabel || dateLabel.indexOf("/") === -1) return;
+
+       parsedRows.push({
+         date: dateLabel,
+         hd: {
+           "P07": cellStr(1),
+           "P08": cellStr(2),
+           "P08-MĐ": cellStr(3),
+           "P05": cellStr(4),
+           "P05-TC": cellStr(5)
+         },
+         check: {
+           "P07": cellStr(9),
+           "P08": cellStr(10),
+           "P08-MĐ": cellStr(11),
+           "P05": cellStr(12),
+           "P05-TC": cellStr(13)
+         }
+       });
+     });
+
+     gioHdCache.rows = parsedRows;
+     updateGioHdCardsAndSelector();
+     renderGioHdTable();
+     if (statusEl) statusEl.textContent = "✅ Đã cập nhật (" + parsedRows.length + " ngày)";
+   };
+
+   var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
+     "/gviz/tq?sheet=" + encodeURIComponent("CHECK NL") +
+     "&range=V4:AI34&tqx=responseHandler:" + cbName;
+   script.src = url;
+   document.body.appendChild(script);
+ }
+
+ function updateGioHdCardsAndSelector() {
+   var rows = gioHdCache.rows;
+   var vessels = [
+     { key: "P05", elId: "kpi-P05" },
+     { key: "P05-TC", elId: "kpi-P05-TC" },
+     { key: "P07", elId: "kpi-P07" },
+     { key: "P08", elId: "kpi-P08" },
+     { key: "P08-MĐ", elId: "kpi-P08-MD" }
+   ];
+
+   var latestIdx = -1;
+   for (var i = rows.length - 1; i >= 0; i--) {
+     var r = rows[i];
+     var hasData = Object.keys(r.hd).some(function (k) { return parseDurationToMinutes(r.hd[k]) > 0; });
+     if (hasData) { latestIdx = i; break; }
+   }
+
+   vessels.forEach(function (v) {
+     var activeDays = 0;
+     var latestCum = "0:00";
+     var latestDayVal = "0:00";
+     rows.forEach(function (r, idx) {
+       if (parseDurationToMinutes(r.hd[v.key]) > 0) activeDays++;
+       if (r.check[v.key]) latestCum = r.check[v.key];
+       if (idx === latestIdx && r.hd[v.key]) latestDayVal = r.hd[v.key];
+     });
+     var card = document.getElementById(v.elId);
+     if (card) {
+       card.querySelector(".cano-kpi-main").textContent = latestCum || "0:00";
+       var dateHint = latestIdx >= 0 ? ("Ngày " + rows[latestIdx].date + ": <b>" + latestDayVal + "</b><br>") : "";
+       card.querySelector(".cano-kpi-sub").innerHTML = dateHint + "Số ngày chạy: <b>" + activeDays + " ngày</b>";
+     }
+   });
+
+   var sel = document.getElementById("gioHdReportDate");
+   if (sel) {
+     sel.innerHTML = "";
+     rows.forEach(function (r, idx) {
+       var opt = document.createElement("option");
+       opt.value = String(idx);
+       opt.textContent = r.date + (idx === latestIdx ? " (Mới nhất)" : "");
+       if (idx === latestIdx) opt.selected = true;
+       sel.appendChild(opt);
+     });
+   }
+ }
+
+ function renderGioHdTable() {
+   var tbody = document.getElementById("gioHdTableBody");
+   var onlyActive = document.getElementById("chkOnlyActiveDays") && document.getElementById("chkOnlyActiveDays").checked;
+   if (!tbody) return;
+
+   var html = "";
+   gioHdCache.rows.forEach(function (r) {
+     var m07 = parseDurationToMinutes(r.hd["P07"]);
+     var m08 = parseDurationToMinutes(r.hd["P08"]);
+     var mMd = parseDurationToMinutes(r.hd["P08-MĐ"]);
+     var m05 = parseDurationToMinutes(r.hd["P05"]);
+     var mTc = parseDurationToMinutes(r.hd["P05-TC"]);
+     var sumMins = m07 + m08 + mMd + m05 + mTc;
+
+     if (onlyActive && sumMins === 0) return;
+
+     html += "<tr>" +
+       "<td><b>" + r.date + "</b></td>" +
+       "<td class='" + getHdColorClass(m07) + "'>" + (r.hd["P07"] || "") + "</td>" +
+       "<td class='" + getHdColorClass(m08) + "'>" + (r.hd["P08"] || "") + "</td>" +
+       "<td class='" + getHdColorClass(mMd) + "'>" + (r.hd["P08-MĐ"] || "") + "</td>" +
+       "<td class='" + getHdColorClass(m05) + "'>" + (r.hd["P05"] || "") + "</td>" +
+       "<td class='" + getHdColorClass(mTc) + "'>" + (r.hd["P05-TC"] || "") + "</td>" +
+       "<td style='font-weight:700; background:#f1f5f9;'>" + formatMinutesToHHMM(sumMins) + "</td>" +
+       "</tr>";
+   });
+
+   tbody.innerHTML = html || "<tr><td colspan='7' style='padding:14px;'>Không có dữ liệu hiển thị.</td></tr>";
+ }
+
+ function copyGioHdZaloReport() {
+   var sel = document.getElementById("gioHdReportDate");
+   var mode = document.getElementById("gioHdReportMode").value;
+   var idx = sel ? parseInt(sel.value, 10) : -1;
+   var row = gioHdCache.rows[idx];
+   if (!row) {
+     alert("Chưa có dữ liệu để copy báo cáo!");
+     return;
+   }
+
+   var list = [
+     { label: "🚤 Pilot 05 (CR)", key: "P05" },
+     { label: "🚤 Pilot 05-TC", key: "P05-TC" },
+     { label: "🚤 Pilot 07 (VP)", key: "P07" },
+     { label: "🚤 Pilot 08 (NT)", key: "P08" },
+     { label: "⚡ Máy đèn P08-MĐ", key: "P08-MĐ" }
+   ];
+
+   var lines = [];
+   lines.push("⏱️ BÁO CÁO GIỜ HOẠT ĐỘNG ĐỘI TÀU PILOTBOAT");
+   lines.push("📅 Ngày: " + row.date);
+   lines.push("----------------------------");
+
+   list.forEach(function (item) {
+     var dayStr = row.hd[item.key] || "0:00";
+     var mins = parseDurationToMinutes(dayStr);
+     var warn = mins > 480 ? " ⚠️(>8h)" : "";
+     var cumStr = row.check[item.key] || "0:00";
+
+     if (mode === "both") {
+       lines.push("• " + item.label + ": " + dayStr + warn + " | Lũy kế: " + cumStr);
+     } else {
+       lines.push("• " + item.label + ": " + dayStr + warn);
+     }
+   });
+
+   navigator.clipboard.writeText(lines.join("\n")).then(function () {
+     var st = document.getElementById("gioHdStatusText");
+     if (st) st.textContent = "📲 Đã copy báo cáo ngày " + row.date + " — Sẵn sàng dán vào Zalo!";
+   });
+ }
     (function initSavedPageTab() {
       try {
         const hash = window.location.hash;
