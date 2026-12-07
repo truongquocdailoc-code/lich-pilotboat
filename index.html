@@ -691,19 +691,7 @@
  .hd-over8  { background: #fce8e6 !important; color: #a50e0e !important; }
  .hd-4to8   { background: #fef7e0 !important; color: #7f6000 !important; }
  .hd-under4 { background: #e6f4ea !important; color: #137333 !important; }
-    .cano-stat-card .tag {
-      font-size: 11px;
-      background: #e2e8f0;
-      color: #334155;
-      padding: 2px 7px;
-      border-radius: 4px;
-    }
-
-    .cano-stat-card p {
-      margin: 4px 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    
 
     @media print {
       body { background: #fff; padding: 0; }
@@ -1321,6 +1309,7 @@
   </div>
 
   <script>
+    const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
     // === HÀM CHUYỂN TRANG MENU (1. XẾP LỊCH TRỰC <-> 2. GIỜ HĐ CỦA CANO) ===
     const ACTIVE_PAGE_KEY = "pilotboat_active_page_v1";
 
@@ -1465,6 +1454,13 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
    var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
      "/gviz/tq?sheet=" + encodeURIComponent("CHECK NL") +
      "&range=V4:AI34&tqx=responseHandler:" + cbName;
+   script.onerror = function () {
+  delete window[cbName];
+  if (script.parentNode) script.parentNode.removeChild(script);
+  if (statusEl) statusEl.textContent = "⚠️ Không có kết nối mạng để tải sheet CHECK NL";
+};
+script.src = url;
+document.body.appendChild(script);
    script.src = url;
    document.body.appendChild(script);
  }
@@ -1617,7 +1613,7 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
       } catch (e) {}
     })();
 
-    const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
+    
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
     const STORAGE_KEY = "pilotboat_offline_sc_v1";
 
