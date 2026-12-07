@@ -598,63 +598,99 @@
       align-items: center;
     }
 .cano-stat-card .cano-kpi-main {
-   font-size: 20px;
+   font-size: 22px;
    font-weight: 800;
-   color: #0f172a;
-   margin: 4px 0;
+   color: var(--navy);
+   margin: 4px 0 2px 0;
  }
  .cano-stat-card .cano-kpi-sub {
-   font-size: 12.5px;
-   color: #475569;
-   line-height: 1.4;
+   font-size: 13px;
+   color: #334155;
+   font-weight: 600;
  }
- .giohd-legend-bar {
+ .het-ngay-bar {
    display: flex;
    flex-wrap: wrap;
    align-items: center;
    justify-content: space-between;
    gap: 10px;
-   margin-top: 14px;
-   padding: 10px 12px;
-   background: #f8fafc;
-   border: 1px solid #e2e8f0;
+   background: #f1f5f9;
+   border: 1px solid #cbd5e1;
    border-radius: 8px;
-   font-size: 13px;
+   padding: 10px 14px;
+   margin-top: 10px;
  }
- .legend-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
- .legend-pill {
-   padding: 3px 10px;
-   border-radius: 999px;
-   font-weight: 700;
-   font-size: 12px;
-   border: 1px solid rgba(0,0,0,0.12);
- }
- /* Màu chuẩn giống sheet CHECK NL */
- .hd-over8 { background: #f4cccc !important; color: #990000 !important; font-weight: 700; }
- .hd-4to8  { background: #fff2cc !important; color: #7f6000 !important; font-weight: 700; }
- .hd-under4 { background: #d9ead3 !important; color: #274e13 !important; font-weight: 700; }
-
- .zalo-bar {
-   display: flex;
-   flex-wrap: wrap;
+ .date-stepper {
+   display: inline-flex;
    align-items: center;
-   gap: 8px;
+   gap: 6px;
+ }
+ .date-stepper button {
+   padding: 5px 10px;
+   font-weight: 700;
+ }
+ .zalo-preview-wrap {
+   display: grid;
+   grid-template-columns: 1fr auto;
+   gap: 12px;
+   align-items: stretch;
    margin-top: 12px;
-   padding: 10px 12px;
    background: #eff6ff;
    border: 1px solid #bfdbfe;
    border-radius: 8px;
+   padding: 10px 12px;
  }
- .btn-zalo {
+ .zalo-preview-box {
+   margin: 0;
+   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+   font-size: 13px;
+   line-height: 1.45;
+   color: #0f172a;
+   background: #ffffff;
+   border: 1px solid #dbeafe;
+   border-radius: 6px;
+   padding: 8px 10px;
+   white-space: pre-wrap;
+ }
+ .zalo-btn-col {
+   display: flex;
+   flex-direction: column;
+   justify-content: center;
+   gap: 8px;
+ }
+ .btn-zalo-kt {
    background: #0068ff;
    color: #ffffff;
    border: none;
-   padding: 8px 14px;
+   padding: 9px 14px;
    border-radius: 6px;
    font-weight: 700;
    cursor: pointer;
  }
- .btn-zalo:hover { background: #0054cc; }
+ .btn-zalo-kt:hover { background: #0054cc; }
+ .btn-zalo-sep {
+   background: #0f766e;
+   color: #ffffff;
+   border: none;
+   padding: 9px 14px;
+   border-radius: 6px;
+   font-weight: 700;
+   cursor: pointer;
+ }
+ .btn-zalo-sep:hover { background: #115e59; }
+
+ /* Bảng nhật ký 2 tầng (Giờ ngày + Lũy kế Σ) */
+ #gioHdTable tbody tr { cursor: pointer; }
+ #gioHdTable tbody tr:hover td { filter: brightness(0.96); }
+ #gioHdTable tbody tr.selected-day-row td {
+   outline: 2px solid #0068ff;
+   outline-offset: -2px;
+ }
+ .cell-day-val { font-size: 13.5px; font-weight: 700; display: block; }
+ .cell-cum-val { font-size: 11.5px; color: #475569; display: block; margin-top: 2px; }
+ .hd-over8  { background: #fce8e6 !important; color: #a50e0e !important; }
+ .hd-4to8   { background: #fef7e0 !important; color: #7f6000 !important; }
+ .hd-under4 { background: #e6f4ea !important; color: #137333 !important; }
     .cano-stat-card .tag {
       font-size: 11px;
       background: #e2e8f0;
@@ -1168,101 +1204,100 @@
       </div>
     </div>
 
-    <!-- =========================================================
-         TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO
-         ========================================================= -->
-    <!-- TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO -->
+<!-- TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO -->
  <div id="pageGioHD" class="app-page-view">
+   <!-- KHỐI 1: BẢNG ĐIỀU HÀNH HẾT NGÀY & COPY BÁO CÁO ZALO -->
    <div class="card">
      <div class="header-bar">
        <div>
-         <h1>⏱️ Theo Dõi Giờ Hoạt Động Đội Tàu Cano Pilotboat</h1>
+         <h1>⏱️ Báo Cáo Giờ Hoạt Động Đội Tàu Cano</h1>
          <div style="font-size: 13px; color: #475569; margin-top: 2px;">
-           Đồng bộ trực tiếp từ sheet <b>CHECK NL</b> (Cột HĐ theo ngày &amp; CHECK lũy kế tháng).
+           Tự động chốt số liệu <b>Hết ngày hôm qua (N-1)</b> từ sheet <b>CHECK NL</b> để báo cáo Kế toán &amp; Sếp.
          </div>
        </div>
        <div class="toolbar">
-         <button type="button" class="teal" id="btnRefreshGioHD" onclick="loadGioHdFromSheet()">🔄 Làm mới dữ liệu</button>
+         <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
+         <button type="button" class="teal" onclick="loadGioHdFromSheet()">🔄 Làm mới</button>
        </div>
      </div>
 
-     <!-- Hàng 5 thẻ KPI tổng quan từ khối CHECK -->
-     <div class="cano-grid-cards" id="canoKpiGrid">
+     <!-- Thanh chọn mốc "Hết ngày" -->
+     <div class="het-ngay-bar">
+       <div class="date-stepper">
+         <strong style="color: var(--navy); font-size: 14px;">📅 Mốc báo cáo Hết ngày:</strong>
+         <button type="button" onclick="stepGioHdDate(-1)" title="Lùi 1 ngày">◀</button>
+         <select id="gioHdReportDate" onchange="onSelectGioHdDate()" style="font-weight: 700; font-size: 14px;"></select>
+         <button type="button" onclick="stepGioHdDate(1)" title="Tiến 1 ngày">▶</button>
+       </div>
+       <div style="font-size: 12.5px; color: #475569;">
+         💡 Bấm vào bất kỳ dòng ngày nào ở bảng dưới để đổi mốc báo cáo
+       </div>
+     </div>
+
+     <!-- 5 thẻ phương tiện đồng bộ theo mốc Hết ngày đang chọn -->
+     <div class="cano-grid-cards">
        <div class="cano-stat-card" id="kpi-P05">
-         <h3>🚤 Cano Pilot 05 (P05)</h3>
-         <div class="cano-kpi-main">--:--</div>
-         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+         <h3>🚤 P05-CR (Cam Ranh)</h3>
+         <div class="cano-kpi-main">Σ 0:00</div>
+         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P05-TC">
-         <h3>🚤 Cano Pilot 05-TC</h3>
-         <div class="cano-kpi-main">--:--</div>
-         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+         <h3>🚤 P05-TC (Tân Cảng)</h3>
+         <div class="cano-kpi-main">Σ 0:00</div>
+         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P07">
-         <h3>🚤 Cano Pilot 07 (P07)</h3>
-         <div class="cano-kpi-main">--:--</div>
-         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+         <h3>🚤 P07-ME (Vân Phong)</h3>
+         <div class="cano-kpi-main">Σ 0:00</div>
+         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P08">
-         <h3>🚤 Cano Pilot 08 (P08)</h3>
-         <div class="cano-kpi-main">--:--</div>
-         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+         <h3>🚤 P08-ME (Nha Trang)</h3>
+         <div class="cano-kpi-main">Σ 0:00</div>
+         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P08-MD">
-         <h3>⚡ Máy Đèn P08-MĐ</h3>
-         <div class="cano-kpi-main">--:--</div>
-         <div class="cano-kpi-sub">Đang chờ tải dữ liệu...</div>
+         <h3>⚡ P08-GE (Máy đèn)</h3>
+         <div class="cano-kpi-main">Σ 0:00</div>
+         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
        </div>
      </div>
 
-     <!-- Thanh công cụ Copy báo cáo Zalo -->
-     <div class="zalo-bar no-print">
-       <strong style="color: #1e3a8a;">📲 Báo cáo Zalo:</strong>
-       <label>
-         Ngày:
-         <select id="gioHdReportDate"></select>
-       </label>
-       <label>
-         Mẫu tin:
-         <select id="gioHdReportMode">
-           <option value="both" selected>Giờ ngày + Lũy kế tháng</option>
-           <option value="day">Chỉ giờ hoạt động trong ngày</option>
-         </select>
-       </label>
-       <button type="button" class="btn-zalo" onclick="copyGioHdZaloReport()">📋 Copy tin nhắn gửi Zalo</button>
-       <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
-     </div>
-
-     <!-- Dải chú thích 3 ngưỡng màu & Bộ lọc -->
-     <div class="giohd-legend-bar">
-       <div class="legend-pills">
-         <span><b>Ngưỡng giờ/ngày:</b></span>
-         <span class="legend-pill hd-over8">TRÊN 8H</span>
-         <span class="legend-pill hd-4to8">TỪ 4H–8H</span>
-         <span class="legend-pill hd-under4">DƯỚI 4H</span>
+     <!-- Khung xem trước tin nhắn & 2 nút Copy Zalo -->
+     <div class="zalo-preview-wrap no-print">
+       <pre id="zaloPreviewBox" class="zalo-preview-box">Đang tải dữ liệu...</pre>
+       <div class="zalo-btn-col">
+         <button type="button" class="btn-zalo-kt" onclick="copyZaloReport('ketoan')">📋 Copy gửi Kế toán</button>
+         <button type="button" class="btn-zalo-sep" onclick="copyZaloReport('sep')">📲 Copy báo Sếp</button>
        </div>
-       <label style="font-size: 13px; cursor: pointer;">
-         <input type="checkbox" id="chkOnlyActiveDays" onchange="renderGioHdTable()" />
-         Chỉ hiện ngày có tàu chạy
-       </label>
+     </div>
+   </div>
+
+   <!-- KHỐI 2: BẢNG NHẬT KÝ GIỜ HĐ (CHỈ HIỆN CÁC NGÀY ĐÃ PHÁT SINH DỮ LIỆU) -->
+   <div class="card">
+     <div class="header-bar">
+       <div>
+         <h2 style="margin: 0; font-size: 16px; color: var(--navy);">📊 Bảng Chi Tiết Giờ HĐ &amp; Lũy Kế (Σ) Từ Đầu Tháng</h2>
+         <div style="font-size: 12.5px; color: #475569; margin-top: 2px;">
+           Dòng trên: Giờ chạy trong ngày (Tô màu: <span style="background:#e6f4ea;padding:1px 6px;border-radius:4px;">&lt;4h</span> <span style="background:#fef7e0;padding:1px 6px;border-radius:4px;">4h–8h</span> <span style="background:#fce8e6;padding:1px 6px;border-radius:4px;">&gt;8h</span>) — Dòng dưới: Lũy kế <b>Σ</b> đến hết ngày đó.
+         </div>
+       </div>
      </div>
 
-     <!-- Bảng chi tiết Giờ HĐ từng ngày -->
-     <div class="table-wrap" style="margin-top: 12px;">
+     <div class="table-wrap" style="margin-top: 10px;">
        <table id="gioHdTable">
          <thead>
            <tr>
-             <th style="min-width: 85px;">Ngày</th>
-             <th style="min-width: 90px;">P07 (VP)</th>
-             <th style="min-width: 90px;">P08 (NT)</th>
-             <th style="min-width: 95px;">P08-MĐ</th>
-             <th style="min-width: 90px;">P05 (CR)</th>
-             <th style="min-width: 95px;">P05-TC</th>
-             <th style="min-width: 100px;">Tổng ngày</th>
+             <th style="min-width: 82px;">Hết ngày</th>
+             <th style="min-width: 96px;">P05-CR</th>
+             <th style="min-width: 96px;">P05-TC</th>
+             <th style="min-width: 96px;">P07-ME</th>
+             <th style="min-width: 96px;">P08-ME</th>
+             <th style="min-width: 96px;">P08-GE</th>
            </tr>
          </thead>
          <tbody id="gioHdTableBody">
-           <tr><td colspan="7" style="padding: 16px; color: #64748b;">Bấm <b>"🔄 Làm mới dữ liệu"</b> hoặc chuyển sang tab này để tải bảng từ Google Sheets...</td></tr>
+           <tr><td colspan="6" style="padding: 14px; color: #64748b;">Đang tải bảng từ Google Sheets...</td></tr>
          </tbody>
        </table>
      </div>
@@ -1312,7 +1347,7 @@
         }
       } catch (e) {}
     }
-var gioHdCache = { rows: [] };
+var gioHdCache = { rows: [], selectedIdx: -1 };
 
  function parseDurationToMinutes(val) {
    if (!val) return 0;
@@ -1327,23 +1362,23 @@ var gioHdCache = { rows: [] };
    return 0;
  }
 
- function formatMinutesToHHMM(totalMins) {
-   if (!totalMins || totalMins <= 0) return "";
-   var h = Math.floor(totalMins / 60);
-   var m = totalMins % 60;
-   return h + ":" + (m < 10 ? "0" + m : m);
- }
-
  function getHdColorClass(mins) {
    if (!mins || mins <= 0) return "";
-   if (mins > 480) return "hd-over8";   // Trên 8h
-   if (mins >= 240) return "hd-4to8";   // Từ 4h đến 8h
-   return "hd-under4";                  // Dưới 4h
+   if (mins > 480) return "hd-over8";
+   if (mins >= 240) return "hd-4to8";
+   return "hd-under4";
+ }
+
+ function formatHourText(hhmm) {
+   if (!hhmm || hhmm === "0:00" || hhmm === "00:00") return "0h00'";
+   var parts = String(hhmm).split(":");
+   if (parts.length < 2) return hhmm;
+   return parseInt(parts[0], 10) + "h" + parts[1] + "'";
  }
 
  function loadGioHdFromSheet() {
    var statusEl = document.getElementById("gioHdStatusText");
-   if (statusEl) statusEl.textContent = "⏳ Đang đọc sheet CHECK NL...";
+   if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ...";
 
    var cbName = "cbGioHd_" + Date.now();
    var script = document.createElement("script");
@@ -1352,11 +1387,13 @@ var gioHdCache = { rows: [] };
      if (script.parentNode) script.parentNode.removeChild(script);
 
      if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
-       if (statusEl) statusEl.textContent = "❌ Không đọc được dữ liệu từ CHECK NL.";
+       if (statusEl) statusEl.textContent = "❌ Lỗi đọc sheet CHECK NL";
        return;
      }
 
      var parsedRows = [];
+     var lastActiveIdx = -1;
+
      resp.table.rows.forEach(function (r) {
        var c = r.c || [];
        function cellStr(idx) {
@@ -1368,29 +1405,61 @@ var gioHdCache = { rows: [] };
        var dateLabel = cellStr(0);
        if (!dateLabel || dateLabel.indexOf("/") === -1) return;
 
-       parsedRows.push({
+       var rowObj = {
          date: dateLabel,
          hd: {
-           "P07": cellStr(1),
-           "P08": cellStr(2),
-           "P08-MĐ": cellStr(3),
-           "P05": cellStr(4),
-           "P05-TC": cellStr(5)
+           "P07": cellStr(1) || "0:00",
+           "P08": cellStr(2) || "0:00",
+           "P08-MĐ": cellStr(3) || "0:00",
+           "P05": cellStr(4) || "0:00",
+           "P05-TC": cellStr(5) || "0:00"
          },
          check: {
-           "P07": cellStr(9),
-           "P08": cellStr(10),
-           "P08-MĐ": cellStr(11),
-           "P05": cellStr(12),
-           "P05-TC": cellStr(13)
+           "P07": cellStr(9) || "0:00",
+           "P08": cellStr(10) || "0:00",
+           "P08-MĐ": cellStr(11) || "0:00",
+           "P05": cellStr(12) || "0:00",
+           "P05-TC": cellStr(13) || "0:00"
          }
+       };
+
+       var hasActivity = Object.keys(rowObj.hd).some(function (k) {
+         return parseDurationToMinutes(rowObj.hd[k]) > 0;
        });
+       if (hasActivity) lastActiveIdx = parsedRows.length;
+       parsedRows.push(rowObj);
      });
 
-     gioHdCache.rows = parsedRows;
-     updateGioHdCardsAndSelector();
-     renderGioHdTable();
-     if (statusEl) statusEl.textContent = "✅ Đã cập nhật (" + parsedRows.length + " ngày)";
+     // Cắt bỏ toàn bộ ngày trống tương lai phía sau ngày có dữ liệu gần nhất
+     var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows;
+     gioHdCache.rows = activeRows;
+
+     // Mặc định chọn "Hết ngày hôm qua" (N-1) so với ngày hiện tại
+     var now = new Date();
+     var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+     var ydd = (yesterday.getDate() < 10 ? "0" : "") + yesterday.getDate();
+     var ymm = (yesterday.getMonth() + 1 < 10 ? "0" : "") + (yesterday.getMonth() + 1);
+     var yStr = ydd + "/" + ymm;
+
+     var defaultIdx = activeRows.length - 1;
+     for (var i = 0; i < activeRows.length; i++) {
+       if (activeRows[i].date === yStr) { defaultIdx = i; break; }
+     }
+     gioHdCache.selectedIdx = defaultIdx;
+
+     var sel = document.getElementById("gioHdReportDate");
+     if (sel) {
+       sel.innerHTML = "";
+       activeRows.forEach(function (r, idx) {
+         var opt = document.createElement("option");
+         opt.value = String(idx);
+         opt.textContent = "Hết ngày " + r.date + (r.date === yStr ? " (Hôm qua)" : "");
+         sel.appendChild(opt);
+       });
+     }
+
+     applySelectedGioHdDate();
+     if (statusEl) statusEl.textContent = "✅ Đã cập nhật";
    };
 
    var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
@@ -1400,8 +1469,36 @@ var gioHdCache = { rows: [] };
    document.body.appendChild(script);
  }
 
- function updateGioHdCardsAndSelector() {
+ function onSelectGioHdDate() {
+   var sel = document.getElementById("gioHdReportDate");
+   if (!sel) return;
+   gioHdCache.selectedIdx = parseInt(sel.value, 10);
+   applySelectedGioHdDate();
+ }
+
+ function stepGioHdDate(delta) {
+   if (!gioHdCache.rows.length) return;
+   var next = gioHdCache.selectedIdx + delta;
+   if (next < 0) next = 0;
+   if (next >= gioHdCache.rows.length) next = gioHdCache.rows.length - 1;
+   gioHdCache.selectedIdx = next;
+   applySelectedGioHdDate();
+ }
+
+ function selectGioHdRow(idx) {
+   gioHdCache.selectedIdx = idx;
+   applySelectedGioHdDate();
+ }
+
+ function applySelectedGioHdDate() {
    var rows = gioHdCache.rows;
+   var idx = gioHdCache.selectedIdx;
+   var row = rows[idx];
+   if (!row) return;
+
+   var sel = document.getElementById("gioHdReportDate");
+   if (sel) sel.value = String(idx);
+
    var vessels = [
      { key: "P05", elId: "kpi-P05" },
      { key: "P05-TC", elId: "kpi-P05-TC" },
@@ -1410,112 +1507,100 @@ var gioHdCache = { rows: [] };
      { key: "P08-MĐ", elId: "kpi-P08-MD" }
    ];
 
-   var latestIdx = -1;
-   for (var i = rows.length - 1; i >= 0; i--) {
-     var r = rows[i];
-     var hasData = Object.keys(r.hd).some(function (k) { return parseDurationToMinutes(r.hd[k]) > 0; });
-     if (hasData) { latestIdx = i; break; }
-   }
-
    vessels.forEach(function (v) {
-     var activeDays = 0;
-     var latestCum = "0:00";
-     var latestDayVal = "0:00";
-     rows.forEach(function (r, idx) {
-       if (parseDurationToMinutes(r.hd[v.key]) > 0) activeDays++;
-       if (r.check[v.key]) latestCum = r.check[v.key];
-       if (idx === latestIdx && r.hd[v.key]) latestDayVal = r.hd[v.key];
-     });
      var card = document.getElementById(v.elId);
-     if (card) {
-       card.querySelector(".cano-kpi-main").textContent = latestCum || "0:00";
-       var dateHint = latestIdx >= 0 ? ("Ngày " + rows[latestIdx].date + ": <b>" + latestDayVal + "</b><br>") : "";
-       card.querySelector(".cano-kpi-sub").innerHTML = dateHint + "Số ngày chạy: <b>" + activeDays + " ngày</b>";
-     }
+     if (!card) return;
+     card.querySelector(".cano-kpi-main").textContent = "Σ " + (row.check[v.key] || "0:00");
+     card.querySelector(".cano-kpi-sub").textContent = "Trong ngày " + row.date + ": " + (row.hd[v.key] || "0:00");
    });
 
-   var sel = document.getElementById("gioHdReportDate");
-   if (sel) {
-     sel.innerHTML = "";
-     rows.forEach(function (r, idx) {
-       var opt = document.createElement("option");
-       opt.value = String(idx);
-       opt.textContent = r.date + (idx === latestIdx ? " (Mới nhất)" : "");
-       if (idx === latestIdx) opt.selected = true;
-       sel.appendChild(opt);
-     });
-   }
+   renderGioHdTable();
+   updateZaloPreview();
  }
 
  function renderGioHdTable() {
    var tbody = document.getElementById("gioHdTableBody");
-   var onlyActive = document.getElementById("chkOnlyActiveDays") && document.getElementById("chkOnlyActiveDays").checked;
    if (!tbody) return;
 
    var html = "";
-   gioHdCache.rows.forEach(function (r) {
-     var m07 = parseDurationToMinutes(r.hd["P07"]);
-     var m08 = parseDurationToMinutes(r.hd["P08"]);
-     var mMd = parseDurationToMinutes(r.hd["P08-MĐ"]);
-     var m05 = parseDurationToMinutes(r.hd["P05"]);
-     var mTc = parseDurationToMinutes(r.hd["P05-TC"]);
-     var sumMins = m07 + m08 + mMd + m05 + mTc;
+   gioHdCache.rows.forEach(function (r, idx) {
+     var selClass = (idx === gioHdCache.selectedIdx) ? "selected-day-row" : "";
+     function tdCell(key) {
+       var dayVal = r.hd[key] || "0:00";
+       var cumVal = r.check[key] || "0:00";
+       var mins = parseDurationToMinutes(dayVal);
+       var cls = getHdColorClass(mins);
+       var displayDay = mins > 0 ? dayVal : "-";
+       return "<td class='" + cls + "'>" +
+         "<span class='cell-day-val'>" + displayDay + "</span>" +
+         "<span class='cell-cum-val'>Σ " + cumVal + "</span>" +
+         "</td>";
+     }
 
-     if (onlyActive && sumMins === 0) return;
-
-     html += "<tr>" +
+     html += "<tr class='" + selClass + "' onclick='selectGioHdRow(" + idx + ")'>" +
        "<td><b>" + r.date + "</b></td>" +
-       "<td class='" + getHdColorClass(m07) + "'>" + (r.hd["P07"] || "") + "</td>" +
-       "<td class='" + getHdColorClass(m08) + "'>" + (r.hd["P08"] || "") + "</td>" +
-       "<td class='" + getHdColorClass(mMd) + "'>" + (r.hd["P08-MĐ"] || "") + "</td>" +
-       "<td class='" + getHdColorClass(m05) + "'>" + (r.hd["P05"] || "") + "</td>" +
-       "<td class='" + getHdColorClass(mTc) + "'>" + (r.hd["P05-TC"] || "") + "</td>" +
-       "<td style='font-weight:700; background:#f1f5f9;'>" + formatMinutesToHHMM(sumMins) + "</td>" +
+       tdCell("P05") +
+       tdCell("P05-TC") +
+       tdCell("P07") +
+       tdCell("P08") +
+       tdCell("P08-MĐ") +
        "</tr>";
    });
 
-   tbody.innerHTML = html || "<tr><td colspan='7' style='padding:14px;'>Không có dữ liệu hiển thị.</td></tr>";
+   tbody.innerHTML = html || "<tr><td colspan='6' style='padding:14px;'>Chưa có dữ liệu phát sinh trong tháng.</td></tr>";
  }
 
- function copyGioHdZaloReport() {
-   var sel = document.getElementById("gioHdReportDate");
-   var mode = document.getElementById("gioHdReportMode").value;
-   var idx = sel ? parseInt(sel.value, 10) : -1;
-   var row = gioHdCache.rows[idx];
-   if (!row) {
-     alert("Chưa có dữ liệu để copy báo cáo!");
-     return;
+ function buildZaloMessage(type) {
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   if (!row) return "";
+
+   if (type === "sep") {
+     var shortDate = row.date.replace(/^0/, "").replace(/\/0/, "/");
+     var sepLines = ["Hết ngày " + shortDate + ":"];
+     var sepMap = [
+       { name: "P05", key: "P05" },
+       { name: "P05-TC", key: "P05-TC" },
+       { name: "P07", key: "P07" },
+       { name: "P08", key: "P08" },
+       { name: "P08-MĐ", key: "P08-MĐ" }
+     ];
+     sepMap.forEach(function (item) {
+       var mins = parseDurationToMinutes(row.hd[item.key]);
+       if (mins > 0) {
+         sepLines.push("• " + item.name + ": " + formatHourText(row.hd[item.key]) + " (Lũy kế " + formatHourText(row.check[item.key]) + ")");
+       }
+     });
+     if (sepLines.length === 1) sepLines.push("• Đội tàu không phát sinh giờ chạy.");
+     return sepLines.join("\n");
    }
 
-   var list = [
-     { label: "🚤 Pilot 05 (CR)", key: "P05" },
-     { label: "🚤 Pilot 05-TC", key: "P05-TC" },
-     { label: "🚤 Pilot 07 (VP)", key: "P07" },
-     { label: "🚤 Pilot 08 (NT)", key: "P08" },
-     { label: "⚡ Máy đèn P08-MĐ", key: "P08-MĐ" }
+   // Mẫu mặc định gửi Kế toán canh lấy hóa đơn
+   var ktLines = [
+     "📊 GIỜ HĐ CANO (Hết ngày " + row.date + ")",
+     "• P05-CR: " + (row.hd["P05"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P05"] || "0:00"),
+     "• P05-TC: " + (row.hd["P05-TC"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P05-TC"] || "0:00"),
+     "• P07-ME: " + (row.hd["P07"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P07"] || "0:00"),
+     "• P08-ME: " + (row.hd["P08"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P08"] || "0:00"),
+     "• P08-GE: " + (row.hd["P08-MĐ"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P08-MĐ"] || "0:00")
    ];
+   return ktLines.join("\n");
+ }
 
-   var lines = [];
-   lines.push("⏱️ BÁO CÁO GIỜ HOẠT ĐỘNG ĐỘI TÀU PILOTBOAT");
-   lines.push("📅 Ngày: " + row.date);
-   lines.push("----------------------------");
+ function updateZaloPreview() {
+   var box = document.getElementById("zaloPreviewBox");
+   if (box) box.textContent = buildZaloMessage("ketoan");
+ }
 
-   list.forEach(function (item) {
-     var dayStr = row.hd[item.key] || "0:00";
-     var mins = parseDurationToMinutes(dayStr);
-     var warn = mins > 480 ? " ⚠️(>8h)" : "";
-     var cumStr = row.check[item.key] || "0:00";
+ function copyZaloReport(type) {
+   var text = buildZaloMessage(type);
+   if (!text) return;
+   var box = document.getElementById("zaloPreviewBox");
+   if (box) box.textContent = text;
 
-     if (mode === "both") {
-       lines.push("• " + item.label + ": " + dayStr + warn + " | Lũy kế: " + cumStr);
-     } else {
-       lines.push("• " + item.label + ": " + dayStr + warn);
-     }
-   });
-
-   navigator.clipboard.writeText(lines.join("\n")).then(function () {
+   navigator.clipboard.writeText(text).then(function () {
      var st = document.getElementById("gioHdStatusText");
-     if (st) st.textContent = "📲 Đã copy báo cáo ngày " + row.date + " — Sẵn sàng dán vào Zalo!";
+     var label = (type === "sep") ? "báo Sếp" : "gửi Kế toán";
+     if (st) st.textContent = "📲 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
    });
  }
     (function initSavedPageTab() {
