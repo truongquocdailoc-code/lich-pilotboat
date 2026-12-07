@@ -679,18 +679,44 @@
  }
  .btn-zalo-sep:hover { background: #115e59; }
 
- /* Bảng nhật ký 2 tầng (Giờ ngày + Lũy kế Σ) */
- #gioHdTable tbody tr { cursor: pointer; }
- #gioHdTable tbody tr:hover td { filter: brightness(0.96); }
- #gioHdTable tbody tr.selected-day-row td {
-   outline: 2px solid #0068ff;
-   outline-offset: -2px;
- }
- .cell-day-val { font-size: 13.5px; font-weight: 700; display: block; }
- .cell-cum-val { font-size: 11.5px; color: #475569; display: block; margin-top: 2px; }
- .hd-over8  { background: #fce8e6 !important; color: #a50e0e !important; }
- .hd-4to8   { background: #fef7e0 !important; color: #7f6000 !important; }
- .hd-under4 { background: #e6f4ea !important; color: #137333 !important; }
+ /* Bảng nhật ký 2 tầng (Giờ ngày + Tổng cộng dồn Σ) */
+#gioHdTable {
+  min-width: 100%;
+  table-layout: fixed;
+}
+#gioHdTable th:first-child,
+#gioHdTable td:first-child {
+  width: 78px;
+  min-width: 78px;
+  max-width: 78px;
+  text-align: center;
+  padding: 6px 4px;
+}
+#gioHdTable th:not(:first-child),
+#gioHdTable td:not(:first-child) {
+  width: auto;
+  min-width: 0;
+  padding: 6px 4px;
+}
+#gioHdTable tbody tr {
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+#gioHdTable tbody tr:hover td {
+  filter: brightness(0.96);
+}
+#gioHdTable tbody tr.day-dimmed td {
+  opacity: 0.45;
+}
+#gioHdTable tbody tr.selected-day-row td:first-child {
+  background: #fef08a !important;
+  color: #0f172a !important;
+}
+.cell-day-val { font-size: 13.5px; font-weight: 700; display: block; }
+.cell-cum-val { font-size: 11.5px; color: #475569; display: block; margin-top: 2px; }
+.hd-over8  { background: #fce8e6 !important; color: #a50e0e !important; }
+.hd-4to8   { background: #fef7e0 !important; color: #7f6000 !important; }
+.hd-under4 { background: #e6f4ea !important; color: #137333 !important; }
     
 
     @media print {
@@ -1274,16 +1300,16 @@
 
      <div class="table-wrap" style="margin-top: 10px;">
        <table id="gioHdTable">
-         <thead>
-           <tr>
-             <th style="min-width: 82px;">Hết ngày</th>
-             <th style="min-width: 96px;">P05-CR</th>
-             <th style="min-width: 96px;">P05-TC</th>
-             <th style="min-width: 96px;">P07-ME</th>
-             <th style="min-width: 96px;">P08-ME</th>
-             <th style="min-width: 96px;">P08-GE</th>
-           </tr>
-         </thead>
+  <thead>
+    <tr>
+      <th>Hết ngày</th>
+      <th>P05-CR</th>
+      <th>P05-TC</th>
+      <th>P07-ME</th>
+      <th>P08-ME</th>
+      <th>P08-GE</th>
+    </tr>
+  </thead>
          <tbody id="gioHdTableBody">
            <tr><td colspan="6" style="padding: 14px; color: #64748b;">Đang tải bảng từ Google Sheets...</td></tr>
          </tbody>
@@ -1350,6 +1376,12 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
    }
    return 0;
  }
+    function formatMinutesToHHMM(totalMins) {
+  var m = Math.max(0, Math.round(totalMins || 0));
+  var h = Math.floor(m / 60);
+  var rem = m % 60;
+  return h + ":" + (rem < 10 ? "0" : "") + rem;
+}
 
  function getHdColorClass(mins) {
    if (!mins || mins <= 0) return "";
@@ -1421,6 +1453,13 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
 
      // Cắt bỏ toàn bộ ngày trống tương lai phía sau ngày có dữ liệu gần nhất
      var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows;
+     var runningMins = { "P07": 0, "P08": 0, "P08-MĐ": 0, "P05": 0, "P05-TC": 0 };
+activeRows.forEach(function (r) {
+  Object.keys(runningMins).forEach(function (k) {
+    runningMins[k] += parseDurationToMinutes(r.hd[k]);
+    r.check[k] = formatMinutesToHHMM(runningMins[k]);
+  });
+});
      gioHdCache.rows = activeRows;
 
      // Mặc định chọn "Hết ngày hôm qua" (N-1) so với ngày hiện tại
@@ -1518,7 +1557,7 @@ document.body.appendChild(script);
 
    var html = "";
    gioHdCache.rows.forEach(function (r, idx) {
-     var selClass = (idx === gioHdCache.selectedIdx) ? "selected-day-row" : "";
+     var selClass = (idx === gioHdCache.selectedIdx) ? "selected-day-row" : "day-dimmed";
      function tdCell(key) {
        var dayVal = r.hd[key] || "0:00";
        var cumVal = r.check[key] || "0:00";
