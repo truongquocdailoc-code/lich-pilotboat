@@ -1118,7 +1118,7 @@
           <div class="toolbar">
             <label>
               Sheet:
-              <input type="text" id="sheetInput" value="SC" style="width: 56px; text-transform: uppercase;" />
+              <input type="text" id="sheetInput" value="SC" readonly title="Khóa cố định duy nhất sheet SC" style="width: 68px; text-transform: uppercase; background: #e2e8f0; color: #1b365d; font-weight: 700; cursor: not-allowed; border-color: #94a3b8;" />
             </label>
             <label>
               Tháng:
@@ -1362,7 +1362,7 @@
         }
       } catch (e) {}
     }
-var gioHdCache = { rows: [], selectedIdx: -1 };
+var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
 
  function parseDurationToMinutes(val) {
    if (!val) return 0;
@@ -1397,15 +1397,36 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
    return parseInt(parts[0], 10) + "h" + parts[1] + "'";
  }
 
+ function normalizeShortDate(str) {
+   var m = String(str || "").trim().match(/^0*(\d{1,2})\/0*(\d{1,2})/);
+   return m ? (parseInt(m[1], 10) + "/" + parseInt(m[2], 10)) : String(str || "").trim();
+ }
+
  function loadGioHdFromSheet() {
    var statusEl = document.getElementById("gioHdStatusText");
    if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ...";
 
    var cbName = "cbGioHd_" + Date.now();
    var script = document.createElement("script");
+   var finished = false;
+
+   function cleanup() {
+     if (window[cbName]) delete window[cbName];
+     if (script && script.parentNode) script.parentNode.removeChild(script);
+   }
+
+   var timeoutTimer = setTimeout(function () {
+     if (finished) return;
+     finished = true;
+     cleanup();
+     if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ (8s). Hãy bấm 🔄 Làm mới.";
+   }, 8000);
+
    window[cbName] = function (resp) {
-     delete window[cbName];
-     if (script.parentNode) script.parentNode.removeChild(script);
+     if (finished) return;
+     finished = true;
+     clearTimeout(timeoutTimer);
+     cleanup();
 
      if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
        if (statusEl) statusEl.textContent = "❌ Lỗi đọc sheet CHECK NL";
@@ -1451,27 +1472,25 @@ var gioHdCache = { rows: [], selectedIdx: -1 };
        parsedRows.push(rowObj);
      });
 
-     // Cắt bỏ toàn bộ ngày trống tương lai phía sau ngày có dữ liệu gần nhất
-     var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows;
+     // Nếu đầu tháng chưa có ngày nào chạy tàu, chỉ hiện 5 ngày đầu cho gọn
+     var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows.slice(0, 5);
      var runningMins = { "P07": 0, "P08": 0, "P08-MĐ": 0, "P05": 0, "P05-TC": 0 };
-activeRows.forEach(function (r) {
-  Object.keys(runningMins).forEach(function (k) {
-    runningMins[k] += parseDurationToMinutes(r.hd[k]);
-    r.check[k] = formatMinutesToHHMM(runningMins[k]);
-  });
-});
+     activeRows.forEach(function (r) {
+       Object.keys(runningMins).forEach(function (k) {
+         runningMins[k] += parseDurationToMinutes(r.hd[k]);
+         r.check[k] = formatMinutesToHHMM(runningMins[k]);
+       });
+     });
      gioHdCache.rows = activeRows;
 
-     // Mặc định chọn "Hết ngày hôm qua" (N-1) so với ngày hiện tại
+     // Chuẩn hóa so sánh ngày "Hôm qua" (khớp cả 8/12, 08/12 lẫn 08/12/2026)
      var now = new Date();
      var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-     var ydd = (yesterday.getDate() < 10 ? "0" : "") + yesterday.getDate();
-     var ymm = (yesterday.getMonth() + 1 < 10 ? "0" : "") + (yesterday.getMonth() + 1);
-     var yStr = ydd + "/" + ymm;
+     var yNorm = yesterday.getDate() + "/" + (yesterday.getMonth() + 1);
 
      var defaultIdx = activeRows.length - 1;
      for (var i = 0; i < activeRows.length; i++) {
-       if (activeRows[i].date === yStr) { defaultIdx = i; break; }
+       if (normalizeShortDate(activeRows[i].date) === yNorm) { defaultIdx = i; break; }
      }
      gioHdCache.selectedIdx = defaultIdx;
 
@@ -1481,7 +1500,8 @@ activeRows.forEach(function (r) {
        activeRows.forEach(function (r, idx) {
          var opt = document.createElement("option");
          opt.value = String(idx);
-         opt.textContent = "Hết ngày " + r.date + (r.date === yStr ? " (Hôm qua)" : "");
+         var isYest = normalizeShortDate(r.date) === yNorm;
+         opt.textContent = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
          sel.appendChild(opt);
        });
      }
@@ -1494,12 +1514,14 @@ activeRows.forEach(function (r) {
      "/gviz/tq?sheet=" + encodeURIComponent("CHECK NL") +
      "&range=V4:AI34&tqx=responseHandler:" + cbName;
    script.onerror = function () {
-  delete window[cbName];
-  if (script.parentNode) script.parentNode.removeChild(script);
-  if (statusEl) statusEl.textContent = "⚠️ Không có kết nối mạng để tải sheet CHECK NL";
-};
-script.src = url;
-document.body.appendChild(script);
+     if (finished) return;
+     finished = true;
+     clearTimeout(timeoutTimer);
+     cleanup();
+     if (statusEl) statusEl.textContent = "⚠️ Không có kết nối mạng để tải sheet CHECK NL";
+   };
+   script.src = url;
+   document.body.appendChild(script);
  }
 
  function onSelectGioHdDate() {
@@ -1621,20 +1643,44 @@ document.body.appendChild(script);
 
  function updateZaloPreview() {
    var box = document.getElementById("zaloPreviewBox");
-   if (box) box.textContent = buildZaloMessage("ketoan");
+   if (box) box.textContent = buildZaloMessage(gioHdCache.activeTemplate || "ketoan");
  }
 
  function copyZaloReport(type) {
+   gioHdCache.activeTemplate = type;
    var text = buildZaloMessage(type);
    if (!text) return;
    var box = document.getElementById("zaloPreviewBox");
    if (box) box.textContent = text;
 
-   navigator.clipboard.writeText(text).then(function () {
+   var label = (type === "sep") ? "báo Sếp" : "gửi Kế toán";
+   var msgDone = "📲 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
+
+   function onCopied() {
      var st = document.getElementById("gioHdStatusText");
-     var label = (type === "sep") ? "báo Sếp" : "gửi Kế toán";
-     if (st) st.textContent = "📲 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
-   });
+     if (st) st.textContent = msgDone;
+     if (typeof showStatus === "function") showStatus(msgDone, false);
+   }
+
+   if (navigator.clipboard && navigator.clipboard.writeText) {
+     navigator.clipboard.writeText(text).then(onCopied).catch(function () {
+       var ta = document.createElement("textarea");
+       ta.value = text;
+       document.body.appendChild(ta);
+       ta.select();
+       document.execCommand("copy");
+       document.body.removeChild(ta);
+       onCopied();
+     });
+   } else {
+     var ta = document.createElement("textarea");
+     ta.value = text;
+     document.body.appendChild(ta);
+     ta.select();
+     document.execCommand("copy");
+     document.body.removeChild(ta);
+     onCopied();
+   }
  }
     (function initSavedPageTab() {
       try {
@@ -1787,7 +1833,6 @@ document.body.appendChild(script);
         if (parsed && parsed.scGridData) {
           if (parsed.month) document.getElementById("monthSelect").value = String(parsed.month);
           if (parsed.year) document.getElementById("yearInput").value = String(parsed.year);
-          if (parsed.sheet) document.getElementById("sheetInput").value = String(parsed.sheet);
           CREW_ORDER.forEach(function(name) {
             if (parsed.scGridData[name]) {
               for (var d = 1; d <= 31; d++) {
@@ -2083,9 +2128,18 @@ document.body.appendChild(script);
           var rect = getSelectedRect();
           var isMulti = rect && (rect.maxR > rect.minR || rect.maxD > rect.minD);
           if (isMulti) {
-            multiTypingStarted = true;
+            if (!multiTypingStarted) {
+              pushUndoSnapshot();
+              multiTypingStarted = true;
+            }
             var cleanPreview = normalizeShiftCode(e.target.value);
-            e.target.parentElement.className = "sc-cell " + getCellClass(cleanPreview) + " sc-selected";
+            for (var rr = rect.minR; rr <= rect.maxR; rr++) {
+              for (var dd = rect.minD; dd <= rect.maxD; dd++) {
+                setScCellValue(rr, dd, cleanPreview);
+              }
+            }
+            saveDraftToLocal();
+            updateSelectionVisuals();
             return;
           }
 
@@ -2828,7 +2882,7 @@ document.body.appendChild(script);
       var boostVpDays = 0;
 
       for (var d = 1; d <= numDays; d++) {
-        var cntNT = 0, cntWorkNT = 0, captNT = 0, mtNT = 0, vpCount = 0;
+        var cntNT = 0, cntWorkNT = 0, captNT = 0, mtNT = 0, vpCount = 0, captVP = 0, mtVP = 0;
         outputRows.forEach(function(r) {
           var name = r["Tên TV/Ngày Trực"];
           var v = r[String(d)];
@@ -2838,14 +2892,18 @@ document.body.appendChild(script);
             if (allTT.indexOf(name) !== -1) captNT++;
             if (allMT.indexOf(name) !== -1) mtNT++;
           }
-          if (v === "VP") vpCount++;
+          if (v === "VP") {
+            vpCount++;
+            if (allTT.indexOf(name) !== -1) captVP++;
+            if (allMT.indexOf(name) !== -1) mtVP++;
+          }
         });
         c1.push(cntNT);
         c2.push(cntWorkNT);
         c3.push(captNT);
         c4.push(mtNT);
-        c5.push(vpCount >= 2 ? "VP" : "!");
-        c6.push(vpCount >= 2 ? "VP" : "!");
+        c5.push(captVP >= 1 ? "VP" : "!");
+        c6.push(mtVP >= 1 ? "VP" : "!");
         c7.push(vpCount);
 
         if (cntWorkNT >= 3) fullNtDays++;
@@ -3223,7 +3281,7 @@ document.body.appendChild(script);
         var fullNtDays = 0, fullVpDays = 0, boostVpDays = 0;
 
         for (var d = 1; d <= numDays; d++) {
-          var cntNT = 0, cntWorkNT = 0, captNT = 0, mtNT = 0, vpCount = 0;
+          var cntNT = 0, cntWorkNT = 0, captNT = 0, mtNT = 0, vpCount = 0, captVP = 0, mtVP = 0;
           latestOutputRows.forEach(function(r) {
             var name = r["Tên TV/Ngày Trực"];
             var v = r[String(d)];
@@ -3233,14 +3291,18 @@ document.body.appendChild(script);
               if (allTT.indexOf(name) !== -1) captNT++;
               if (allMT.indexOf(name) !== -1) mtNT++;
             }
-            if (v === "VP") vpCount++;
+            if (v === "VP") {
+              vpCount++;
+              if (allTT.indexOf(name) !== -1) captVP++;
+              if (allMT.indexOf(name) !== -1) mtVP++;
+            }
           });
           c1.push(cntNT);
           c2.push(cntWorkNT);
           c3.push(captNT);
           c4.push(mtNT);
-          c5.push(vpCount >= 2 ? "VP" : "!");
-          c6.push(vpCount >= 2 ? "VP" : "!");
+          c5.push(captVP >= 1 ? "VP" : "!");
+          c6.push(mtVP >= 1 ? "VP" : "!");
           c7.push(vpCount);
 
           if (cntWorkNT >= 3) fullNtDays++;
@@ -3325,7 +3387,7 @@ document.body.appendChild(script);
     }
 
     function fetchQuickFromSheets() {
-      var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
+      var sheetName = "SC";
       document.getElementById("statusText").textContent = "⏳ Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
 
       var cbName = "gsheetCb_" + Date.now();
