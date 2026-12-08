@@ -714,8 +714,12 @@
   background: #fef08a !important;
   color: #0f172a !important;
 }
-.cell-day-val { font-size: 13.5px; font-weight: 700; display: block; }
-.cell-cum-val { font-size: 11.5px; color: #475569; display: block; margin-top: 2px; }
+.cell-day-val { font-size: 13.5px; font-weight: 400; display: block; }
+.cell-cum-val { font-size: 11.5px; font-weight: 400; color: #475569; display: block; margin-top: 2px; }
+#gioHdTable tbody tr.selected-day-row .cell-day-val,
+#gioHdTable tbody tr.selected-day-row .cell-cum-val {
+  font-weight: 700;
+}
 .hd-over8  { background: #fce8e6 !important; color: #a50e0e !important; }
 .hd-4to8   { background: #fef7e0 !important; color: #7f6000 !important; }
 .hd-under4 { background: #e6f4ea !important; color: #137333 !important; }
