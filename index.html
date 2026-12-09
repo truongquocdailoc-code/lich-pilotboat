@@ -1409,126 +1409,76 @@ var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
  }
 
  function loadGioHdFromSheet() {
-   var statusEl = document.getElementById("gioHdStatusText");
-   if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ...";
+  var statusEl = document.getElementById("gioHdStatusText");
+  if (statusEl) {
+    statusEl.textContent = "⏳ Đang tải dữ liệu từ data.json...";
+  }
 
-   var cbName = "cbGioHd_" + Date.now();
-   var script = document.createElement("script");
-   var finished = false;
+  // Thêm tham số _nocache để luôn lấy bản data.json mới nhất trên GitHub
+  fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) {
+        throw new Error("Không tìm thấy tệp data.json (HTTP " + res.status + ")");
+      }
+      return res.json();
+    })
+    .then(function (payload) {
+      // Hỗ trợ cả 2 cấu trúc: mảng [...] trực tiếp hoặc object { rows: [...] }
+      var rawList = Array.isArray(payload)
+        ? payload
+        : (payload && Array.isArray(payload.rows) ? payload.rows : []);
 
-   function cleanup() {
-     if (window[cbName]) delete window[cbName];
-     if (script && script.parentNode) script.parentNode.removeChild(script);
-   }
+      if (!rawList.length) {
+        throw new Error("Tệp data.json chưa có dữ liệu ngày.");
+      }
 
-   var timeoutTimer = setTimeout(function () {
-     if (finished) return;
-     finished = true;
-     cleanup();
-     if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ (8s). Hãy bấm 🔄 Làm mới.";
-   }, 8000);
+      var parsedRows = rawList
+        .map(function (item) {
+          var dateLabel = String(item.date || item.ngay || "").trim();
+          if (!dateLabel) return null;
 
-   window[cbName] = function (resp) {
-     if (finished) return;
-     finished = true;
-     clearTimeout(timeoutTimer);
-     cleanup();
+          var hdObj = item.hd || {};
+          var checkObj = item.check || {};
 
-     if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
-       if (statusEl) statusEl.textContent = "❌ Lỗi đọc sheet CHECK NL";
-       return;
-     }
+          return {
+            date: dateLabel,
+            hd: {
+              "P07": String(hdObj["P07"] ?? item["P07"] ?? "").trim(),
+              "P08": String(hdObj["P08"] ?? item["P08"] ?? "").trim(),
+              "P08-MĐ": String(hdObj["P08-MĐ"] ?? item["P08-MĐ"] ?? "").trim(),
+              "P05": String(hdObj["P05"] ?? item["P05"] ?? "").trim(),
+              "P05-TC": String(hdObj["P05-TC"] ?? item["P05-TC"] ?? "").trim()
+            },
+            check: {
+              "P07": String(checkObj["P07"] ?? item.check_P07 ?? "").trim(),
+              "P08": String(checkObj["P08"] ?? item.check_P08 ?? "").trim(),
+              "P08-MĐ": String(checkObj["P08-MĐ"] ?? item.check_P08_MD ?? "").trim(),
+              "P05": String(checkObj["P05"] ?? item.check_P05 ?? "").trim(),
+              "P05-TC": String(checkObj["P05-TC"] ?? item.check_P05_TC ?? "").trim()
+            }
+          };
+        })
+        .filter(Boolean);
 
-     var parsedRows = [];
-     var lastActiveIdx = -1;
+      gioHdCache.rows = parsedRows;
 
-     resp.table.rows.forEach(function (r) {
-       var c = r.c || [];
-       function cellStr(idx) {
-         if (!c[idx]) return "";
-         return (c[idx].f !== undefined && c[idx].f !== null)
-           ? String(c[idx].f).trim()
-           : (c[idx].v !== null && c[idx].v !== undefined ? String(c[idx].v).trim() : "");
-       }
-       var dateLabel = cellStr(0);
-       if (!dateLabel || dateLabel.indexOf("/") === -1) return;
+      if (typeof applySelectedGioHdDate === "function") {
+        applySelectedGioHdDate();
+      } else if (typeof renderGioHdTable === "function") {
+        renderGioHdTable();
+      }
 
-       var rowObj = {
-         date: dateLabel,
-         hd: {
-           "P07": cellStr(1) || "0:00",
-           "P08": cellStr(2) || "0:00",
-           "P08-MĐ": cellStr(3) || "0:00",
-           "P05": cellStr(4) || "0:00",
-           "P05-TC": cellStr(5) || "0:00"
-         },
-         check: {
-           "P07": cellStr(9) || "0:00",
-           "P08": cellStr(10) || "0:00",
-           "P08-MĐ": cellStr(11) || "0:00",
-           "P05": cellStr(12) || "0:00",
-           "P05-TC": cellStr(13) || "0:00"
-         }
-       };
-
-       var hasActivity = Object.keys(rowObj.hd).some(function (k) {
-         return parseDurationToMinutes(rowObj.hd[k]) > 0;
-       });
-       if (hasActivity) lastActiveIdx = parsedRows.length;
-       parsedRows.push(rowObj);
-     });
-
-     // Nếu đầu tháng chưa có ngày nào chạy tàu, chỉ hiện 5 ngày đầu cho gọn
-     var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows.slice(0, 5);
-     var runningMins = { "P07": 0, "P08": 0, "P08-MĐ": 0, "P05": 0, "P05-TC": 0 };
-     activeRows.forEach(function (r) {
-       Object.keys(runningMins).forEach(function (k) {
-         runningMins[k] += parseDurationToMinutes(r.hd[k]);
-         r.check[k] = formatMinutesToHHMM(runningMins[k]);
-       });
-     });
-     gioHdCache.rows = activeRows;
-
-     // Chuẩn hóa so sánh ngày "Hôm qua" (khớp cả 8/12, 08/12 lẫn 08/12/2026)
-     var now = new Date();
-     var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-     var yNorm = yesterday.getDate() + "/" + (yesterday.getMonth() + 1);
-
-     var defaultIdx = activeRows.length - 1;
-     for (var i = 0; i < activeRows.length; i++) {
-       if (normalizeShortDate(activeRows[i].date) === yNorm) { defaultIdx = i; break; }
-     }
-     gioHdCache.selectedIdx = defaultIdx;
-
-     var sel = document.getElementById("gioHdReportDate");
-     if (sel) {
-       sel.innerHTML = "";
-       activeRows.forEach(function (r, idx) {
-         var opt = document.createElement("option");
-         opt.value = String(idx);
-         var isYest = normalizeShortDate(r.date) === yNorm;
-         opt.textContent = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
-         sel.appendChild(opt);
-       });
-     }
-
-     applySelectedGioHdDate();
-     if (statusEl) statusEl.textContent = "✅ Đã cập nhật";
-   };
-
-   var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
-     "/gviz/tq?sheet=" + encodeURIComponent("CHECK NL") +
-     "&range=V4:AI34&tqx=responseHandler:" + cbName;
-   script.onerror = function () {
-     if (finished) return;
-     finished = true;
-     clearTimeout(timeoutTimer);
-     cleanup();
-     if (statusEl) statusEl.textContent = "⚠️ Không có kết nối mạng để tải sheet CHECK NL";
-   };
-   script.src = url;
-   document.body.appendChild(script);
- }
+      var updatedNote = payload && payload.updatedAt ? " • Cập nhật: " + payload.updatedAt : "";
+      if (statusEl) {
+        statusEl.textContent = "✅ Đã tải từ data.json (" + parsedRows.length + " ngày)" + updatedNote;
+      }
+    })
+    .catch(function (err) {
+      if (statusEl) {
+        statusEl.textContent = "⚠️ Lỗi đọc data.json: " + err.message;
+      }
+    });
+}
 
  function onSelectGioHdDate() {
    var sel = document.getElementById("gioHdReportDate");
