@@ -1,4 +1,4 @@
-const CACHE_NAME = "pilotboat-v6";
+const CACHE_NAME = "pilotboat-v7";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
