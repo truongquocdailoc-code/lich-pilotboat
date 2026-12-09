@@ -1,0 +1,46 @@
+name: Dong Bo Gio Cano Tu OneDrive
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-onedrive:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: onedrive-token-sync
+      cancel-in-progress: false
+
+    steps:
+      - name: Tai ma nguon kho GitHub
+        uses: actions/checkout@v4
+
+      - name: Cai dat Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cai dat thu vien
+        run: pip install requests openpyxl pynacl
+
+      - name: Keo du lieu OneDrive va xuat data.json
+        env:
+          MS_REFRESH_TOKEN: ${{ secrets.MS_REFRESH_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+        run: python sync.py
+
+      - name: Cap nhat data.json len GitHub Pages
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add data.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Auto sync gio hoat dong cano tu OneDrive"
+            git push
+          else
+            echo "Khong co thay doi moi."
+          fi
