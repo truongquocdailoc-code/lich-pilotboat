@@ -1006,6 +1006,9 @@
         expiresAt: expiresAt
       };
       sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+    if (window.location.hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
+        switchMainPage("pageGioHD");
+      }
     }
 
     function logoutPilotApp() {
@@ -1386,12 +1389,7 @@ var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
    }
    return 0;
  }
-    function formatMinutesToHHMM(totalMins) {
-  var m = Math.max(0, Math.round(totalMins || 0));
-  var h = Math.floor(m / 60);
-  var rem = m % 60;
-  return h + ":" + (rem < 10 ? "0" : "") + rem;
-}
+    
 
  function getHdColorClass(mins) {
    if (!mins || mins <= 0) return "";
@@ -1430,14 +1428,11 @@ var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
   // Mặc định chọn đúng "Hết ngày hôm qua" (N-1)
   var now = new Date();
   var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  var ydd = (yesterday.getDate() < 10 ? "0" : "") + yesterday.getDate();
-  var ymm = (yesterday.getMonth() + 1 < 10 ? "0" : "") + (yesterday.getMonth() + 1);
-  var yStr = ydd + "/" + ymm;
+  var yNorm = yesterday.getDate() + "/" + (yesterday.getMonth() + 1);
 
   var defaultIdx = activeRows.length - 1;
   for (var i = 0; i < activeRows.length; i++) {
-    var dShort = activeRows[i].date.slice(0, 5);
-    if (dShort === yStr) {
+    if (normalizeShortDate(activeRows[i].date) === yNorm) {
       defaultIdx = i;
       break;
     }
@@ -1451,7 +1446,8 @@ var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
     activeRows.forEach(function (r, idx) {
       var opt = document.createElement("option");
       opt.value = String(idx);
-      opt.textContent = "Hết ngày " + r.date + (r.date.slice(0, 5) === yStr ? " (Hôm qua)" : "");
+      var isYest = normalizeShortDate(r.date) === yNorm;
+      opt.textContent = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
       sel.appendChild(opt);
     });
   }
@@ -1489,27 +1485,30 @@ function loadGioHdFromSheet() {
           return {
             date: dateLabel,
             hd: {
-              "P07": String(hdObj["P07"] ?? item["P07"] ?? "0:00").trim() || "0:00",
-              "P08": String(hdObj["P08"] ?? item["P08"] ?? "0:00").trim() || "0:00",
-              "P08-MĐ": String(hdObj["P08-MĐ"] ?? item["P08-MĐ"] ?? "0:00").trim() || "0:00",
-              "P05": String(hdObj["P05"] ?? item["P05"] ?? "0:00").trim() || "0:00",
-              "P05-TC": String(hdObj["P05-TC"] ?? item["P05-TC"] ?? "0:00").trim() || "0:00"
+              "P07": String(item.p07_me ?? hdObj["P07-ME"] ?? hdObj["P07"] ?? item["P07"] ?? "0:00").trim() || "0:00",
+              "P08": String(item.p08_me ?? hdObj["P08-ME"] ?? hdObj["P08"] ?? item["P08"] ?? "0:00").trim() || "0:00",
+              "P08-MĐ": String(item.p08_ge ?? hdObj["P08-GE"] ?? hdObj["P08-MĐ"] ?? item["P08-MĐ"] ?? "0:00").trim() || "0:00",
+              "P05": String(item.p05_cr ?? hdObj["P05-CR"] ?? hdObj["P05"] ?? item["P05"] ?? "0:00").trim() || "0:00",
+              "P05-TC": String(item.p05_tc ?? hdObj["P05-TC"] ?? item["P05-TC"] ?? "0:00").trim() || "0:00"
             },
             check: {
-              "P07": String(checkObj["P07"] ?? item.check_P07 ?? "0:00").trim() || "0:00",
-              "P08": String(checkObj["P08"] ?? item.check_P08 ?? "0:00").trim() || "0:00",
-              "P08-MĐ": String(checkObj["P08-MĐ"] ?? item.check_P08_MD ?? "0:00").trim() || "0:00",
-              "P05": String(checkObj["P05"] ?? item.check_P05 ?? "0:00").trim() || "0:00",
-              "P05-TC": String(checkObj["P05-TC"] ?? item.check_P05_TC ?? "0:00").trim() || "0:00"
+              "P07": String(item.sum_p07_me ?? checkObj["P07-ME"] ?? checkObj["P07"] ?? item.check_P07 ?? "0:00").trim() || "0:00",
+              "P08": String(item.sum_p08_me ?? checkObj["P08-ME"] ?? checkObj["P08"] ?? item.check_P08 ?? "0:00").trim() || "0:00",
+              "P08-MĐ": String(item.sum_p08_ge ?? checkObj["P08-GE"] ?? checkObj["P08-MĐ"] ?? item.check_P08_MD ?? "0:00").trim() || "0:00",
+              "P05": String(item.sum_p05_cr ?? checkObj["P05-CR"] ?? checkObj["P05"] ?? item.check_P05 ?? "0:00").trim() || "0:00",
+              "P05-TC": String(item.sum_p05_tc ?? checkObj["P05-TC"] ?? item.check_P05_TC ?? "0:00").trim() || "0:00"
             }
           };
         }).filter(Boolean);
 
-        var note = "Đã tải từ data.json" + (payload && payload.updatedAt ? " • " + payload.updatedAt : "");
+        var updatedStr = payload && (payload.updated_at || payload.updatedAt);
+        var note = "Đã tải từ data.json" + (updatedStr ? " • " + updatedStr : "");
         finalizeGioHdRows(parsedRows, note);
       })
       .catch(function (err) {
-        if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json: " + err.message;
+        if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
+        if (sourceSel) sourceSel.value = "sheet";
+        loadGioHdFromSheet();
       });
     return;
   }
@@ -1751,6 +1750,7 @@ function loadGioHdFromSheet() {
  }
     (function initSavedPageTab() {
       try {
+        if (!sessionStorage.getItem(AUTH_SESSION_KEY)) return;
         const hash = window.location.hash;
         if (hash === "#gio-hd") {
           switchMainPage("pageGioHD");
