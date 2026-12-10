@@ -142,7 +142,7 @@ def parse_workbooks():
         })
 
     output = {
-        "updated_at": (datetime.datetime.utcnow() + datetime.timedelta(hours=7)).strftime("%d/%m/%Y %H:%M:%S"),
+        "updated_at": (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=7)).strftime("%d/%m/%Y %H:%M:%S"),
         "rows": rows,
     }
     with open("data.json", "w", encoding="utf-8") as f:
