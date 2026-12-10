@@ -2139,7 +2139,7 @@ function loadGioHdFromSheet() {
     }
 
     function updateUndoButton() {
-      var btn = document.getElementById("btnUndoSc");
+      var btn = document.getElementById("btnUndo");
       if (btn) btn.disabled = undoStack.length === 0;
     }
 
@@ -2303,7 +2303,7 @@ function loadGioHdFromSheet() {
         });
       });
 
-      document.getElementById("btnUndoSc").addEventListener("click", undoScGrid);
+      document.getElementById("btnUndo").addEventListener("click", undoScGrid);
 
       document.addEventListener("mouseup", function() {
         if (isDraggingSc) {
