@@ -1,8 +1,7 @@
 name: Dong Bo Gio Cano Tu OneDrive
 
 on:
-  schedule:
-    - cron: '*/15 * * * *'
+  # Chỉ nhận lệnh kích hoạt chuẩn giờ từ Google Apps Script hoặc bấm tay
   workflow_dispatch:
 
 permissions:
