@@ -1741,13 +1741,11 @@ function loadGioHdFromSheet() {
    if (box) box.textContent = text;
 
    var label = (type === "sep") ? "báo Sếp" : "gửi Kế toán";
-   var msgDone = "📲 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
+   var msgDone = "📌 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
 
    function onCopied() {
-     var st = document.getElementById("gioHdStatusText");
-     if (st) st.textContent = msgDone;
-     if (typeof showStatus === "function") showStatus(msgDone, false);
-   }
+  if (typeof showStatus === "function") showStatus(msgDone, false);
+}
 
    if (navigator.clipboard && navigator.clipboard.writeText) {
      navigator.clipboard.writeText(text).then(onCopied).catch(function () {
