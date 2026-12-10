@@ -1556,6 +1556,14 @@ function loadGioHdFromSheet() {
     }
 
     var parsedRows = [];
+    var lastCumMins = { "P07": 0, "P08": 0, "P08-MĐ": 0, "P05": 0, "P05-TC": 0 };
+
+    function fmtMins(m) {
+      var h = Math.floor(m / 60);
+      var rem = m % 60;
+      return h + ":" + (rem < 10 ? "0" : "") + rem;
+    }
+
     resp.table.rows.forEach(function (r) {
       var c = r.c || [];
       function cellStr(idx) {
@@ -1567,22 +1575,37 @@ function loadGioHdFromSheet() {
       var dateLabel = cellStr(0);
       if (!dateLabel || dateLabel.indexOf("/") === -1) return;
 
+      var hdDay = {
+        "P07": cellStr(1) || "0:00",
+        "P08": cellStr(2) || "0:00",
+        "P08-MĐ": cellStr(3) || "0:00",
+        "P05": cellStr(4) || "0:00",
+        "P05-TC": cellStr(5) || "0:00"
+      };
+
+      var rawCheck = {
+        "P07": cellStr(9),
+        "P08": cellStr(10),
+        "P08-MĐ": cellStr(11),
+        "P05": cellStr(12),
+        "P05-TC": cellStr(13)
+      };
+
+      var checkDay = {};
+      Object.keys(lastCumMins).forEach(function (k) {
+        var sheetMins = parseDurationToMinutes(rawCheck[k]);
+        if (sheetMins > 0) {
+          lastCumMins[k] = sheetMins;
+        } else {
+          lastCumMins[k] += parseDurationToMinutes(hdDay[k]);
+        }
+        checkDay[k] = fmtMins(lastCumMins[k]);
+      });
+
       parsedRows.push({
         date: dateLabel,
-        hd: {
-          "P07": cellStr(1) || "0:00",
-          "P08": cellStr(2) || "0:00",
-          "P08-MĐ": cellStr(3) || "0:00",
-          "P05": cellStr(4) || "0:00",
-          "P05-TC": cellStr(5) || "0:00"
-        },
-        check: {
-          "P07": cellStr(9) || "0:00",
-          "P08": cellStr(10) || "0:00",
-          "P08-MĐ": cellStr(11) || "0:00",
-          "P05": cellStr(12) || "0:00",
-          "P05-TC": cellStr(13) || "0:00"
-        }
+        hd: hdDay,
+        check: checkDay
       });
     });
 
@@ -1746,7 +1769,7 @@ function loadGioHdFromSheet() {
    var box = document.getElementById("zaloPreviewBox");
    if (box) box.textContent = text;
 
-   var label = (type === "sep") ? "báo Sếp" : "gửi Kế toán";
+   var label = (type === "sep") ? "báo Hàng ngày" : "báo Định kì";
    var msgDone = "📌 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
 
    function onCopied() {
