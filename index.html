@@ -1269,27 +1269,25 @@
               Sheet:
               <input type="text" id="sheetInput" value="SC" readonly title="Khóa cố định duy nhất sheet SC" style="width: 68px; text-transform: uppercase; background: #e2e8f0; color: #1b365d; font-weight: 700; cursor: not-allowed; border-color: #94a3b8;" />
             </label>
-            <label>
-              Tháng:
-              <select id="monthSelect">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-                <option value="7">7</option>
-                <option value="8">8</option>
-                <option value="9">9</option>
-                <option value="10">10</option>
-                <option value="11">11</option>
-                <option value="12" selected>12</option>
-              </select>
-            </label>
-            <label>
-              Năm:
-              <input type="number" id="yearInput" value="2026" min="2020" max="2100" style="width: 78px;" />
-            </label>
+            <input type="hidden" id="monthSelect" value="12" />
+            <div class="pill-dropdown" id="monthPillDropdown">
+              <div class="pill-tooltip">Chọn tháng</div>
+              <button type="button" class="pill-trigger" onclick="togglePillDropdown('monthPillDropdown', event)">
+                <span id="monthPillLabel">Tháng 12</span>
+                <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="pill-menu" id="monthPillMenu" style="min-width: 150px;"></div>
+            </div>
+
+            <input type="hidden" id="yearInput" value="2026" />
+            <div class="pill-dropdown" id="yearPillDropdown">
+              <div class="pill-tooltip">Chọn năm</div>
+              <button type="button" class="pill-trigger" onclick="togglePillDropdown('yearPillDropdown', event)">
+                <span id="yearPillLabel">Năm 2026</span>
+                <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="pill-menu" id="yearPillMenu" style="min-width: 145px;"></div>
+            </div>
             <button type="button" class="teal" id="btnFetchQuick">⚡ Lấy sườn cứng nhanh</button>
             <button type="button" id="btnRun">▶ Tính &amp; Xuất Lịch Trực</button>
             <button type="button" class="secondary" id="btnSample">Xóa trắng sườn cứng</button>
@@ -1321,12 +1319,15 @@
       <div class="card">
         <div class="result-header no-print">
           <div class="toolbar">
-            <label>
-              Soi nhanh lịch cá nhân:
-              <select id="focusCrewSelect">
-                <option value="">-- Hiển thị tất cả 9 thuyền viên --</option>
-              </select>
-            </label>
+            <input type="hidden" id="focusCrewSelect" value="" />
+            <div class="pill-dropdown" id="crewPillDropdown">
+              <div class="pill-tooltip">Chọn thuyền viên</div>
+              <button type="button" class="pill-trigger" onclick="togglePillDropdown('crewPillDropdown', event)">
+                <span id="crewPillLabel">Tất cả 9 thuyền viên</span>
+                <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="pill-menu" id="crewPillMenu" style="min-width: 245px;"></div>
+            </div>
             <button type="button" class="secondary" id="btnResetManual" style="display:none;">↩️ Khôi phục lịch tự động</button>
             <button type="button" class="secondary" onclick="window.print()">🖨️ In / Lưu PDF A4 ngang</button>
           </div>
@@ -1378,33 +1379,33 @@
            Tự động chốt số liệu <b>Hết ngày hôm qua (N-1)</b> từ sheet <b>CHECK NL</b> để báo cáo Kế toán &amp; Sếp.
          </div>
        </div>
-       <div class="toolbar">
+       <div class="toolbar" style="margin-left: auto;">
          <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
+         <button type="button" class="teal" onclick="loadGioHdFromSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
          <input type="hidden" id="gioHdSourceSelect" value="json" />
-        <div class="pill-dropdown align-right" id="sourcePillDropdown">
-          <div class="pill-tooltip">Chọn nguồn</div>
-          <button type="button" class="pill-trigger" onclick="togglePillDropdown('sourcePillDropdown', event)">
-            <span id="sourcePillLabel">Nguồn: data.json (Nhanh)</span>
-            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="pill-menu" id="sourcePillMenu">
-            <button type="button" class="pill-item active" data-val="json" onclick="selectSourcePill('json', 'Nguồn: data.json (Nhanh)')">
-              <span class="pill-check">✓</span>
-              <span class="pill-item-text">
-                <span class="pill-item-title">data.json (Nhanh)</span>
-                <span class="pill-item-sub">trực tiếp từ file Excel</span>
-              </span>
-            </button>
-            <button type="button" class="pill-item" data-val="sheet" onclick="selectSourcePill('sheet', 'Nguồn: Google Sheets (Dự trù)')">
-              <span class="pill-check"></span>
-              <span class="pill-item-text">
-                <span class="pill-item-title">Google Sheets (Dự trù)</span>
-                <span class="pill-item-sub">trực tiếp từ sheet CHECK NL</span>
-              </span>
-            </button>
-          </div>
-        </div>
-        <button type="button" class="teal" onclick="loadGioHdFromSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
+         <div class="pill-dropdown align-right" id="sourcePillDropdown">
+           <div class="pill-tooltip">Chọn nguồn</div>
+           <button type="button" class="pill-trigger" onclick="togglePillDropdown('sourcePillDropdown', event)">
+             <span id="sourcePillLabel">Nguồn: data.json (Nhanh)</span>
+             <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+           </button>
+           <div class="pill-menu" id="sourcePillMenu">
+             <button type="button" class="pill-item active" data-val="json" onclick="selectSourcePill('json', 'Nguồn: data.json (Nhanh)')">
+               <span class="pill-check">✓</span>
+               <span class="pill-item-text">
+                 <span class="pill-item-title">data.json (Nhanh)</span>
+                 <span class="pill-item-sub">trực tiếp từ file Excel</span>
+               </span>
+             </button>
+             <button type="button" class="pill-item" data-val="sheet" onclick="selectSourcePill('sheet', 'Nguồn: Google Sheets (Dự trù)')">
+               <span class="pill-check"></span>
+               <span class="pill-item-text">
+                 <span class="pill-item-title">Google Sheets (Dự trù)</span>
+                 <span class="pill-item-sub">trực tiếp từ sheet CHECK NL</span>
+               </span>
+             </button>
+           </div>
+         </div>
        </div>
      </div>
 
@@ -1663,13 +1664,19 @@ function selectDatePill(idx) {
     dateMenu.innerHTML = "";
     activeRows.forEach(function (r, idx) {
       var isYest = normalizeShortDate(r.date) === yNorm;
-      var text = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
+      var mainTitle = "Hết ngày " + r.date;
+      var pillLabel = mainTitle + (isYest ? " (Hôm qua)" : "");
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pill-item";
       btn.setAttribute("data-idx", String(idx));
-      btn.setAttribute("data-label", text);
-      btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">' + text + '</span>';
+      btn.setAttribute("data-label", pillLabel);
+      btn.innerHTML =
+        '<span class="pill-check"></span>' +
+        '<span class="pill-item-text">' +
+          '<span class="pill-item-title">' + mainTitle + '</span>' +
+          (isYest ? '<span class="pill-item-sub">Hôm qua</span>' : '') +
+        '</span>';
       btn.onclick = function () { selectDatePill(idx); };
       dateMenu.appendChild(btn);
     });
@@ -2169,6 +2176,7 @@ function loadGioHdFromSheet() {
         if (parsed && parsed.scGridData) {
           if (parsed.month) document.getElementById("monthSelect").value = String(parsed.month);
           if (parsed.year) document.getElementById("yearInput").value = String(parsed.year);
+          if (typeof syncMonthYearCrewPills === "function") syncMonthYearCrewPills();
           CREW_ORDER.forEach(function(name) {
             if (parsed.scGridData[name]) {
               for (var d = 1; d <= 31; d++) {
@@ -2563,6 +2571,7 @@ function loadGioHdFromSheet() {
 
       if (detectedMonth) document.getElementById("monthSelect").value = String(detectedMonth);
       if (detectedYear) document.getElementById("yearInput").value = String(detectedYear);
+      if (typeof syncMonthYearCrewPills === "function") syncMonthYearCrewPills();
 
       saveDraftToLocal();
       renderScGrid();
@@ -3784,6 +3793,7 @@ function loadGioHdFromSheet() {
 
           if (detectedMonth) document.getElementById("monthSelect").value = String(detectedMonth);
           if (detectedYear) document.getElementById("yearInput").value = String(detectedYear);
+          if (typeof syncMonthYearCrewPills === "function") syncMonthYearCrewPills();
 
           saveDraftToLocal();
           renderScGrid();
@@ -3820,25 +3830,149 @@ function loadGioHdFromSheet() {
       }
     }
 
-    var focusSelect = document.getElementById("focusCrewSelect");
-    CREW_ORDER.forEach(function(name) {
-      var opt = document.createElement("option");
-      opt.value = name;
-      opt.textContent = name;
-      focusSelect.appendChild(opt);
-    });
-    focusSelect.addEventListener("change", function() { runSchedule(true); });
+    var CREW_ROLES = {
+      "Huỳnh Kim Nhu": "Thuyền trưởng",
+      "Võ Trung Hải": "Thuyền trưởng",
+      "Nguyễn Văn Ninh": "Thuyền trưởng",
+      "Hoàng Mạnh Cường": "Máy trưởng",
+      "Trương Quốc Đại Lộc": "Máy trưởng",
+      "Lê Nguyễn Tiến Anh": "Thủy thủ",
+      "Trần Văn Nghĩa": "Máy trưởng",
+      "Phan Duy Lâm": "Thuyền trưởng",
+      "Bùi Chí Trung": "Máy trưởng"
+    };
 
-    document.getElementById("monthSelect").addEventListener("change", function() {
-      saveDraftToLocal();
-      renderScGrid();
-      runSchedule();
-    });
-    document.getElementById("yearInput").addEventListener("change", function() {
-      saveDraftToLocal();
-      renderScGrid();
-      runSchedule();
-    });
+    function syncMonthYearCrewPills() {
+      var mVal = String(document.getElementById("monthSelect").value || "12");
+      var yVal = String(document.getElementById("yearInput").value || "2026");
+      var cVal = String(document.getElementById("focusCrewSelect").value || "");
+
+      var mLabel = document.getElementById("monthPillLabel");
+      if (mLabel) mLabel.textContent = "Tháng " + mVal;
+      var mMenu = document.getElementById("monthPillMenu");
+      if (mMenu) {
+        mMenu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var isSel = btn.getAttribute("data-val") === mVal;
+          btn.classList.toggle("active", isSel);
+          btn.querySelector(".pill-check").textContent = isSel ? "✓" : "";
+        });
+      }
+
+      var yLabel = document.getElementById("yearPillLabel");
+      if (yLabel) yLabel.textContent = "Năm " + yVal;
+      var yMenu = document.getElementById("yearPillMenu");
+      if (yMenu) {
+        yMenu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var isSel = btn.getAttribute("data-val") === yVal;
+          btn.classList.toggle("active", isSel);
+          btn.querySelector(".pill-check").textContent = isSel ? "✓" : "";
+        });
+      }
+
+      var cLabel = document.getElementById("crewPillLabel");
+      if (cLabel) cLabel.textContent = cVal ? cVal : "Tất cả 9 thuyền viên";
+      var cMenu = document.getElementById("crewPillMenu");
+      if (cMenu) {
+        cMenu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var isSel = btn.getAttribute("data-val") === cVal;
+          btn.classList.toggle("active", isSel);
+          btn.querySelector(".pill-check").textContent = isSel ? "✓" : "";
+        });
+      }
+    }
+
+    function initPage1PillMenus() {
+      var mMenu = document.getElementById("monthPillMenu");
+      if (mMenu) {
+        mMenu.innerHTML = "";
+        for (var m = 1; m <= 12; m++) {
+          (function (monthNum) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pill-item";
+            btn.setAttribute("data-val", String(monthNum));
+            btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">Tháng ' + monthNum + '</span>';
+            btn.onclick = function () {
+              document.getElementById("monthSelect").value = String(monthNum);
+              syncMonthYearCrewPills();
+              closeAllPillDropdowns();
+              saveDraftToLocal();
+              renderScGrid();
+              runSchedule();
+            };
+            mMenu.appendChild(btn);
+          })(m);
+        }
+      }
+
+      var yMenu = document.getElementById("yearPillMenu");
+      if (yMenu) {
+        yMenu.innerHTML = "";
+        for (var y = 2025; y <= 2030; y++) {
+          (function (yearNum) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pill-item";
+            btn.setAttribute("data-val", String(yearNum));
+            btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">Năm ' + yearNum + '</span>';
+            btn.onclick = function () {
+              document.getElementById("yearInput").value = String(yearNum);
+              syncMonthYearCrewPills();
+              closeAllPillDropdowns();
+              saveDraftToLocal();
+              renderScGrid();
+              runSchedule();
+            };
+            yMenu.appendChild(btn);
+          })(y);
+        }
+      }
+
+      var cMenu = document.getElementById("crewPillMenu");
+      if (cMenu) {
+        cMenu.innerHTML = "";
+        var allBtn = document.createElement("button");
+        allBtn.type = "button";
+        allBtn.className = "pill-item";
+        allBtn.setAttribute("data-val", "");
+        allBtn.innerHTML =
+          '<span class="pill-check"></span>' +
+          '<span class="pill-item-text">' +
+            '<span class="pill-item-title">Tất cả 9 thuyền viên</span>' +
+            '<span class="pill-item-sub">Hiển thị toàn bộ đội tàu</span>' +
+          '</span>';
+        allBtn.onclick = function () {
+          document.getElementById("focusCrewSelect").value = "";
+          syncMonthYearCrewPills();
+          closeAllPillDropdowns();
+          runSchedule(true);
+        };
+        cMenu.appendChild(allBtn);
+
+        CREW_ORDER.forEach(function (name) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill-item";
+          btn.setAttribute("data-val", name);
+          btn.innerHTML =
+            '<span class="pill-check"></span>' +
+            '<span class="pill-item-text">' +
+              '<span class="pill-item-title">' + name + '</span>' +
+              '<span class="pill-item-sub">' + (CREW_ROLES[name] || "Thuyền viên") + '</span>' +
+            '</span>';
+          btn.onclick = function () {
+            document.getElementById("focusCrewSelect").value = name;
+            syncMonthYearCrewPills();
+            closeAllPillDropdowns();
+            runSchedule(true);
+          };
+          cMenu.appendChild(btn);
+        });
+      }
+      syncMonthYearCrewPills();
+    }
+
+    initPage1PillMenus();
 
     document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
     document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
