@@ -378,7 +378,7 @@
     td.col-stat-bold {
       background: #ffffff;
       color: #000000;
-      font-weight: 700;
+      font-weight: 400;
     }
 
     /* Ô nhập liệu & bôi đen chọn vùng trong lưới Sườn Cứng */
@@ -715,7 +715,7 @@
   color: #0f172a !important;
 }
 .cell-day-val { font-size: 13.5px; font-weight: 400; display: block; }
-.cell-cum-val { font-size: 11.5px; font-weight: 400; color: #475569; display: block; margin-top: 2px; }
+.cell-cum-val { font-size: 13.5px; font-weight: 400; color: #475569; display: block; margin-top: 2px; }
 #gioHdTable tbody tr.selected-day-row .cell-day-val,
 #gioHdTable tbody tr.selected-day-row .cell-cum-val {
   font-weight: 700;
@@ -951,18 +951,25 @@
       font-weight: 600;
     }
     #btnLogout {
-      background: #dc2626;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #btnLogout:hover {
-      background: #b91c1c;
-    }
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#btnLogout:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #ffffff;
+}
   </style>
 </head>
 <body>
@@ -1072,7 +1079,7 @@
 
       <div class="auth-user-box">
         <span>👤 Tài khoản: <strong id="currentUserDisplay">admin</strong></span>
-        <button type="button" id="btnLogout" onclick="logoutPilotApp()">🚪 Đăng xuất</button>
+        <button type="button" id="btnLogout" onclick="logoutPilotApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></button>
       </div>
     </nav>
 
@@ -1266,27 +1273,27 @@
        <div class="cano-stat-card" id="kpi-P05">
          <h3>🚤 P05-CR (Cam Ranh)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
-         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
+         <div class="cano-kpi-sub">Hết ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P05-TC">
          <h3>🚤 P05-TC (Tân Cảng)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
-         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
+         <div class="cano-kpi-sub">Hết ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P07">
          <h3>🚤 P07-ME (Vân Phong)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
-         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
+         <div class="cano-kpi-sub">Hết ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P08">
          <h3>🚤 P08-ME (Nha Trang)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
-         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
+         <div class="cano-kpi-sub">Hết ngày: 0:00</div>
        </div>
        <div class="cano-stat-card" id="kpi-P08-MD">
          <h3>⚡ P08-GE (Máy đèn)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
-         <div class="cano-kpi-sub">Trong ngày: 0:00</div>
+         <div class="cano-kpi-sub">Hết ngày: 0:00</div>
        </div>
      </div>
 
@@ -1294,8 +1301,8 @@
      <div class="zalo-preview-wrap no-print">
        <pre id="zaloPreviewBox" class="zalo-preview-box">Đang tải dữ liệu...</pre>
        <div class="zalo-btn-col">
-         <button type="button" class="btn-zalo-kt" onclick="copyZaloReport('ketoan')">📋 Copy gửi Kế toán</button>
-         <button type="button" class="btn-zalo-sep" onclick="copyZaloReport('sep')">📲 Copy báo Sếp</button>
+         <button type="button" class="btn-zalo-kt" onclick="copyZaloReport('ketoan')">📋 Copy báo Định kì</button>
+         <button type="button" class="btn-zalo-sep" onclick="copyZaloReport('sep')">📋 Copy báo Hàng ngày</button>
        </div>
      </div>
    </div>
@@ -1676,23 +1683,37 @@ function loadGioHdFromSheet() {
    if (!row) return "";
 
    if (type === "sep") {
-     var shortDate = row.date.replace(/^0/, "").replace(/\/0/, "/");
-     var sepLines = ["Hết ngày " + shortDate + ":"];
-     var sepMap = [
-       { name: "P05", key: "P05" },
-       { name: "P05-TC", key: "P05-TC" },
-       { name: "P07", key: "P07" },
-       { name: "P08", key: "P08" },
-       { name: "P08-MĐ", key: "P08-MĐ" }
-     ];
-     sepMap.forEach(function (item) {
-       var mins = parseDurationToMinutes(row.hd[item.key]);
-       if (mins > 0) {
-         sepLines.push("• " + item.name + ": " + formatHourText(row.hd[item.key]) + " (Lũy kế " + formatHourText(row.check[item.key]) + ")");
-       }
-     });
-     if (sepLines.length === 1) sepLines.push("• Đội tàu không phát sinh giờ chạy.");
-     return sepLines.join("\n");
+    var dateParts = String(row.date || "").split("/");
+    var shortDate = dateParts.length >= 2
+      ? parseInt(dateParts[0], 10) + "/" + parseInt(dateParts[1], 10)
+      : String(row.date || "");
+    var sepLines = ["Hết ngày " + shortDate + ":"];
+    var sepMap = [
+      { label: "P05-CR", keys: ["P05-CR", "P05"] },
+      { label: "P05-TC", keys: ["P05-TC"] },
+      { label: "P07-ME", keys: ["P07-ME", "P07"] },
+      { label: "P08-ME", keys: ["P08-ME", "P08"] },
+      { label: "P08-GE", keys: ["P08-GE", "P08-MĐ"] }
+    ];
+    sepMap.forEach(function (item) {
+      var rawVal = "";
+      for (var i = 0; i < item.keys.length; i++) {
+        if (row.hd && row.hd[item.keys[i]]) {
+          rawVal = row.hd[item.keys[i]];
+          break;
+        }
+      }
+      var mins = parseDurationToMinutes(rawVal);
+      if (mins > 0) {
+        var h = Math.floor(mins / 60);
+        var rem = mins % 60;
+        var hPrime = h + "h" + (rem < 10 ? "0" : "") + rem + "'";
+        sepLines.push("- " + item.label + ": " + hPrime);
+      }
+    });
+    if (sepLines.length === 1) sepLines.push("- Không có phương tiện hoạt động.");
+    return sepLines.join("\n");
+  }
    }
 
    // Mẫu mặc định gửi Kế toán canh lấy hóa đơn
