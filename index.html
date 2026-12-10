@@ -627,7 +627,7 @@
    align-items: center;
    gap: 8px;
  }
- .date-stepper button {
+ .date-stepper > button {
   width: 34px;
   height: 34px;
   padding: 0;
@@ -636,6 +636,133 @@
   justify-content: center;
   border-radius: 7px;
   font-weight: 700;
+}
+
+/* === NÚT PILL & MENU THẺ NỔI HIỆN ĐẠI === */
+.pill-dropdown {
+  position: relative;
+  display: inline-block;
+}
+.pill-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+.pill-trigger:hover {
+  background: #dbe3ee !important;
+  color: #0f172a !important;
+}
+.pill-chevron {
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+.pill-dropdown.open .pill-chevron {
+  transform: rotate(180deg);
+}
+
+/* Khung chú thích màu đen khi rê chuột */
+.pill-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #000000;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  z-index: 1001;
+}
+.pill-dropdown:not(.open):hover .pill-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Khung menu thả xuống dạng thẻ bo tròn */
+.pill-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 245px;
+  max-height: 310px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+  display: none;
+  z-index: 1000;
+}
+.pill-dropdown.align-right .pill-menu {
+  left: auto;
+  right: 0;
+}
+.pill-dropdown.open .pill-menu {
+  display: block;
+}
+.pill-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent !important;
+  color: #0f172a !important;
+  border: none;
+  border-radius: 11px;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-weight: 400;
+}
+.pill-item:hover {
+  background: #f1f5f9 !important;
+}
+.pill-item.active {
+  background: #f8fafc !important;
+}
+.pill-check {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0f172a;
+  flex-shrink: 0;
+}
+.pill-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pill-item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+}
+.pill-item-sub {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 400;
+  line-height: 1.3;
 }
  .zalo-preview-wrap {
    display: grid;
@@ -1253,10 +1380,30 @@
        </div>
        <div class="toolbar">
          <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
-         <select id="gioHdSourceSelect" onchange="loadGioHdFromSheet()" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 600; color: #1e293b; background: #fff;">
-          <option value="json" selected>Nguồn: data.json (Nhanh)</option>
-          <option value="sheet">Nguồn: Google Sheets (Phòng hờ)</option>
-        </select>
+         <input type="hidden" id="gioHdSourceSelect" value="json" />
+        <div class="pill-dropdown align-right" id="sourcePillDropdown">
+          <div class="pill-tooltip">Chọn nguồn</div>
+          <button type="button" class="pill-trigger" onclick="togglePillDropdown('sourcePillDropdown', event)">
+            <span id="sourcePillLabel">Nguồn: data.json (Nhanh)</span>
+            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="pill-menu" id="sourcePillMenu">
+            <button type="button" class="pill-item active" data-val="json" onclick="selectSourcePill('json', 'Nguồn: data.json (Nhanh)')">
+              <span class="pill-check">✓</span>
+              <span class="pill-item-text">
+                <span class="pill-item-title">data.json (Nhanh)</span>
+                <span class="pill-item-sub">trực tiếp từ file Excel</span>
+              </span>
+            </button>
+            <button type="button" class="pill-item" data-val="sheet" onclick="selectSourcePill('sheet', 'Nguồn: Google Sheets (Dự trù)')">
+              <span class="pill-check"></span>
+              <span class="pill-item-text">
+                <span class="pill-item-title">Google Sheets (Dự trù)</span>
+                <span class="pill-item-sub">trực tiếp từ sheet CHECK NL</span>
+              </span>
+            </button>
+          </div>
+        </div>
         <button type="button" class="teal" onclick="loadGioHdFromSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
        </div>
      </div>
@@ -1266,7 +1413,15 @@
        <div class="date-stepper">
   <strong style="color: var(--navy); font-size: 14px;">📅 Mốc báo cáo Hết ngày:</strong>
   <button type="button" onclick="stepGioHdDate(-1)" title="Lùi 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4"/><path d="M16 12H8"/></svg></button>
-  <select id="gioHdReportDate" onchange="onSelectGioHdDate()" style="font-weight: 700; font-size: 14px; height: 34px;"></select>
+  <input type="hidden" id="gioHdReportDate" value="0" />
+  <div class="pill-dropdown" id="datePillDropdown">
+    <div class="pill-tooltip">Chọn ngày</div>
+    <button type="button" class="pill-trigger" onclick="togglePillDropdown('datePillDropdown', event)">
+      <span id="datePillLabel">Đang tải...</span>
+      <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+    <div class="pill-menu" id="datePillMenu" style="min-width: 225px;"></div>
+  </div>
   <button type="button" onclick="stepGioHdDate(1)" title="Tiến 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg></button>
 </div>
        <div style="font-size: 12.5px; color: #475569;">
@@ -1389,6 +1544,56 @@
       } catch (e) {}
     }
 var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
+    function togglePillDropdown(dropdownId, e) {
+  if (e) e.stopPropagation();
+  var target = document.getElementById(dropdownId);
+  if (!target) return;
+  var willOpen = !target.classList.contains("open");
+  closeAllPillDropdowns();
+  if (willOpen) target.classList.add("open");
+}
+
+function closeAllPillDropdowns() {
+  document.querySelectorAll(".pill-dropdown.open").forEach(function (el) {
+    el.classList.remove("open");
+  });
+}
+
+document.addEventListener("click", function (e) {
+  if (!e.target.closest(".pill-dropdown")) {
+    closeAllPillDropdowns();
+  }
+});
+
+function syncSourcePillUI(val) {
+  var hidden = document.getElementById("gioHdSourceSelect");
+  var labelEl = document.getElementById("sourcePillLabel");
+  var menu = document.getElementById("sourcePillMenu");
+  if (hidden) hidden.value = val;
+  if (labelEl) {
+    labelEl.textContent = (val === "sheet") ? "Nguồn: Google Sheets (Dự trù)" : "Nguồn: data.json (Nhanh)";
+  }
+  if (menu) {
+    menu.querySelectorAll(".pill-item").forEach(function (btn) {
+      var isMatch = btn.getAttribute("data-val") === val;
+      btn.classList.toggle("active", isMatch);
+      var chk = btn.querySelector(".pill-check");
+      if (chk) chk.textContent = isMatch ? "✓" : "";
+    });
+  }
+}
+
+function selectSourcePill(val, labelText) {
+  syncSourcePillUI(val);
+  closeAllPillDropdowns();
+  loadGioHdFromSheet();
+}
+
+function selectDatePill(idx) {
+  gioHdCache.selectedIdx = idx;
+  closeAllPillDropdowns();
+  applySelectedGioHdDate();
+}
 
  function parseDurationToMinutes(val) {
    if (!val) return 0;
@@ -1452,16 +1657,21 @@ var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
   }
   gioHdCache.selectedIdx = defaultIdx;
 
-  // Nạp danh sách ngày vào dropdown chọn mốc báo cáo
-  var sel = document.getElementById("gioHdReportDate");
-  if (sel) {
-    sel.innerHTML = "";
+  // Nạp danh sách ngày dạng thẻ 1 dòng vào menu pill
+  var dateMenu = document.getElementById("datePillMenu");
+  if (dateMenu) {
+    dateMenu.innerHTML = "";
     activeRows.forEach(function (r, idx) {
-      var opt = document.createElement("option");
-      opt.value = String(idx);
       var isYest = normalizeShortDate(r.date) === yNorm;
-      opt.textContent = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
-      sel.appendChild(opt);
+      var text = "Hết ngày " + r.date + (isYest ? " (Hôm qua)" : "");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "pill-item";
+      btn.setAttribute("data-idx", String(idx));
+      btn.setAttribute("data-label", text);
+      btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">' + text + '</span>';
+      btn.onclick = function () { selectDatePill(idx); };
+      dateMenu.appendChild(btn);
     });
   }
 
@@ -1520,7 +1730,7 @@ function loadGioHdFromSheet() {
       })
       .catch(function (err) {
         if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
-        if (sourceSel) sourceSel.value = "sheet";
+        syncSourcePillUI("sheet");
         loadGioHdFromSheet();
       });
     return;
@@ -1655,6 +1865,17 @@ function loadGioHdFromSheet() {
 
    var sel = document.getElementById("gioHdReportDate");
    if (sel) sel.value = String(idx);
+   var dateMenu = document.getElementById("datePillMenu");
+   var dateLabel = document.getElementById("datePillLabel");
+   if (dateMenu) {
+     dateMenu.querySelectorAll(".pill-item").forEach(function (btn) {
+       var isSel = parseInt(btn.getAttribute("data-idx"), 10) === idx;
+       btn.classList.toggle("active", isSel);
+       var chk = btn.querySelector(".pill-check");
+       if (chk) chk.textContent = isSel ? "✓" : "";
+       if (isSel && dateLabel) dateLabel.textContent = btn.getAttribute("data-label");
+     });
+   }
 
    var vessels = [
      { key: "P05", elId: "kpi-P05" },
