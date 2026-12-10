@@ -1302,7 +1302,13 @@
           <button type="button" class="brush-btn cell-NT" data-brush="NT">NT</button>
           <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
           <button type="button" class="brush-btn cell-NG" data-brush="NG">NG</button>
-          <button type="button" class="secondary" id="btnUndoSc" style="margin-left: auto; padding: 4px 10px; font-size: 12px;" disabled>↩️ Hoàn tác (Cmd+Z)</button>
+          <button type="button" id="btnUndo" class="secondary" onclick="undoScGrid()" style="border-radius: 999px; padding: 6px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 14 4 9l5-5"></path>
+    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path>
+  </svg>
+  <span>Hoàn tác (Cmd+Z)</span>
+</button>
         </div>
 
         <div class="table-wrap">
