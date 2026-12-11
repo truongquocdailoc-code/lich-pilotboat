@@ -1443,9 +1443,10 @@
   </div>
   <button type="button" onclick="stepGioHdDate(1)" title="Tiến 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg></button>
 </div>
-       <div style="font-size: 12.5px; color: #475569;">
-         💡 Bấm vào bất kỳ dòng ngày nào ở bảng dưới để đổi mốc báo cáo
-       </div>
+       <button type="button" id="btnTriggerSync" onclick="triggerGitHubSyncAction()" style="background: #1e3a8a; color: #ffffff; border: 1px solid #1e40af; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; transition: all 0.15s ease;">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-8"/><path d="M5 16.748A7 7 0 1 1 15.71 9h1.79a4.5 4.5 0 0 1 1.5 8.742"/><path d="m9 18 3 3 3-3"/></svg>
+  <span id="btnTriggerSyncLabel">Đồng bộ OneDrive</span>
+</button>
      </div>
 
      <!-- 5 thẻ phương tiện đồng bộ theo mốc Hết ngày đang chọn -->
@@ -1706,6 +1707,63 @@ function selectDatePill(idx) {
   }
 }
 
+    var syncCountdownTimer = null;
+
+function triggerGitHubSyncAction() {
+  var btn = document.getElementById("btnTriggerSync");
+  var btnLabel = document.getElementById("btnTriggerSyncLabel");
+  var statusEl = document.getElementById("gioHdStatusText");
+  var webAppUrl = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
+
+  if (btn && btn.disabled) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.style.opacity = "0.85";
+    btn.style.cursor = "wait";
+  }
+  if (btnLabel) btnLabel.textContent = "Đang gửi lệnh...";
+  if (statusEl) statusEl.textContent = "⏳ Đang gửi lệnh đồng bộ OneDrive...";
+
+  fetch(webAppUrl, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "sync_github" })
+  })
+    .then(function () {
+      var remain = 30;
+      if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + remain + "s)...";
+      if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu từ OneDrive (" + remain + "s)...";
+
+      if (syncCountdownTimer) clearInterval(syncCountdownTimer);
+      syncCountdownTimer = setInterval(function () {
+        remain--;
+        if (remain > 0) {
+          if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + remain + "s)...";
+          if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu từ OneDrive (" + remain + "s)...";
+        } else {
+          clearInterval(syncCountdownTimer);
+          syncCountdownTimer = null;
+          if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+          }
+          if (btnLabel) btnLabel.textContent = "Đồng bộ OneDrive";
+          loadGioHdFromSheet();
+        }
+      }, 1000);
+    })
+    .catch(function (err) {
+      if (btn) {
+        btn.disabled = false;
+        btn.style.opacity = "1";
+        btn.style.cursor = "pointer";
+      }
+      if (btnLabel) btnLabel.textContent = "Đồng bộ OneDrive";
+      if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
+    });
+}
 function loadGioHdFromSheet() {
   var statusEl = document.getElementById("gioHdStatusText");
   var sourceSel = document.getElementById("gioHdSourceSelect");
