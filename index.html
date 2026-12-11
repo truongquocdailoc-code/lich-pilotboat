@@ -1213,6 +1213,9 @@
         <button type="button" class="menu-tab-btn" data-target="pageGioHD" onclick="switchMainPage('pageGioHD')">
           ⏱️ GIỜ HOẠT ĐỘNG CANO
         </button>
+        <button type="button" class="menu-tab-btn" onclick="window.location.href='./tra-cuu.html'">
+  <span>🔍 TRA CỨU TỔNG HỢP</span>
+</button>
       </div>
 
       <div class="auth-user-box">
@@ -4012,6 +4015,9 @@ function loadGioHdFromSheet() {
     loadDraftFromLocal();
     renderScGrid();
     runSchedule();
+    if (window.location.hash === "#gio-hd" && typeof switchMainPage === "function") {
+  switchMainPage("pageGioHD");
+}
   </script>
 </body>
 </html>
