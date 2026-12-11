@@ -742,18 +742,27 @@
     // 1. CẤU HÌNH GOOGLE SHEETS & ĐĂNG NHẬP DÙNG CHUNG 12 GIỜ
     // ============================================================
     const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
+    const ALLOWED_USERS = {
+      "admin": "admin",
+      "thuyentruong1": "123456"
+    };
     const AUTH_STORAGE_KEY = "pilotboat_auth_session_12h";
     const AUTH_DURATION_MS = 12 * 60 * 60 * 1000;
-    const VALID_USER = "admin";
-    const VALID_PASS = "admin";
 
     function checkAuthSession() {
       try {
-        var raw = sessionStorage.getItem(AUTH_STORAGE_KEY);
+        var raw = localStorage.getItem(AUTH_STORAGE_KEY);
         if (!raw) return false;
         var data = JSON.parse(raw);
-        if (data && data.loggedIn && Date.now() < data.expiresAt) return true;
-        sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        if (
+          data &&
+          data.userId &&
+          Object.prototype.hasOwnProperty.call(ALLOWED_USERS, data.userId) &&
+          Date.now() < data.expiresAt
+        ) {
+          return true;
+        }
+        localStorage.removeItem(AUTH_STORAGE_KEY);
       } catch (e) {}
       return false;
     }
@@ -761,10 +770,10 @@
     function handlePilotLogin(e) {
       e.preventDefault();
       var u = document.getElementById("loginUser").value.trim();
-      var p = document.getElementById("loginPass").value.trim();
-      if (u === VALID_USER && p === VALID_PASS) {
-        sessionStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
-          loggedIn: true,
+      var p = document.getElementById("loginPass").value;
+      if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+          userId: u,
           expiresAt: Date.now() + AUTH_DURATION_MS
         }));
         unlockApp();
@@ -774,6 +783,7 @@
     }
 
     function logoutPilotApp() {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
       sessionStorage.removeItem(AUTH_STORAGE_KEY);
       location.reload();
     }
