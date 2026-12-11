@@ -1,7 +1,8 @@
-const CACHE_NAME = "pilotboat-v12";
+const CACHE_NAME = "pilotboat-v13";
 const ASSETS = [
   "./",
   "./index.html",
+  "./tra-cuu.html",
   "./manifest.json",
   "./data.json",
   "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
