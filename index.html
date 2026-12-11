@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi">
-<head> 
+<head>  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Hệ Thống Điều Phối Pilotboat — Lịch Trực &amp; Giờ HĐ Cano</title>
@@ -1724,44 +1724,89 @@ function triggerGitHubSyncAction() {
   if (btnLabel) btnLabel.textContent = "Đang gửi lệnh...";
   if (statusEl) statusEl.textContent = "⏳ Đang gửi lệnh đồng bộ OneDrive...";
 
-  fetch(webAppUrl, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "sync_github" })
-  })
-    .then(function () {
-      var remain = 30;
-      if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + remain + "s)...";
-      if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu từ OneDrive (" + remain + "s)...";
+  // Lưu lại mốc giờ cũ trước khi đồng bộ để đối chiếu
+  var oldUpdatedAt = "";
+  fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.updated_at) oldUpdatedAt = d.updated_at; })
+    .catch(function () {})
+    .finally(function () {
+      fetch(webAppUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "sync_github" })
+      })
+        .then(function () {
+          var elapsed = 0;
+          var triggerTime = Date.now() - 5000;
+          var actionDone = false;
+          var runsApi = "https://api.github.com/repos/truongquocdailoc-code/lich-pilotboat/actions/workflows/sync.yml/runs?per_page=1";
 
-      if (syncCountdownTimer) clearInterval(syncCountdownTimer);
-      syncCountdownTimer = setInterval(function () {
-        remain--;
-        if (remain > 0) {
-          if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + remain + "s)...";
-          if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu từ OneDrive (" + remain + "s)...";
-        } else {
-          clearInterval(syncCountdownTimer);
-          syncCountdownTimer = null;
+          function finishSyncUI() {
+            if (syncCountdownTimer) {
+              clearInterval(syncCountdownTimer);
+              syncCountdownTimer = null;
+            }
+            if (btn) {
+              btn.disabled = false;
+              btn.style.opacity = "1";
+              btn.style.cursor = "pointer";
+            }
+            if (btnLabel) btnLabel.textContent = "Đồng bộ OneDrive";
+            loadGioHdFromSheet();
+          }
+
+          if (btnLabel) btnLabel.textContent = "Đang đồng bộ (0s)...";
+          if (statusEl) statusEl.textContent = "⏳ Đang chạy đồng bộ (0s)...";
+
+          if (syncCountdownTimer) clearInterval(syncCountdownTimer);
+          syncCountdownTimer = setInterval(function () {
+            elapsed++;
+            var phaseText = actionDone ? "Đang xuất bản web" : "Đang kéo OneDrive";
+            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "⏳ " + phaseText + " (" + elapsed + "s)...";
+
+            // Giai đoạn 1: Kiểm tra GitHub Actions chạy xong chưa (từ giây thứ 6)
+            if (!actionDone && elapsed >= 6 && elapsed % 3 === 0) {
+              fetch(runsApi + "&_t=" + Date.now(), { cache: "no-store" })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (data) {
+                  var run = data && data.workflow_runs && data.workflow_runs[0];
+                  if (run && new Date(run.created_at).getTime() >= triggerTime && run.status === "completed") {
+                    actionDone = true;
+                  }
+                })
+                .catch(function () {});
+            }
+
+            // Giai đoạn 2: Khi Action xong, kiểm tra data.json đã đổi sang giờ mới chưa
+            if (actionDone && elapsed % 2 === 0) {
+              fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (d) {
+                  if (d && d.updated_at && d.updated_at !== oldUpdatedAt) {
+                    finishSyncUI();
+                  }
+                })
+                .catch(function () {});
+            }
+
+            // Chốt an toàn tối đa 75 giây
+            if (elapsed >= 75) {
+              finishSyncUI();
+            }
+          }, 1000);
+        })
+        .catch(function (err) {
           if (btn) {
             btn.disabled = false;
             btn.style.opacity = "1";
             btn.style.cursor = "pointer";
           }
           if (btnLabel) btnLabel.textContent = "Đồng bộ OneDrive";
-          loadGioHdFromSheet();
-        }
-      }, 1000);
-    })
-    .catch(function (err) {
-      if (btn) {
-        btn.disabled = false;
-        btn.style.opacity = "1";
-        btn.style.cursor = "pointer";
-      }
-      if (btnLabel) btnLabel.textContent = "Đồng bộ OneDrive";
-      if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
+          if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
+        });
     });
 }
 function loadGioHdFromSheet() {
