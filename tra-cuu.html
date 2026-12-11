@@ -96,67 +96,52 @@
     }
 
     /* Khung chính & Thanh Menu 3 trang */
-    .container {
-      max-width: 1460px;
-      margin: 0 auto;
-      background: var(--card);
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
-      border: 1px solid var(--border);
-      overflow: visible;
-    }
-    .main-menu-tabs {
-      background: linear-gradient(135deg, #16337a 0%, #1b365d 100%);
-      padding: 10px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      border-radius: 11px 11px 0 0;
-    }
-    .menu-tab-btn {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.15s ease;
-    }
-    .menu-tab-btn:hover {
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-    }
-    .menu-tab-btn.active {
-      background: #f59e0b;
-      color: #0f172a;
-      border-color: #f59e0b;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
-    }
-    #btnLogout {
-      margin-left: auto;
-      padding: 7px 13px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(239, 68, 68, 0.18);
-      color: #fecaca;
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    #btnLogout:hover {
-      background: #dc2626;
-      color: #fff;
-      border-color: #dc2626;
-    }
+    #mainAppContainer {
+  max-width: 1580px;
+  margin: 0 auto;
+}
+
+.top-nav-shell {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #1b365d;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 10px rgba(27, 54, 93, 0.16);
+}
+
+.auth-user-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #f1f5f9;
+}
+
+#btnLogout {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+#btnLogout:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: rgba(248, 113, 113, 0.65);
+  color: #ffffff;
+}
 
     /* Thanh tìm kiếm & Bộ lọc Pill */
     .search-toolbar {
