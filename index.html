@@ -1150,13 +1150,14 @@
         userId: userId,
         expiresAt: expiresAt
       };
-      sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
-    if (window.location.hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
+      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
+      if (window.location.hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
         switchMainPage("pageGioHD");
       }
     }
 
     function logoutPilotApp() {
+      localStorage.removeItem(AUTH_SESSION_KEY);
       sessionStorage.removeItem(AUTH_SESSION_KEY);
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
@@ -1183,7 +1184,7 @@
       try {
         localStorage.removeItem("pilotboat_auth_session_v1");
 
-        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
         if (!raw) return;
         const saved = JSON.parse(raw);
 
@@ -1195,10 +1196,10 @@
         ) {
           unlockPilotApp(saved.userId, saved.expiresAt);
         } else {
-          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          localStorage.removeItem(AUTH_SESSION_KEY);
         }
       } catch (err) {
-        sessionStorage.removeItem(AUTH_SESSION_KEY);
+        localStorage.removeItem(AUTH_SESSION_KEY);
       }
     });
   </script>
@@ -2040,7 +2041,7 @@ function loadGioHdFromSheet() {
  }
     (function initSavedPageTab() {
       try {
-        if (!sessionStorage.getItem(AUTH_SESSION_KEY)) return;
+        if (!localStorage.getItem(AUTH_SESSION_KEY)) return;
         const hash = window.location.hash;
         if (hash === "#gio-hd") {
           switchMainPage("pageGioHD");
