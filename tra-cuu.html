@@ -176,7 +176,7 @@
       color: #ffffff;
     }
 
-    /* Khung thẻ nội dung chính bên dưới thanh menu (overflow: visible để không cắt tooltip đen) */
+    /* Khung thẻ nội dung chính bên dưới thanh menu */
     .page-card {
       background: #ffffff;
       border: 1px solid #cbd5e1;
@@ -185,7 +185,9 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
-    /* Thanh tìm kiếm & Bộ lọc Pill */
+    /* ============================================================
+       PHƯƠNG ÁN B: THANH TÌM KIẾM KIỂU GOOGLE + GỢI Ý TỰ ĐỘNG BÊN TRONG
+       ============================================================ */
     .search-toolbar {
       padding: 14px 18px;
       background: #f8fafc;
@@ -193,51 +195,71 @@
       border-top-left-radius: 10px;
       border-top-right-radius: 10px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 11px;
       position: relative;
-      z-index: 20;
+      z-index: 30;
+    }
+    .search-hero-row {
+      width: 100%;
+      position: relative;
+      z-index: 50;
     }
     .search-box-wrap {
       position: relative;
-      flex: 1 1 280px;
-      min-width: 230px;
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 22px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .search-box-wrap svg {
+    .search-box-wrap:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.09);
+    }
+    .search-box-wrap:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 4px 16px rgba(26, 58, 138, 0.14);
+    }
+    /* Khi mở danh sách gợi ý: nối liền khối khung trắng như Google */
+    .search-box-wrap.has-suggestions {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      border-color: #94a3b8;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    .search-box-wrap > svg.search-icon-left {
       position: absolute;
-      left: 12px;
-      top: 50%;
+      left: 16px;
+      top: 21px;
       transform: translateY(-50%);
       color: var(--muted);
       pointer-events: none;
     }
     .search-input {
       width: 100%;
-      height: 36px;
-      padding: 0 34px 0 36px;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 999px;
-      font-size: 13.5px;
-      background: #fff;
+      height: 42px;
+      padding: 0 42px 0 44px;
+      border: none;
+      border-radius: 22px;
+      font-size: 14px;
+      background: transparent;
       color: var(--text);
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
     .search-input:focus {
       outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(26, 58, 138, 0.12);
     }
     .clear-search-btn {
       position: absolute;
-      right: 9px;
-      top: 50%;
+      right: 12px;
+      top: 21px;
       transform: translateY(-50%);
       border: none;
       background: #e2e8f0;
       color: #475569;
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       font-size: 12px;
       cursor: pointer;
@@ -246,7 +268,105 @@
       justify-content: center;
       padding: 0;
     }
+    .clear-search-btn:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
     .clear-search-btn.show { display: inline-flex; }
+
+    /* Khung gợi ý tìm kiếm xổ liền ngay bên trong thanh tìm kiếm giống Google */
+    .search-suggest-panel {
+      position: absolute;
+      top: 100%;
+      left: -1.5px;
+      right: -1.5px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+      padding: 6px 8px 10px;
+      display: none;
+      z-index: 1200;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .search-box-wrap.has-suggestions .search-suggest-panel {
+      display: block;
+    }
+    .suggest-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13.5px;
+      color: var(--text);
+      transition: background 0.1s ease;
+    }
+    .suggest-item:hover,
+    .suggest-item.active-suggest {
+      background: #f1f5f9;
+    }
+    .suggest-item.suggest-query-row {
+      background: #f8fafc;
+      margin-bottom: 3px;
+    }
+    .suggest-item.suggest-query-row:hover,
+    .suggest-item.suggest-query-row.active-suggest {
+      background: #eef2ff;
+    }
+    .suggest-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .suggest-left svg {
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .suggest-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #1e293b;
+    }
+    .suggest-text b {
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .suggest-query-hint {
+      color: #64748b;
+      font-size: 12.5px;
+    }
+    .suggest-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .search-filters-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
 
     /* Pill Dropdowns & Tooltip đen nổi rõ ràng */
     .pill-dropdown { position: relative; display: inline-block; }
@@ -273,7 +393,7 @@
       transform: translateX(-50%) translateY(0);
     }
     .pill-trigger {
-      height: 36px;
+      height: 35px;
       padding: 0 13px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
@@ -332,7 +452,7 @@
     .pill-item-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
 
     .action-btn {
-      height: 36px;
+      height: 35px;
       padding: 0 14px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
@@ -344,6 +464,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: all 0.15s ease;
     }
     .action-btn:hover { background: #f1f5f9; }
     .action-btn.teal {
@@ -352,6 +473,18 @@
       border-color: var(--teal);
     }
     .action-btn.teal:hover { background: #115e59; }
+    .action-btn.reset-btn {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+      display: none;
+    }
+    .action-btn.reset-btn.show {
+      display: inline-flex;
+    }
+    .action-btn.reset-btn:hover {
+      background: #fee2e2;
+    }
 
     /* Khu vực 5 Thẻ KPI Cards */
     .kpi-grid {
@@ -378,10 +511,15 @@
     .kpi-card.active-card {
       border-color: var(--primary);
       background: #eff6ff;
+      box-shadow: 0 0 0 2px rgba(26, 58, 138, 0.12);
     }
     .kpi-card.warn-card {
       border-color: #fecaca;
       background: #fef2f2;
+    }
+    .kpi-card.warn-card.active-card {
+      border-color: #dc2626;
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.15);
     }
     .kpi-title {
       font-size: 11.8px;
@@ -409,6 +547,19 @@
       padding: 16px 18px 24px;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
+    }
+    .empty-global-box {
+      display: none;
+      text-align: center;
+      padding: 28px 16px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+    .empty-global-box.show {
+      display: block;
     }
     .section-block { margin-bottom: 24px; }
     .section-block:last-child { margin-bottom: 0; }
@@ -603,146 +754,169 @@
 
     <!-- Khung trắng chứa nội dung bên dưới giống Trang 1 & 2 -->
     <div class="page-card">
-      <!-- Khu vực 1: Thanh Tìm Kiếm Đa Năng & Bộ Lọc Pill -->
+      <!-- Khu vực 1: Phương án B - Thanh Tìm Kiếm Kiểu Google + Gợi ý tự động bên trong & Hàng Bộ Lọc Pill -->
       <div class="search-toolbar">
-        <div class="search-box-wrap">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input type="text" id="globalSearchInput" class="search-input" placeholder="Tìm tên thuyền viên, bằng cấp, đăng kiểm cano, vật tư, thông tư..." oninput="onSearchInput()" />
-          <button type="button" id="clearSearchBtn" class="clear-search-btn" onclick="clearGlobalSearch()" title="Xóa từ khóa">✕</button>
-        </div>
+        <!-- Tầng 1: Thanh tìm kiếm trung tâm rộng 100% có khung gợi ý gắn liền bên trong -->
+        <div class="search-hero-row">
+          <div class="search-box-wrap" id="searchBoxWrap">
+            <svg class="search-icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              id="globalSearchInput"
+              class="search-input"
+              placeholder="Gõ từ khóa bất kỳ (ví dụ: a, ac quy, pilot 05, thuyền trưởng, thông tư...)"
+              autocomplete="off"
+              oninput="onSearchInput()"
+              onfocus="onSearchFocus()"
+              onkeydown="onSearchKeyDown(event)"
+            />
+            <button type="button" id="clearSearchBtn" class="clear-search-btn" onclick="clearGlobalSearch()" title="Xóa từ khóa">✕</button>
 
-        <!-- Pill 1: Phạm vi dữ liệu -->
-        <div class="pill-dropdown" id="scopePillDropdown">
-          <div class="pill-tooltip">Chọn phạm vi tra cứu</div>
-          <button type="button" class="pill-trigger" onclick="togglePillDropdown('scopePillDropdown', event)">
-            <span id="scopePillLabel">Phạm vi: Tất cả (4 bảng)</span>
-            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="pill-menu" id="scopePillMenu">
-            <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('scope', 'ALL', 'Phạm vi: Tất cả (4 bảng)')">
-              <span class="pill-check">✓</span>
-              <span class="pill-item-text"><span class="pill-item-title">Tất cả dữ liệu</span><span class="pill-item-sub">Thuyền viên + Cano + Vật tư + Văn bản</span></span>
-            </button>
-            <button type="button" class="pill-item" data-val="HOSO_CREW" onclick="setFilter('scope', 'HOSO_CREW', 'Phạm vi: Hồ sơ thuyền viên')">
-              <span class="pill-check"></span>
-              <span class="pill-item-text"><span class="pill-item-title">Hồ sơ & Bằng cấp thuyền viên</span><span class="pill-item-sub">Danh sách 9 thuyền viên</span></span>
-            </button>
-            <button type="button" class="pill-item" data-val="HOSO_SHIP" onclick="setFilter('scope', 'HOSO_SHIP', 'Phạm vi: Hồ sơ tàu / cano')">
-              <span class="pill-check"></span>
-              <span class="pill-item-text"><span class="pill-item-title">Hồ sơ phương tiện / Cano</span><span class="pill-item-sub">Đăng kiểm, thông số P05, P07, P08</span></span>
-            </button>
-            <button type="button" class="pill-item" data-val="VATTU" onclick="setFilter('scope', 'VATTU', 'Phạm vi: Vật tư cano')">
-              <span class="pill-check"></span>
-              <span class="pill-item-text"><span class="pill-item-title">Vật tư & Thiết bị cano</span><span class="pill-item-sub">Danh mục vật tư P05, P07, P08</span></span>
-            </button>
-            <button type="button" class="pill-item" data-val="VANBAN" onclick="setFilter('scope', 'VANBAN', 'Phạm vi: Văn bản & Quy định')">
-              <span class="pill-check"></span>
-              <span class="pill-item-text"><span class="pill-item-title">Văn bản & Quy chế nội bộ</span><span class="pill-item-sub">Thông tư, quy chế, điều khoản</span></span>
-            </button>
+            <!-- Danh sách gợi ý từ khóa xổ liền bên trong thanh tìm kiếm giống Google -->
+            <div class="search-suggest-panel" id="searchSuggestPanel" role="listbox"></div>
           </div>
         </div>
 
-        <!-- Pill 2: Tàu / Chức danh -->
-        <div class="pill-dropdown" id="targetPillDropdown">
-          <div class="pill-tooltip">Lọc theo tàu hoặc chức danh</div>
-          <button type="button" class="pill-trigger" onclick="togglePillDropdown('targetPillDropdown', event)">
-            <span id="targetPillLabel">Đối tượng: Tất cả</span>
-            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        <!-- Tầng 2: Hàng nút lọc Pill & Thao tác nhanh -->
+        <div class="search-filters-row">
+          <!-- Pill 1: Phạm vi dữ liệu -->
+          <div class="pill-dropdown" id="scopePillDropdown">
+            <div class="pill-tooltip">Chọn phạm vi tra cứu</div>
+            <button type="button" class="pill-trigger" onclick="togglePillDropdown('scopePillDropdown', event)">
+              <span id="scopePillLabel">Phạm vi: Tất cả (4 bảng)</span>
+              <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="pill-menu" id="scopePillMenu">
+              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('scope', 'ALL', 'Phạm vi: Tất cả (4 bảng)')">
+                <span class="pill-check">✓</span>
+                <span class="pill-item-text"><span class="pill-item-title">Tất cả dữ liệu</span><span class="pill-item-sub">Thuyền viên + Cano + Vật tư + Văn bản</span></span>
+              </button>
+              <button type="button" class="pill-item" data-val="HOSO_CREW" onclick="setFilter('scope', 'HOSO_CREW', 'Phạm vi: Hồ sơ thuyền viên')">
+                <span class="pill-check"></span>
+                <span class="pill-item-text"><span class="pill-item-title">Hồ sơ & Bằng cấp thuyền viên</span><span class="pill-item-sub">Danh sách thuyền viên & chứng chỉ</span></span>
+              </button>
+              <button type="button" class="pill-item" data-val="HOSO_SHIP" onclick="setFilter('scope', 'HOSO_SHIP', 'Phạm vi: Hồ sơ tàu / cano')">
+                <span class="pill-check"></span>
+                <span class="pill-item-text"><span class="pill-item-title">Hồ sơ phương tiện / Cano</span><span class="pill-item-sub">Đăng kiểm, thông số P05, P07, P08</span></span>
+              </button>
+              <button type="button" class="pill-item" data-val="VATTU" onclick="setFilter('scope', 'VATTU', 'Phạm vi: Vật tư cano')">
+                <span class="pill-check"></span>
+                <span class="pill-item-text"><span class="pill-item-title">Vật tư & Thiết bị cano</span><span class="pill-item-sub">Danh mục vật tư P05, P07, P08</span></span>
+              </button>
+              <button type="button" class="pill-item" data-val="VANBAN" onclick="setFilter('scope', 'VANBAN', 'Phạm vi: Văn bản & Quy định')">
+                <span class="pill-check"></span>
+                <span class="pill-item-text"><span class="pill-item-title">Văn bản & Quy chế nội bộ</span><span class="pill-item-sub">Thông tư, quy chế, điều khoản</span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pill 2: Tàu / Chức danh -->
+          <div class="pill-dropdown" id="targetPillDropdown">
+            <div class="pill-tooltip">Lọc theo tàu hoặc chức danh</div>
+            <button type="button" class="pill-trigger" onclick="togglePillDropdown('targetPillDropdown', event)">
+              <span id="targetPillLabel">Đối tượng: Tất cả</span>
+              <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="pill-menu" id="targetPillMenu">
+              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('target', 'ALL', 'Đối tượng: Tất cả')">
+                <span class="pill-check">✓</span><span class="pill-item-title">Tất cả tàu & chức danh</span>
+              </button>
+              <button type="button" class="pill-item" data-val="PILOT 05" onclick="setFilter('target', 'PILOT 05', 'Tàu: Pilot 05')">
+                <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 05 (CR)</span>
+              </button>
+              <button type="button" class="pill-item" data-val="PILOT 07" onclick="setFilter('target', 'PILOT 07', 'Tàu: Pilot 07')">
+                <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 07 (VP)</span>
+              </button>
+              <button type="button" class="pill-item" data-val="PILOT 08" onclick="setFilter('target', 'PILOT 08', 'Tàu: Pilot 08')">
+                <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 08 (NT)</span>
+              </button>
+              <button type="button" class="pill-item" data-val="THUYỀN TRƯỞNG" onclick="setFilter('target', 'THUYỀN TRƯỞNG', 'Chức danh: Thuyền trưởng')">
+                <span class="pill-check"></span><span class="pill-item-title">👨‍✈️ Thuyền trưởng</span>
+              </button>
+              <button type="button" class="pill-item" data-val="MÁY TRƯỞNG" onclick="setFilter('target', 'MÁY TRƯỞNG', 'Chức danh: Máy trưởng')">
+                <span class="pill-check"></span><span class="pill-item-title">🔧 Máy trưởng</span>
+              </button>
+              <button type="button" class="pill-item" data-val="THỦY THỦ" onclick="setFilter('target', 'THỦY THỦ', 'Chức danh: Thủy thủ')">
+                <span class="pill-check"></span><span class="pill-item-title">⚓ Thủy thủ</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pill 3: Trạng thái hạn -->
+          <div class="pill-dropdown" id="statusPillDropdown">
+            <div class="pill-tooltip">Lọc trạng thái hạn</div>
+            <button type="button" class="pill-trigger" onclick="togglePillDropdown('statusPillDropdown', event)">
+              <span id="statusPillLabel">Hạn dùng: Tất cả</span>
+              <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="pill-menu" id="statusPillMenu">
+              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('status', 'ALL', 'Hạn dùng: Tất cả')">
+                <span class="pill-check">✓</span><span class="pill-item-title">Tất cả trạng thái</span>
+              </button>
+              <button type="button" class="pill-item" data-val="ALERT" onclick="setFilter('status', 'ALERT', 'Hạn dùng: Hết hạn / Sắp hết')">
+                <span class="pill-check"></span><span class="pill-item-title">🔴 Đã hết hạn & Sắp hết hạn</span>
+              </button>
+              <button type="button" class="pill-item" data-val="OK" onclick="setFilter('status', 'OK', 'Hạn dùng: Còn hạn')">
+                <span class="pill-check"></span><span class="pill-item-title">✅ Còn hạn / Không thời hạn</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pill 4: Lĩnh vực văn bản -->
+          <div class="pill-dropdown" id="categoryPillDropdown">
+            <div class="pill-tooltip">Lọc chuyên đề văn bản & quy chế</div>
+            <button type="button" class="pill-trigger" onclick="togglePillDropdown('categoryPillDropdown', event)">
+              <span id="categoryPillLabel">Lĩnh vực VB: Tất cả</span>
+              <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="pill-menu" id="categoryPillMenu">
+              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('category', 'ALL', 'Lĩnh vực VB: Tất cả')">
+                <span class="pill-check">✓</span><span class="pill-item-title">Tất cả lĩnh vực văn bản</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Nút đặt lại nhanh khi đang lọc -->
+          <button type="button" id="btnResetFilters" class="action-btn reset-btn" onclick="resetAllSearchAndFilters()">
+            <span>↺ Đặt lại bộ lọc</span>
           </button>
-          <div class="pill-menu" id="targetPillMenu">
-            <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('target', 'ALL', 'Đối tượng: Tất cả')">
-              <span class="pill-check">✓</span><span class="pill-item-title">Tất cả tàu & chức danh</span>
+
+          <div style="margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <span id="searchStatusText" style="font-size: 12.5px; color: var(--teal); font-weight: 600;"></span>
+            <button type="button" class="action-btn teal" onclick="loadAllSearchData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+              <span>Làm mới</span>
             </button>
-            <button type="button" class="pill-item" data-val="PILOT 05" onclick="setFilter('target', 'PILOT 05', 'Tàu: Pilot 05')">
-              <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 05 (CR)</span>
-            </button>
-            <button type="button" class="pill-item" data-val="PILOT 07" onclick="setFilter('target', 'PILOT 07', 'Tàu: Pilot 07')">
-              <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 07 (VP)</span>
-            </button>
-            <button type="button" class="pill-item" data-val="PILOT 08" onclick="setFilter('target', 'PILOT 08', 'Tàu: Pilot 08')">
-              <span class="pill-check"></span><span class="pill-item-title">🚤 Cano Pilot 08 (NT)</span>
-            </button>
-            <button type="button" class="pill-item" data-val="THUYỀN TRƯỞNG" onclick="setFilter('target', 'THUYỀN TRƯỞNG', 'Chức danh: Thuyền trưởng')">
-              <span class="pill-check"></span><span class="pill-item-title">👨‍✈️ Thuyền trưởng</span>
-            </button>
-            <button type="button" class="pill-item" data-val="MÁY TRƯỞNG" onclick="setFilter('target', 'MÁY TRƯỞNG', 'Chức danh: Máy trưởng')">
-              <span class="pill-check"></span><span class="pill-item-title">🔧 Máy trưởng</span>
-            </button>
-            <button type="button" class="pill-item" data-val="THỦY THỦ" onclick="setFilter('target', 'THỦY THỦ', 'Chức danh: Thủy thủ')">
-              <span class="pill-check"></span><span class="pill-item-title">⚓ Thủy thủ</span>
+            <button type="button" class="action-btn" onclick="window.print()">
+              <span>🖨️ In danh sách</span>
             </button>
           </div>
-        </div>
-
-        <!-- Pill 3: Trạng thái hạn -->
-        <div class="pill-dropdown" id="statusPillDropdown">
-          <div class="pill-tooltip">Lọc trạng thái hạn</div>
-          <button type="button" class="pill-trigger" onclick="togglePillDropdown('statusPillDropdown', event)">
-            <span id="statusPillLabel">Hạn dùng: Tất cả</span>
-            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="pill-menu" id="statusPillMenu">
-            <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('status', 'ALL', 'Hạn dùng: Tất cả')">
-              <span class="pill-check">✓</span><span class="pill-item-title">Tất cả trạng thái</span>
-            </button>
-            <button type="button" class="pill-item" data-val="ALERT" onclick="setFilter('status', 'ALERT', 'Hạn dùng: Hết hạn / Sắp hết')">
-              <span class="pill-check"></span><span class="pill-item-title">🔴 Đã hết hạn & Sắp hết hạn</span>
-            </button>
-            <button type="button" class="pill-item" data-val="OK" onclick="setFilter('status', 'OK', 'Hạn dùng: Còn hạn')">
-              <span class="pill-check"></span><span class="pill-item-title">✅ Còn hạn / Không thời hạn</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Pill 4: Lĩnh vực văn bản -->
-        <div class="pill-dropdown" id="categoryPillDropdown">
-          <div class="pill-tooltip">Lọc chuyên đề văn bản & quy chế</div>
-          <button type="button" class="pill-trigger" onclick="togglePillDropdown('categoryPillDropdown', event)">
-            <span id="categoryPillLabel">Lĩnh vực VB: Tất cả</span>
-            <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-          </button>
-          <div class="pill-menu" id="categoryPillMenu">
-            <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('category', 'ALL', 'Lĩnh vực VB: Tất cả')">
-              <span class="pill-check">✓</span><span class="pill-item-title">Tất cả lĩnh vực văn bản</span>
-            </button>
-          </div>
-        </div>
-
-        <div style="margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <span id="searchStatusText" style="font-size: 12.5px; color: var(--teal); font-weight: 600;"></span>
-          <button type="button" class="action-btn teal" onclick="loadAllSearchData()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-            <span>Làm mới</span>
-          </button>
-          <button type="button" class="action-btn" onclick="window.print()">
-            <span>🖨️ In danh sách</span>
-          </button>
         </div>
       </div>
 
       <!-- Khu vực 2: 5 Thẻ Thống Kê Nhanh (KPI Cards) -->
       <div class="kpi-grid">
-        <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL')">
+        <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL', 'kpiCardCrew')">
           <div class="kpi-title">👨‍✈️ Đội ngũ thuyền viên</div>
           <div class="kpi-main" id="kpiCrewCount">--</div>
           <div class="kpi-sub" id="kpiCrewSub">Đang tải hồ sơ bằng cấp...</div>
         </div>
-        <div class="kpi-card" id="kpiCardShip" onclick="quickFilterCard('HOSO_SHIP', 'ALL')">
+        <div class="kpi-card" id="kpiCardShip" onclick="quickFilterCard('HOSO_SHIP', 'ALL', 'kpiCardShip')">
           <div class="kpi-title">🚤 Hồ sơ phương tiện</div>
           <div class="kpi-main" id="kpiShipCount">--</div>
           <div class="kpi-sub" id="kpiShipSub">Đang tải đăng kiểm & thông số...</div>
         </div>
-        <div class="kpi-card warn-card" id="kpiCardAlert" onclick="quickFilterCard('ALL', 'ALERT')">
+        <div class="kpi-card warn-card" id="kpiCardAlert" onclick="quickFilterCard('ALL', 'ALERT', 'kpiCardAlert')">
           <div class="kpi-title">⚠️ Cảnh báo hết hạn</div>
           <div class="kpi-main" id="kpiAlertCount">--</div>
           <div class="kpi-sub" id="kpiAlertSub">Bằng cấp, đăng kiểm & vật tư</div>
         </div>
-        <div class="kpi-card" id="kpiCardVattu" onclick="quickFilterCard('VATTU', 'ALL')">
+        <div class="kpi-card" id="kpiCardVattu" onclick="quickFilterCard('VATTU', 'ALL', 'kpiCardVattu')">
           <div class="kpi-title">🧰 Vật tư đội tàu</div>
           <div class="kpi-main" id="kpiVattuCount">--</div>
           <div class="kpi-sub" id="kpiVattuSub">Đang tải danh mục P05, P07, P08...</div>
         </div>
-        <div class="kpi-card" id="kpiCardVanban" onclick="quickFilterCard('VANBAN', 'ALL')">
+        <div class="kpi-card" id="kpiCardVanban" onclick="quickFilterCard('VANBAN', 'ALL', 'kpiCardVanban')">
           <div class="kpi-title">📚 Văn bản & Quy định</div>
           <div class="kpi-main" id="kpiVanbanCount">--</div>
           <div class="kpi-sub" id="kpiVanbanSub">Thông tư, quy chế, điều khoản</div>
@@ -751,6 +925,19 @@
 
       <!-- Khu vực 3: Kết quả tra cứu 4 bảng tách biệt (Tự động ưu tiên bảng khớp từ khóa lên trên cùng) -->
       <div class="content-body" id="tablesContainer">
+        <!-- Thông báo khi không tìm thấy ở cả 4 bảng -->
+        <div class="empty-global-box" id="emptyGlobalBox">
+          <div style="font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
+            🔍 Không tìm thấy dữ liệu nào khớp với từ khóa hoặc bộ lọc đang chọn
+          </div>
+          <div style="font-size: 13px; margin-bottom: 12px;">
+            Bạn có thể thử từ khóa ngắn hơn hoặc bấm nút bên dưới để hiển thị lại toàn bộ dữ liệu.
+          </div>
+          <button type="button" class="action-btn teal" onclick="resetAllSearchAndFilters()">
+            <span>↺ Hiển thị lại tất cả dữ liệu</span>
+          </button>
+        </div>
+
         <!-- Bảng 1: Hồ sơ & Bằng cấp thuyền viên (HOSO) -->
         <div class="section-block" id="blockHosoCrew" data-default-order="1">
           <div class="section-header">
@@ -936,7 +1123,7 @@
     }
 
     // ============================================================
-    // 2. ĐIỀU KHIỂN MENU PILL & TRẠNG THÁI LỌC
+    // 2. ĐIỀU KHIỂN MENU PILL, THẺ KPI & GỢI Ý TÌM KIẾM KIỂU GOOGLE
     // ============================================================
     var searchState = {
       keyword: "",
@@ -944,14 +1131,19 @@
       target: "ALL",
       status: "ALL",
       category: "ALL",
+      activeKpiId: "",
       hosoCrew: [],
       hosoShip: [],
       vattu: [],
-      vanban: []
+      vanban: [],
+      dictionary: [],
+      currentSuggestions: [],
+      selectedSuggestIdx: -1
     };
 
     function togglePillDropdown(id, e) {
       if (e) e.stopPropagation();
+      closeSuggestPanel();
       var el = document.getElementById(id);
       if (!el) return;
       var willOpen = !el.classList.contains("open");
@@ -963,10 +1155,21 @@
       if (!e.target.closest(".pill-dropdown")) {
         document.querySelectorAll(".pill-dropdown.open").forEach(function (d) { d.classList.remove("open"); });
       }
+      if (!e.target.closest("#searchBoxWrap")) {
+        closeSuggestPanel();
+      }
     });
 
-    function setFilter(type, val, labelText) {
+    function highlightActiveKpiCard(cardId) {
+      searchState.activeKpiId = cardId || "";
+      document.querySelectorAll(".kpi-card").forEach(function (c) {
+        c.classList.toggle("active-card", Boolean(cardId) && c.id === cardId);
+      });
+    }
+
+    function setFilter(type, val, labelText, keepKpi) {
       searchState[type] = val;
+      if (!keepKpi) highlightActiveKpiCard("");
       var map = {
         scope: { label: "scopePillLabel", menu: "scopePillMenu" },
         target: { label: "targetPillLabel", menu: "targetPillMenu" },
@@ -991,7 +1194,13 @@
       renderAllTables();
     }
 
-    function quickFilterCard(scopeVal, statusVal) {
+    function quickFilterCard(scopeVal, statusVal, cardId) {
+      // Nếu bấm lại đúng thẻ KPI đang bật thì đặt lại về tất cả
+      if (cardId && searchState.activeKpiId === cardId) {
+        resetAllSearchAndFilters();
+        return;
+      }
+
       var scopeLabels = {
         ALL: "Phạm vi: Tất cả (4 bảng)",
         HOSO_CREW: "Phạm vi: Hồ sơ thuyền viên",
@@ -1004,9 +1213,190 @@
         ALERT: "Hạn dùng: Hết hạn / Sắp hết",
         OK: "Hạn dùng: Còn hạn"
       };
-      setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (4 bảng)");
-      setFilter("status", statusVal, statusLabels[statusVal] || "Hạn dùng: Tất cả");
-      setFilter("category", "ALL", "Lĩnh vực VB: Tất cả");
+      setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (4 bảng)", true);
+      setFilter("target", "ALL", "Đối tượng: Tất cả", true);
+      setFilter("status", statusVal, statusLabels[statusVal] || "Hạn dùng: Tất cả", true);
+      setFilter("category", "ALL", "Lĩnh vực VB: Tất cả", true);
+      highlightActiveKpiCard(cardId);
+    }
+
+    function resetAllSearchAndFilters() {
+      var inp = document.getElementById("globalSearchInput");
+      if (inp) inp.value = "";
+      searchState.keyword = "";
+      var clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) clearBtn.classList.remove("show");
+      closeSuggestPanel();
+
+      setFilter("scope", "ALL", "Phạm vi: Tất cả (4 bảng)", true);
+      setFilter("target", "ALL", "Đối tượng: Tất cả", true);
+      setFilter("status", "ALL", "Hạn dùng: Tất cả", true);
+      setFilter("category", "ALL", "Lĩnh vực VB: Tất cả", true);
+      highlightActiveKpiCard("");
+    }
+
+    // --- Bộ máy gợi ý từ khóa thông minh kiểu Google ---
+    function buildSearchDictionary() {
+      var map = {};
+      function addEntry(rawText, sourceLabel, priority) {
+        var clean = String(rawText || "").replace(/\s+/g, " ").trim();
+        if (!clean || clean.length < 2 || clean.length > 75) return;
+        var norm = normalizeVi(clean);
+        if (!norm) return;
+        if (!map[norm] || priority < map[norm].priority) {
+          map[norm] = {
+            text: clean,
+            norm: norm,
+            source: sourceLabel,
+            priority: priority
+          };
+        }
+      }
+
+      // 1. Từ bảng Vật tư (ví dụ: Ắc quy, Phao cứu sinh, Bình chữa cháy...)
+      searchState.vattu.forEach(function (v) {
+        addEntry(v.name, "Vật tư • " + v.cano, 1);
+        addEntry(v.type, "Loại vật tư", 2);
+        if (v.model && v.model.length >= 3) {
+          addEntry(v.model, "Quy cách • " + v.cano, 2);
+        }
+      });
+
+      // 2. Từ bảng Hồ sơ thuyền viên
+      searchState.hosoCrew.forEach(function (c) {
+        addEntry(c.name, "Thuyền viên • " + (c.role || "Đội tàu"), 1);
+        addEntry(c.role, "Chức danh", 2);
+        addEntry(c.certCode, "Bằng cấp / CC", 1);
+        if (c.docNo && c.docNo.length >= 3) {
+          addEntry(c.docNo, "Số hiệu bằng", 2);
+        }
+      });
+
+      // 3. Từ bảng Hồ sơ phương tiện / Cano
+      searchState.hosoShip.forEach(function (s) {
+        addEntry(s.shipName, "Phương tiện", 1);
+        addEntry(s.techTitle, "Hồ sơ tàu • " + s.shipName, 1);
+        addEntry(s.vehicleClass, "Cấp phương tiện", 2);
+      });
+
+      // 4. Từ bảng Văn bản & Quy chế
+      searchState.vanban.forEach(function (vb) {
+        addEntry(vb.code, "Số hiệu văn bản", 1);
+        addEntry(vb.title, "Văn bản / Quy chế", 1);
+        addEntry(vb.category, "Lĩnh vực văn bản", 2);
+        var clauses = String(vb.summary || "").split(/\s*•\s*|\r?\n+/);
+        clauses.forEach(function (cl) {
+          var shortCl = cl.replace(/\([^)]*\)/g, "").trim();
+          if (shortCl.length >= 4 && shortCl.length <= 65) {
+            addEntry(shortCl, "Điều khoản • " + (vb.code || "VB"), 3);
+          }
+        });
+      });
+
+      searchState.dictionary = Object.values(map);
+    }
+
+    function getSuggestionsForInput(rawKw) {
+      var trimmed = String(rawKw || "").trim();
+      if (!trimmed) return [];
+      var normKw = normalizeVi(trimmed);
+      if (!normKw) return [];
+
+      var startsWithPhrase = [];
+      var startsWithWord = [];
+      var containsSub = [];
+
+      searchState.dictionary.forEach(function (item) {
+        if (item.norm === normKw) return;
+        if (item.norm.indexOf(normKw) === 0) {
+          startsWithPhrase.push(item);
+        } else if ((" " + item.norm).indexOf(" " + normKw) !== -1) {
+          startsWithWord.push(item);
+        } else if (item.norm.indexOf(normKw) !== -1) {
+          containsSub.push(item);
+        }
+      });
+
+      function sortFn(a, b) {
+        if (a.priority !== b.priority) return a.priority - b.priority;
+        return a.text.length - b.text.length;
+      }
+
+      startsWithPhrase.sort(sortFn);
+      startsWithWord.sort(sortFn);
+      containsSub.sort(sortFn);
+
+      var merged = startsWithPhrase.concat(startsWithWord);
+      if (merged.length < 6) {
+        merged = merged.concat(containsSub);
+      }
+      return merged.slice(0, 8);
+    }
+
+    function formatSuggestBoldMatch(text, rawKw) {
+      var ranges = findAccentInsensitiveRanges(text, rawKw);
+      if (!ranges.length) return escapeHtml(text);
+      var out = "";
+      var cursor = 0;
+      ranges.forEach(function (r) {
+        if (r[0] > cursor) out += escapeHtml(text.slice(cursor, r[0]));
+        out += "<b>" + escapeHtml(text.slice(r[0], r[1])) + "</b>";
+        cursor = r[1];
+      });
+      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      return out;
+    }
+
+    function renderSearchSuggestions(rawKw) {
+      var wrap = document.getElementById("searchBoxWrap");
+      var panel = document.getElementById("searchSuggestPanel");
+      if (!wrap || !panel) return;
+
+      var trimmed = String(rawKw || "").trim();
+      if (!trimmed) {
+        closeSuggestPanel();
+        return;
+      }
+
+      var matches = getSuggestionsForInput(trimmed);
+      searchState.currentSuggestions = matches;
+      searchState.selectedSuggestIdx = -1;
+
+      var magSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
+
+      // Dòng đầu tiên giống Google: "ac q — Tìm kiếm trong dữ liệu"
+      var html = '<button type="button" class="suggest-item suggest-query-row" data-idx="-1" onmousedown="event.preventDefault(); applySuggestionText(\'' + escapeJsStr(trimmed) + '\')">' +
+        '<span class="suggest-left">' + magSvg +
+        '<span class="suggest-text"><b>' + escapeHtml(trimmed) + '</b> <span class="suggest-query-hint">— Tìm kiếm trong tất cả dữ liệu</span></span>' +
+        '</span></button>';
+
+      matches.forEach(function (item, idx) {
+        html += '<button type="button" class="suggest-item" data-idx="' + idx + '" onmousedown="event.preventDefault(); applySuggestionText(\'' + escapeJsStr(item.text) + '\')">' +
+          '<span class="suggest-left">' + magSvg +
+          '<span class="suggest-text">' + formatSuggestBoldMatch(item.text, trimmed) + '</span>' +
+          '</span>' +
+          '<span class="suggest-tag">' + escapeHtml(item.source) + '</span>' +
+          '</button>';
+      });
+
+      panel.innerHTML = html;
+      wrap.classList.add("has-suggestions");
+    }
+
+    function closeSuggestPanel() {
+      var wrap = document.getElementById("searchBoxWrap");
+      if (wrap) wrap.classList.remove("has-suggestions");
+      searchState.selectedSuggestIdx = -1;
+    }
+
+    function applySuggestionText(val) {
+      var inp = document.getElementById("globalSearchInput");
+      var clearBtn = document.getElementById("clearSearchBtn");
+      if (inp) inp.value = val;
+      searchState.keyword = String(val || "").trim();
+      if (clearBtn) clearBtn.classList.toggle("show", searchState.keyword.length > 0);
+      closeSuggestPanel();
+      renderAllTables();
     }
 
     function onSearchInput() {
@@ -1014,12 +1404,73 @@
       var clearBtn = document.getElementById("clearSearchBtn");
       searchState.keyword = inp ? inp.value.trim() : "";
       if (clearBtn) clearBtn.classList.toggle("show", searchState.keyword.length > 0);
+      renderSearchSuggestions(searchState.keyword);
       renderAllTables();
+    }
+
+    function onSearchFocus() {
+      if (searchState.keyword.length > 0) {
+        renderSearchSuggestions(searchState.keyword);
+      }
+    }
+
+    function onSearchKeyDown(e) {
+      var wrap = document.getElementById("searchBoxWrap");
+      var panel = document.getElementById("searchSuggestPanel");
+      if (!wrap || !panel || !wrap.classList.contains("has-suggestions")) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          renderAllTables();
+        }
+        return;
+      }
+
+      var items = panel.querySelectorAll(".suggest-item");
+      if (!items.length) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        searchState.selectedSuggestIdx = (searchState.selectedSuggestIdx + 1) % items.length;
+        updateActiveSuggestHighlight(items);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        searchState.selectedSuggestIdx = (searchState.selectedSuggestIdx - 1 + items.length) % items.length;
+        updateActiveSuggestHighlight(items);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (searchState.selectedSuggestIdx >= 0 && items[searchState.selectedSuggestIdx]) {
+          var chosenIdx = parseInt(items[searchState.selectedSuggestIdx].getAttribute("data-idx"), 10);
+          if (chosenIdx >= 0 && searchState.currentSuggestions[chosenIdx]) {
+            applySuggestionText(searchState.currentSuggestions[chosenIdx].text);
+          } else {
+            closeSuggestPanel();
+            renderAllTables();
+          }
+        } else {
+          closeSuggestPanel();
+          renderAllTables();
+        }
+      } else if (e.key === "Escape") {
+        closeSuggestPanel();
+      }
+    }
+
+    function updateActiveSuggestHighlight(items) {
+      items.forEach(function (el, i) {
+        var isAct = i === searchState.selectedSuggestIdx;
+        el.classList.toggle("active-suggest", isAct);
+        if (isAct && el.scrollIntoView) {
+          el.scrollIntoView({ block: "nearest" });
+        }
+      });
     }
 
     function clearGlobalSearch() {
       var inp = document.getElementById("globalSearchInput");
-      if (inp) inp.value = "";
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
       onSearchInput();
     }
 
@@ -1086,7 +1537,7 @@
       return "OK";
     }
 
-    // Tách sheet HOSO (A1:H500) thành 2 bảng độc lập: crew (Thuyền viên) & ship (Cano / Phương tiện)
+    // Cách 3: Tách sheet HOSO (A1:H500) chuẩn xác thành 2 bảng: crew (Thuyền viên) & ship (Cano / Phương tiện)
     function parseHosoSplit(rawRows) {
       var crew = [];
       var ship = [];
@@ -1098,29 +1549,28 @@
       var lastRole = "";
 
       rawRows.forEach(function (r) {
-        var col0 = (r[0] || "").trim(); // MÃ_DÒNG (Tên TV hoặc Tên Cano)
-        var col1 = (r[1] || "").trim(); // NĂM_SINH hoặc NĂM ĐÓNG / KHU VỰC
-        var col2 = (r[2] || "").trim(); // PHÂN_LOẠI (THUYỀN VIÊN hoặc CANO / thông tin loại PT)
-        var col3 = (r[3] || "").trim(); // THÔNG_TIN_1 (CHỨC DANH hoặc CẤP PHƯƠNG TIỆN)
-        var col4 = (r[4] || "").trim(); // THÔNG_TIN_2 (BẰNG CẤP hoặc THÔNG TIN KỸ THUẬT / GIẤY TỜ)
-        var col5 = (r[5] || "").trim(); // THÔNG_TIN_3 (SỐ HIỆU hoặc CHI TIẾT)
-        var col6 = (r[6] || "").trim(); // HẠN_ĐẾN_NGÀY
-        var col7 = (r[7] || "").trim(); // TRẠNG_THÁI
+        var col0 = (r[0] || "").trim();
+        var col1 = (r[1] || "").trim();
+        var col2 = (r[2] || "").trim();
+        var col3 = (r[3] || "").trim();
+        var col4 = (r[4] || "").trim();
+        var col5 = (r[5] || "").trim();
+        var col6 = (r[6] || "").trim();
+        var col7 = (r[7] || "").trim();
 
         var u0 = col0.toUpperCase();
         var u3 = col3.toUpperCase();
         if (u0 === "MÃ_DÒNG" || u0 === "HỌ & TÊN" || u0 === "TÊN CANO" || u3 === "THÔNG_TIN_1") return;
         if (!col0 && !col1 && !col2 && !col3 && !col4 && !col5 && !col6 && !col7) return;
 
-        // Xác định bắt đầu 1 đối tượng mới (khi col0 có giá trị khác đối tượng đang xét)
         if (col0 && col0 !== currentEntity) {
           currentEntity = col0;
-          isCurrentShip = /^PILOT\b/i.test(col0) || normalizeVi(col2) === "cano";
+          var normCat = normalizeVi(col2);
+          isCurrentShip = /^PILOT\b/i.test(col0) || normCat === "cano" || normCat.indexOf("tau") !== -1 || normCat.indexOf("phuong tien") !== -1;
           lastDobOrYear = col1;
           lastCategory = col2 || (isCurrentShip ? "CANO" : "THUYỀN VIÊN");
           lastRole = col3;
         } else {
-          // Vẫn thuộc cùng 1 người / 1 cano (kể cả khi col0 lặp lại tên trên từng dòng)
           if (col1) lastDobOrYear = col1;
           if (!isCurrentShip) {
             if (col2) lastCategory = col2;
@@ -1257,7 +1707,7 @@
 
       defaultCats.forEach(function (c) {
         var isAct = cur === c.val;
-        var safeVal = c.val.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        var safeVal = escapeJsStr(c.val);
         html += '<button type="button" class="pill-item' + (isAct ? " active" : "") + '" data-val="' + escapeHtml(c.val) + '" onclick="setFilter(\'category\', \'' + safeVal + '\', \'Lĩnh vực: ' + safeVal + '\')">' +
           '<span class="pill-check">' + (isAct ? "✓" : "") + '</span><span class="pill-item-title">' + c.icon + ' ' + escapeHtml(c.val) + '</span></button>';
       });
@@ -1279,6 +1729,7 @@
         searchState.vattu = resArr[1].ok ? parseVattuRows(resArr[1].rows) : [];
         searchState.vanban = resArr[2].ok ? parseVanbanRows(resArr[2].rows) : [];
 
+        buildSearchDictionary();
         syncCategoryPillOptions();
         updateKpiCards();
         renderAllTables();
@@ -1297,7 +1748,7 @@
     }
 
     // ============================================================
-    // 4. CẬP NHẬT KPI & HIỂN THỊ KẾT QUẢ TÌM KIẾM
+    // 4. CẬP NHẬT KPI & HIỂN THỊ KẾT QUẢ (CÁCH 1 + CÁCH 2 + CÁCH 3)
     // ============================================================
     function updateKpiCards() {
       var uniqueCrew = {};
@@ -1362,15 +1813,75 @@
         .replace(/"/g, "&quot;");
     }
 
-    function highlightText(text, rawKw) {
-      var safe = escapeHtml(text);
-      if (!rawKw) return safe;
-      var escapedKw = rawKw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      try {
-        return safe.replace(new RegExp("(" + escapedKw + ")", "gi"), "<mark>$1</mark>");
-      } catch (e) {
-        return safe;
+    function escapeJsStr(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/\r?\n/g, " ");
+    }
+
+    // Cách 1: Tìm vị trí khớp trong chuỗi gốc kể cả khi người dùng gõ không dấu (ví dụ: "ac quy" -> "Ắc quy")
+    function findAccentInsensitiveRanges(text, rawKw) {
+      var str = String(text || "");
+      var kwNorm = normalizeVi(rawKw).trim();
+      if (!str || !kwNorm) return [];
+
+      var tokens = kwNorm.split(/\s+/).filter(Boolean);
+      if (!tokens.length) return [];
+
+      var normChars = "";
+      var indexMap = [];
+      for (var i = 0; i < str.length; i++) {
+        var n = normalizeVi(str[i]);
+        for (var k = 0; k < n.length; k++) {
+          normChars += n[k];
+          indexMap.push(i);
+        }
       }
+
+      var rawRanges = [];
+      tokens.forEach(function (tok) {
+        var pos = 0;
+        while (pos < normChars.length) {
+          var found = normChars.indexOf(tok, pos);
+          if (found === -1) break;
+          var startOrig = indexMap[found];
+          var endOrig = indexMap[found + tok.length - 1] + 1;
+          rawRanges.push([startOrig, endOrig]);
+          pos = found + tok.length;
+        }
+      });
+
+      if (!rawRanges.length) return [];
+      rawRanges.sort(function (a, b) { return a[0] - b[0]; });
+
+      var merged = [rawRanges[0]];
+      for (var j = 1; j < rawRanges.length; j++) {
+        var last = merged[merged.length - 1];
+        if (rawRanges[j][0] <= last[1]) {
+          last[1] = Math.max(last[1], rawRanges[j][1]);
+        } else {
+          merged.push(rawRanges[j]);
+        }
+      }
+      return merged;
+    }
+
+    function highlightText(text, rawKw) {
+      var str = String(text || "");
+      if (!rawKw) return escapeHtml(str);
+      var ranges = findAccentInsensitiveRanges(str, rawKw);
+      if (!ranges.length) return escapeHtml(str);
+
+      var html = "";
+      var cursor = 0;
+      ranges.forEach(function (r) {
+        if (r[0] > cursor) html += escapeHtml(str.slice(cursor, r[0]));
+        html += "<mark>" + escapeHtml(str.slice(r[0], r[1])) + "</mark>";
+        cursor = r[1];
+      });
+      if (cursor < str.length) html += escapeHtml(str.slice(cursor));
+      return html;
     }
 
     function formatVanbanSummary(summary, rawKw) {
@@ -1386,10 +1897,14 @@
       }).join("") + '</div>';
     }
 
+    // Cách 1: Hỗ trợ tìm kiếm đa từ khóa linh hoạt (không bắt buộc đứng liền nhau)
     function matchKeyword(fields, normKw) {
       if (!normKw) return true;
       var combined = normalizeVi(fields.join(" "));
-      return combined.indexOf(normKw) !== -1;
+      var tokens = normKw.split(/\s+/).filter(Boolean);
+      return tokens.every(function (tok) {
+        return combined.indexOf(tok) !== -1;
+      });
     }
 
     function renderStatusBadge(level, rawText) {
@@ -1407,7 +1922,11 @@
       var status = searchState.status;
       var category = searchState.category;
 
+      var hasAnyResettableState = Boolean(normKw) || scope !== "ALL" || target !== "ALL" || status !== "ALL" || category !== "ALL";
       var hasActiveFilter = Boolean(normKw) || target !== "ALL" || status !== "ALL" || category !== "ALL";
+
+      var resetBtn = document.getElementById("btnResetFilters");
+      if (resetBtn) resetBtn.classList.toggle("show", hasAnyResettableState);
 
       // 1. Lọc Bảng 1: Hồ sơ & Bằng cấp thuyền viên
       var filteredCrew = searchState.hosoCrew.filter(function (item) {
@@ -1506,11 +2025,15 @@
         }).join("");
       }
 
-      // 4. Lọc Bảng 4: Văn bản pháp luật & Quy chế nội bộ
+      // 4. Cách 2: Lọc Bảng 4 (Văn bản & Quy chế) hỗ trợ cả bộ lọc Đối tượng nếu văn bản có nhắc tới
       var filteredVanban = searchState.vanban.filter(function (item) {
         if (scope !== "ALL" && scope !== "VANBAN") return false;
         if (status === "ALERT") return false;
-        if (target !== "ALL") return false;
+        if (target !== "ALL") {
+          var normTarget = normalizeVi(target);
+          var combinedDoc = normalizeVi([item.code, item.title, item.category, item.summary].join(" "));
+          if (combinedDoc.indexOf(normTarget) === -1) return false;
+        }
         if (category !== "ALL" && normalizeVi(item.category) !== normalizeVi(category)) return false;
         return matchKeyword([item.code, item.title, item.category, item.summary], normKw);
       });
@@ -1541,7 +2064,7 @@
         }).join("");
       }
 
-      // 5. Điều khiển hiển thị & Ưu tiên đẩy bảng có kết quả tìm kiếm lên trên cùng
+      // 5. Cách 3: Điều khiển hiển thị & Ưu tiên đẩy bảng có kết quả tìm kiếm lên trên cùng
       var sections = [
         { id: "blockHosoCrew", scopeKey: "HOSO_CREW", count: filteredCrew.length, order: 1 },
         { id: "blockHosoShip", scopeKey: "HOSO_SHIP", count: filteredShip.length, order: 2 },
@@ -1551,8 +2074,13 @@
 
       var container = document.getElementById("tablesContainer");
       var totalMatches = sections.reduce(function (acc, s) { return acc + s.count; }, 0);
+      var dataLoaded = (searchState.hosoCrew.length + searchState.hosoShip.length + searchState.vattu.length + searchState.vanban.length) > 0;
 
-      // Sắp xếp: Khi đang lọc/tìm kiếm, bảng có kết quả lên đầu (nhiều kết quả hơn xếp trước); mặc định giữ thứ tự 1-2-3-4
+      var emptyBox = document.getElementById("emptyGlobalBox");
+      if (emptyBox) {
+        emptyBox.classList.toggle("show", dataLoaded && hasAnyResettableState && totalMatches === 0);
+      }
+
       var orderedSections = sections.slice().sort(function (a, b) {
         if (hasActiveFilter) {
           if ((a.count > 0) !== (b.count > 0)) return b.count > 0 ? 1 : -1;
@@ -1565,12 +2093,12 @@
         var el = document.getElementById(sec.id);
         if (!el) return;
 
-        // Xác định ẩn/hiện từng bảng
         var visible = true;
         if (scope !== "ALL" && scope !== sec.scopeKey) {
           visible = false;
         } else if (hasActiveFilter && scope === "ALL" && totalMatches > 0 && sec.count === 0) {
-          // Khi tìm thấy kết quả ở ít nhất 1 bảng, ẩn các bảng 0 kết quả đi cho gọn mắt
+          visible = false;
+        } else if (dataLoaded && hasAnyResettableState && totalMatches === 0 && scope === "ALL") {
           visible = false;
         }
 
