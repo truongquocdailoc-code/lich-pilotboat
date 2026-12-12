@@ -486,6 +486,106 @@
       background: #fee2e2;
     }
 
+    /* Khung Hỏi Đáp Gemini AI (Cách 2) */
+ .ai-assistant-bar {
+   padding: 12px 18px;
+   background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+   border-bottom: 1px solid #cbd5e1;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+ }
+ .ai-ask-row {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px;
+ }
+ .ai-badge-title {
+   font-size: 13px;
+   font-weight: 800;
+   color: #1e3a8a;
+   display: inline-flex;
+   align-items: center;
+   gap: 5px;
+   white-space: nowrap;
+ }
+ .ai-ask-input {
+   flex: 1 1 280px;
+   height: 36px;
+   padding: 0 14px;
+   border: 1.5px solid #93c5fd;
+   border-radius: 999px;
+   font-size: 13.5px;
+   background: #ffffff;
+   color: var(--text);
+ }
+ .ai-ask-input:focus {
+   outline: none;
+   border-color: #1d4ed8;
+   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+ }
+ .ai-btn-send {
+   height: 36px;
+   padding: 0 16px;
+   border-radius: 999px;
+   border: none;
+   background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
+   color: #ffffff;
+   font-size: 13px;
+   font-weight: 700;
+   cursor: pointer;
+   display: inline-flex;
+   align-items: center;
+   gap: 6px;
+ }
+ .ai-btn-send:hover { opacity: 0.92; }
+ .ai-btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
+ .ai-btn-key {
+   height: 36px;
+   padding: 0 12px;
+   border-radius: 999px;
+   border: 1px solid #cbd5e1;
+   background: #ffffff;
+   color: #334155;
+   font-size: 12.5px;
+   font-weight: 600;
+   cursor: pointer;
+ }
+ .ai-btn-key:hover { background: #f1f5f9; }
+ .ai-answer-panel {
+   display: none;
+   background: #ffffff;
+   border: 1px solid #bfdbfe;
+   border-left: 4px solid #1d4ed8;
+   border-radius: 10px;
+   padding: 12px 15px;
+   font-size: 13.5px;
+   line-height: 1.58;
+   color: #0f172a;
+   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+ }
+ .ai-answer-panel.show { display: block; }
+ .ai-answer-header {
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+   margin-bottom: 6px;
+   padding-bottom: 6px;
+   border-bottom: 1px dashed #cbd5e1;
+   font-size: 12px;
+   font-weight: 700;
+   color: #1e40af;
+ }
+ .ai-answer-close {
+   border: none;
+   background: #f1f5f9;
+   color: #475569;
+   border-radius: 6px;
+   padding: 2px 8px;
+   font-size: 12px;
+   cursor: pointer;
+ }
     /* Khu vực 5 Thẻ KPI Cards */
     .kpi-grid {
       display: grid;
@@ -901,6 +1001,33 @@
         </div>
       </div>
 
+      <!-- Khu vực 1B: Trợ lý hỏi đáp nhanh Gemini AI -->
+   <div class="ai-assistant-bar">
+     <div class="ai-ask-row">
+       <span class="ai-badge-title">✨ Hỏi Gemini AI:</span>
+       <input
+         type="text"
+         id="geminiPromptInput"
+         class="ai-ask-input"
+         placeholder="Hỏi về bằng cấp, đăng kiểm, vật tư P05/P07/P08 hoặc luật hàng hải (VD: Ai sắp hết hạn bằng? Thông tư 33 quy định gì?)..."
+         onkeydown="if(event.key==='Enter'){ event.preventDefault(); askGeminiAssistant(); }"
+       />
+       <button type="button" id="btnAskGemini" class="ai-btn-send" onclick="askGeminiAssistant()">
+         <span>🚀 Hỏi AI</span>
+       </button>
+       <button type="button" id="btnConfigGeminiKey" class="ai-btn-key" onclick="configureGeminiApiKey()">
+         <span id="geminiKeyStatusLabel">🔑 Cài API Key</span>
+       </button>
+     </div>
+
+     <div class="ai-answer-panel" id="geminiAnswerPanel">
+       <div class="ai-answer-header">
+         <span id="geminiAnswerMeta">🤖 Trợ lý Gemini (gemini-2.5-flash)</span>
+         <button type="button" class="ai-answer-close" onclick="document.getElementById('geminiAnswerPanel').classList.remove('show')">✕ Đóng</button>
+       </div>
+       <div id="geminiAnswerBody"></div>
+     </div>
+   </div>
       <!-- Khu vực 2: 5 Thẻ Thống Kê Nhanh (KPI Cards) -->
       <div class="kpi-grid">
         <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL', 'kpiCardCrew')">
@@ -2165,6 +2292,145 @@
       }
     }
 
+    // ============================================================
+ // 5. TRỢ LÝ HỎI ĐÁP GEMINI AI (CÁCH 2: GỌI TRỰC TIẾP TỪ TRÌNH DUYỆT)
+ // ============================================================
+ const GEMINI_KEY_STORAGE = "pilotboat_gemini_api_key";
+
+ function updateGeminiKeyButtonLabel() {
+   var lbl = document.getElementById("geminiKeyStatusLabel");
+   if (!lbl) return;
+   var saved = localStorage.getItem(GEMINI_KEY_STORAGE);
+   lbl.textContent = saved ? "🔑 Đã lưu Key" : "🔑 Cài API Key";
+ }
+
+ function configureGeminiApiKey() {
+   var current = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+   var input = prompt(
+     "Nhập Gemini API Key của bạn (bắt đầu bằng AIzaSy..., lấy miễn phí tại aistudio.google.com).\n" +
+     "Key chỉ lưu trên trình duyệt máy này, không lưu lên GitHub.\n" +
+     "(Để trống và bấm OK nếu muốn xóa Key cũ):",
+     current
+   );
+   if (input === null) return;
+   var trimmed = input.trim();
+   if (trimmed) {
+     localStorage.setItem(GEMINI_KEY_STORAGE, trimmed);
+     alert("✅ Đã lưu Gemini API Key trên trình duyệt này!");
+   } else {
+     localStorage.removeItem(GEMINI_KEY_STORAGE);
+     alert("🗑️ Đã xóa Gemini API Key khỏi trình duyệt.");
+   }
+   updateGeminiKeyButtonLabel();
+ }
+
+ function buildPilotDataContextForAi(question) {
+   var lines = [];
+
+   if (searchState.hosoCrew.length) {
+     lines.push("=== 1. HỒ SƠ & BẰNG CẤP THUYỀN VIÊN ===");
+     searchState.hosoCrew.forEach(function (c) {
+       lines.push("- " + c.name + " (" + c.dob + ") | " + c.role + " | " + c.certCode + " | Số: " + c.docNo + " | Hạn: " + (c.expiry || "Không thời hạn") + " | TT: " + c.statusRaw);
+     });
+   }
+
+   if (searchState.hosoShip.length) {
+     lines.push("\n=== 2. HỒ SƠ PHƯƠNG TIỆN / CANO ===");
+     searchState.hosoShip.forEach(function (s) {
+       lines.push("- " + s.shipName + " | " + s.techTitle + ": " + s.detail + " | Hạn: " + (s.expiry || "-") + " | TT: " + s.statusRaw);
+     });
+   }
+
+   if (searchState.vattu.length) {
+     lines.push("\n=== 3. VẬT TƯ & THIẾT BỊ CANO ===");
+     searchState.vattu.forEach(function (v) {
+       lines.push("- " + v.cano + " | " + v.name + " (" + v.model + ") | SL: " + v.qty + " " + v.unit + " | Hạn: " + (v.expiry || "-") + " | TT: " + v.statusRaw);
+     });
+   }
+
+   if (searchState.vanban.length) {
+     lines.push("\n=== 4. VĂN BẢN & QUY CHẾ NỘI BỘ ===");
+     searchState.vanban.forEach(function (vb) {
+       lines.push("- [" + vb.code + "] " + vb.title + " (" + vb.category + "): " + vb.summary);
+     });
+   }
+
+   return lines.join("\n");
+ }
+
+ function formatAiMarkdownToHtml(text) {
+   var safe = escapeHtml(text || "");
+   safe = safe.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+   safe = safe.replace(/^\*\s+(.+)$/gm, "• $1");
+   safe = safe.replace(/\n/g, "<br>");
+   return safe;
+ }
+
+ async function askGeminiAssistant() {
+   var inp = document.getElementById("geminiPromptInput");
+   var btn = document.getElementById("btnAskGemini");
+   var panel = document.getElementById("geminiAnswerPanel");
+   var bodyEl = document.getElementById("geminiAnswerBody");
+   var metaEl = document.getElementById("geminiAnswerMeta");
+
+   var question = inp ? inp.value.trim() : "";
+   if (!question) {
+     if (inp) inp.focus();
+     return;
+   }
+
+   var apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+   if (!apiKey) {
+     configureGeminiApiKey();
+     apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+     if (!apiKey) return;
+   }
+
+   panel.classList.add("show");
+   metaEl.textContent = "⏳ Gemini đang phân tích dữ liệu đội tàu...";
+   bodyEl.innerHTML = "Đang suy nghĩ và đối chiếu dữ liệu...";
+   btn.disabled = true;
+
+   var contextText = buildPilotDataContextForAi(question);
+   var fullPrompt =
+     "Bạn là Trợ lý AI nghiệp vụ của Đội tàu Hoa tiêu (Pilotboat). " +
+     "Hãy trả lời ngắn gọn, rõ ràng, gạch đầu dòng dễ đọc bằng tiếng Việt.\n" +
+     "- Nếu câu hỏi liên quan đến thuyền viên, bằng cấp, đăng kiểm cano (Pilot 05, 07, 08), vật tư hoặc văn bản nội bộ: hãy ưu tiên đối chiếu chính xác từ DỮ LIỆU ĐỘI TÀU dưới đây.\n" +
+     "- Nếu câu hỏi mở rộng về luật hàng hải, thông tư, nghị định hoặc kỹ thuật máy tàu không có trong bảng: hãy dùng kiến thức chuyên ngành hàng hải để giải đáp đầy đủ và ghi chú rõ.\n\n" +
+     "DỮ LIỆU ĐỘI TÀU HIỆN TẠI:\n" + contextText + "\n\n" +
+     "CÂU HỎI CỦA TỔ TRƯỞNG: " + question;
+
+   try {
+     var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+     var resp = await fetch(url, {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({
+         contents: [{ parts: [{ text: fullPrompt }] }]
+       })
+     });
+
+     var data = await resp.json();
+     if (!resp.ok) {
+       var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
+       metaEl.textContent = "⚠️ Lỗi kết nối Gemini API";
+       bodyEl.innerHTML = "<span style='color:#dc2626;'>Không thể gọi Gemini: " + escapeHtml(errMsg) + "</span><br><small>Kiểm tra lại nút 🔑 Cài API Key ở bên phải.</small>";
+     } else {
+       var answer = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+         ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+         : "Không nhận được nội dung phản hồi từ Gemini.";
+       metaEl.textContent = "✅ Trả lời từ Gemini 2.5 Flash • Hỏi: \"" + question + "\"";
+       bodyEl.innerHTML = formatAiMarkdownToHtml(answer);
+     }
+   } catch (err) {
+     metaEl.textContent = "⚠️ Lỗi mạng";
+     bodyEl.innerHTML = "<span style='color:#dc2626;'>Lỗi kết nối: " + escapeHtml(err.message) + "</span>";
+   } finally {
+     btn.disabled = false;
+   }
+ }
+
+ updateGeminiKeyButtonLabel();
     // Khởi chạy kiểm tra đăng nhập
     var loggedUser = checkAuthSession();
     if (loggedUser) {
