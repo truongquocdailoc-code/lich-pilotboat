@@ -2120,18 +2120,19 @@
         tbodyCrew.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy hồ sơ / bằng cấp thuyền viên phù hợp.</td></tr>';
       } else {
         tbodyCrew.innerHTML = filteredCrew.map(function (item, idx) {
-          return "<tr>" +
-            "<td class='center-cell'>" + (idx + 1) + "</td>" +
-            "<td class='nowrap-cell'><b>" + highlightText(item.name, rawKw) + "</b></td>" +
-            "<td class='nowrap-cell center-cell'>" + highlightText(item.dob, rawKw) + "</td>" +
-            "<td class='nowrap-cell'>" + highlightText(item.category, rawKw) + "</td>" +
-            "<td class='nowrap-cell'>" + highlightText(item.role, rawKw) + "</td>" +
-            "<td><b>" + highlightText(item.certCode, rawKw) + "</b></td>" +
-            "<td>" + highlightText(item.docNo, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
-          "</tr>";
-        }).join("");
+       var isSameCrew = idx > 0 && normalizeVi(item.name) === normalizeVi(filteredCrew[idx - 1].name);
+       return "<tr>" +
+         "<td class='center-cell'>" + (idx + 1) + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameCrew ? "" : "<b>" + highlightText(item.name, rawKw) + "</b>") + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + (isSameCrew ? "" : highlightText(item.dob, rawKw)) + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameCrew ? "" : highlightText(item.category, rawKw)) + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameCrew ? "" : highlightText(item.role, rawKw)) + "</td>" +
+         "<td><b>" + highlightText(item.certCode, rawKw) + "</b></td>" +
+         "<td>" + highlightText(item.docNo, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
+       "</tr>";
+     }).join("");
       }
 
       // 2. Lọc Bảng 2: Hồ sơ phương tiện / Cano
@@ -2152,18 +2153,21 @@
         tbodyShip.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy hồ sơ phương tiện / cano phù hợp.</td></tr>';
       } else {
         tbodyShip.innerHTML = filteredShip.map(function (item, idx) {
-          return "<tr>" +
-            "<td class='center-cell'>" + (idx + 1) + "</td>" +
-            "<td class='nowrap-cell'><span class='badge badge-ship'>" + highlightText(item.shipName, rawKw) + "</span></td>" +
-            "<td class='nowrap-cell center-cell'>" + highlightText(item.yearArea, rawKw) + "</td>" +
-            "<td>" + highlightText(item.vehicleType, rawKw) + "</td>" +
-            "<td>" + highlightText(item.vehicleClass, rawKw) + "</td>" +
-            "<td><b>" + highlightText(item.techTitle, rawKw) + "</b></td>" +
-            "<td>" + highlightText(item.detail, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
-          "</tr>";
-        }).join("");
+       var prevShip = idx > 0 ? filteredShip[idx - 1] : null;
+       var isSameShip = prevShip && normalizeVi(item.shipName) === normalizeVi(prevShip.shipName);
+       var isSameYearArea = isSameShip && normalizeVi(item.yearArea) === normalizeVi(prevShip.yearArea);
+       return "<tr>" +
+         "<td class='center-cell'>" + (idx + 1) + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameShip ? "" : "<span class='badge badge-ship'>" + highlightText(item.shipName, rawKw) + "</span>") + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + (isSameYearArea ? "" : highlightText(item.yearArea, rawKw)) + "</td>" +
+         "<td>" + highlightText(item.vehicleType, rawKw) + "</td>" +
+         "<td>" + highlightText(item.vehicleClass, rawKw) + "</td>" +
+         "<td><b>" + highlightText(item.techTitle, rawKw) + "</b></td>" +
+         "<td>" + highlightText(item.detail, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
+       "</tr>";
+     }).join("");
       }
 
       // 3. Lọc Bảng 3: Vật tư & Trang thiết bị Cano
@@ -2183,20 +2187,21 @@
       if (!filteredVattu.length) {
         tbodyVattu.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy vật tư phù hợp.</td></tr>';
       } else {
-        tbodyVattu.innerHTML = filteredVattu.map(function (item) {
-          return "<tr>" +
-            "<td class='nowrap-cell'><span class='badge badge-ship'>" + highlightText(item.cano, rawKw) + "</span></td>" +
-            "<td class='center-cell'>" + escapeHtml(item.stt) + "</td>" +
-            "<td><b>" + highlightText(item.name, rawKw) + "</b></td>" +
-            "<td>" + highlightText(item.type, rawKw) + "</td>" +
-            "<td>" + highlightText(item.model, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + escapeHtml(item.unit) + "</td>" +
-            "<td class='nowrap-cell center-cell' style='font-weight:700;'>" + escapeHtml(item.qty) + "</td>" +
-            "<td>" + highlightText(item.note, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
-          "</tr>";
-        }).join("");
+        tbodyVattu.innerHTML = filteredVattu.map(function (item, idx) {
+       var isSameCano = idx > 0 && normalizeVi(item.cano) === normalizeVi(filteredVattu[idx - 1].cano);
+       return "<tr>" +
+         "<td class='nowrap-cell'>" + (isSameCano ? "" : "<span class='badge badge-ship'>" + highlightText(item.cano, rawKw) + "</span>") + "</td>" +
+         "<td class='center-cell'>" + escapeHtml(item.stt) + "</td>" +
+         "<td><b>" + highlightText(item.name, rawKw) + "</b></td>" +
+         "<td>" + highlightText(item.type, rawKw) + "</td>" +
+         "<td>" + highlightText(item.model, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + escapeHtml(item.unit) + "</td>" +
+         "<td class='nowrap-cell center-cell' style='font-weight:700;'>" + escapeHtml(item.qty) + "</td>" +
+         "<td>" + highlightText(item.note, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + highlightText(item.expiry, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + renderStatusBadge(item.statusLevel, item.statusRaw) + "</td>" +
+       "</tr>";
+     }).join("");
       }
 
       // 4. Cách 2: Lọc Bảng 4 (Văn bản & Quy chế) hỗ trợ cả bộ lọc Đối tượng nếu văn bản có nhắc tới
@@ -2218,24 +2223,31 @@
         tbodyVanban.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b;">Chưa có văn bản / điều khoản khớp bộ lọc.</td></tr>';
       } else {
         tbodyVanban.innerHTML = filteredVanban.map(function (item, idx) {
-          var rawLink = (item.link || "").trim();
-          var linkHtml = "";
-          if (/^https?:\/\//i.test(rawLink)) {
-            linkHtml = '<a class="doc-link-btn" href="' + escapeHtml(rawLink) + '" target="_blank" rel="noopener">📄 Mở văn bản</a>';
-          } else if (rawLink) {
-            linkHtml = '<span class="doc-ref-tag">📁 ' + escapeHtml(rawLink) + '</span>';
-          } else {
-            linkHtml = '<span style="color:#94a3b8; font-size:12px;">Không có link</span>';
-          }
-          return "<tr>" +
-            "<td class='center-cell'>" + (idx + 1) + "</td>" +
-            "<td class='nowrap-cell'><b>" + highlightText(item.code, rawKw) + "</b></td>" +
-            "<td><b>" + highlightText(item.title, rawKw) + "</b></td>" +
-            "<td class='nowrap-cell'><span class='badge badge-cat'>" + highlightText(item.category, rawKw) + "</span></td>" +
-            "<td>" + formatVanbanSummary(item.summary, rawKw) + "</td>" +
-            "<td class='nowrap-cell center-cell'>" + linkHtml + "</td>" +
-          "</tr>";
-        }).join("");
+       var prevVb = idx > 0 ? filteredVanban[idx - 1] : null;
+       var isSameDoc = prevVb && normalizeVi(item.code || item.title) === normalizeVi(prevVb.code || prevVb.title);
+       var isSameCat = isSameDoc && normalizeVi(item.category) === normalizeVi(prevVb.category);
+       var rawLink = (item.link || "").trim();
+       var isSameLink = isSameDoc && normalizeVi(rawLink) === normalizeVi((prevVb.link || "").trim());
+
+       var linkHtml = "";
+       if (!isSameLink) {
+         if (/^https?:\/\//i.test(rawLink)) {
+           linkHtml = '<a class="doc-link-btn" href="' + escapeHtml(rawLink) + '" target="_blank" rel="noopener">📄 Mở văn bản</a>';
+         } else if (rawLink) {
+           linkHtml = '<span class="doc-ref-tag">📁 ' + escapeHtml(rawLink) + '</span>';
+         } else {
+           linkHtml = '<span style="color:#94a3b8; font-size:12px;">Không có link</span>';
+         }
+       }
+       return "<tr>" +
+         "<td class='center-cell'>" + (idx + 1) + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameDoc ? "" : "<b>" + highlightText(item.code, rawKw) + "</b>") + "</td>" +
+         "<td>" + (isSameDoc ? "" : "<b>" + highlightText(item.title, rawKw) + "</b>") + "</td>" +
+         "<td class='nowrap-cell'>" + (isSameCat ? "" : "<span class='badge badge-cat'>" + highlightText(item.category, rawKw) + "</span>") + "</td>" +
+         "<td>" + formatVanbanSummary(item.summary, rawKw) + "</td>" +
+         "<td class='nowrap-cell center-cell'>" + linkHtml + "</td>" +
+       "</tr>";
+     }).join("");
       }
 
       // 5. Cách 3: Điều khiển hiển thị & Ưu tiên đẩy bảng có kết quả tìm kiếm lên trên cùng
