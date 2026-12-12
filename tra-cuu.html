@@ -616,8 +616,15 @@
       top: 0;
       z-index: 2;
     }
-    tr:nth-child(even) td { background: #f8fafc; }
-    tr:hover td { background: #f1f5f9; }
+    /* Cách 1: Tô màu nền xen kẽ theo từng Nhóm (không tô theo dòng lẻ) */
+    tbody tr.group-even td { background: #ffffff; }
+    tbody tr.group-odd td { background: #f1f5f9; }
+
+    /* Cách 2: Kẻ đường viền ngang đậm 2.5px kết thúc mỗi nhóm */
+    tbody tr.group-end td { border-bottom: 2.5px solid #1b365d !important; }
+
+    /* Cách 3: Rê chuột vào dòng nào thì sáng đồng loạt cả nhóm đó */
+    tbody tr.group-hover td { background: #e0f2fe !important; }
 
     .nowrap-cell { white-space: nowrap; }
     .center-cell { text-align: center; }
@@ -1914,6 +1921,46 @@
       return '<span class="badge badge-ok">' + escapeHtml(rawText) + '</span>';
     }
 
+    // Gom nhóm các dòng liền kề cùng đối tượng (Cách 1, Cách 2, Cách 3)
+ function applyTableGroupStyling(tbodyId, groupKeys) {
+   var tbody = document.getElementById(tbodyId);
+   if (!tbody || !groupKeys || !groupKeys.length) return;
+   var trs = tbody.querySelectorAll("tr");
+   if (trs.length !== groupKeys.length) return;
+
+   var groupIndex = 0;
+   for (var i = 0; i < trs.length; i++) {
+     if (i > 0 && groupKeys[i] !== groupKeys[i - 1]) {
+       groupIndex++;
+     }
+     var isLastInGroup = (i === trs.length - 1) || (groupKeys[i] !== groupKeys[i + 1]);
+     var gKey = String(groupIndex) + "__" + groupKeys[i];
+
+     trs[i].classList.add(groupIndex % 2 === 0 ? "group-even" : "group-odd");
+     if (isLastInGroup) {
+       trs[i].classList.add("group-end");
+     }
+     trs[i].setAttribute("data-group-key", gKey);
+
+     trs[i].addEventListener("mouseenter", function () {
+       var key = this.getAttribute("data-group-key");
+       tbody.querySelectorAll("tr").forEach(function (row) {
+         if (row.getAttribute("data-group-key") === key) {
+           row.classList.add("group-hover");
+         }
+       });
+     });
+
+     trs[i].addEventListener("mouseleave", function () {
+       var key = this.getAttribute("data-group-key");
+       tbody.querySelectorAll("tr").forEach(function (row) {
+         if (row.getAttribute("data-group-key") === key) {
+           row.classList.remove("group-hover");
+         }
+       });
+     });
+   }
+ }
     function renderAllTables() {
       var rawKw = searchState.keyword;
       var normKw = normalizeVi(rawKw);
@@ -2106,6 +2153,11 @@
         if (container) container.appendChild(el);
       });
 
+      // Áp dụng tô màu theo nhóm, đường kẻ chốt nhóm & sáng nhóm khi rê chuột cho cả 4 bảng
+   applyTableGroupStyling("tbodyHosoCrew", filteredCrew.map(function (item) { return normalizeVi(item.name); }));
+   applyTableGroupStyling("tbodyHosoShip", filteredShip.map(function (item) { return normalizeVi(item.shipName); }));
+   applyTableGroupStyling("tbodyVattu", filteredVattu.map(function (item) { return normalizeVi(item.cano); }));
+   applyTableGroupStyling("tbodyVanban", filteredVanban.map(function (item) { return normalizeVi(item.code || item.title); }));
       var catDrop = document.getElementById("categoryPillDropdown");
       if (catDrop) {
         var vanbanVisible = (scope === "ALL" || scope === "VANBAN") && (!hasActiveFilter || totalMatches === 0 || filteredVanban.length > 0 || scope === "VANBAN");
