@@ -2431,7 +2431,7 @@
        var answer = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
          ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
          : "Không nhận được nội dung phản hồi từ Gemini.";
-       metaEl.textContent = "✅ Trả lời từ Gemini 2.5 Flash • Hỏi: \"" + question + "\"";
+       metaEl.textContent = "✅ Trả lời từ gemini-3.5-flash-lite • Hỏi: \"" + question + "\"";
        bodyEl.innerHTML = formatAiMarkdownToHtml(answer);
      }
    } catch (err) {
