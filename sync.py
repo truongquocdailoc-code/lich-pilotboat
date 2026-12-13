@@ -94,9 +94,13 @@ def format_excel_time(val) -> str:
 
 
 def format_excel_date(val) -> str:
+    if val is None or val == "":
+        return ""
     if isinstance(val, (datetime.datetime, datetime.date)):
         return val.strftime("%d/%m")
     s = str(val).strip()
+    if s.lower() == "none":
+        return ""
     if len(s) >= 10 and s[4] == "-" and s[7] == "-":
         return f"{s[8:10]}/{s[5:7]}"
     return s

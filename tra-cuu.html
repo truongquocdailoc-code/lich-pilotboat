@@ -2,10 +2,13 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Tra Cứu Tổng Hợp — Đội Tàu Pilotboat</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1b365d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lịch Pilotboat" />
   <style>
     :root {
       --navy: #1b365d;
@@ -40,6 +43,7 @@
       justify-content: center;
       z-index: 9999;
       padding: 16px;
+      overflow-y: auto;
     }
     .login-card {
       background: #fff;
@@ -692,7 +696,8 @@
 
     .table-wrap {
       width: 100%;
-      overflow-x: auto;
+      overflow: auto;
+      max-height: 70vh;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
     }
@@ -806,10 +811,107 @@
     }
 
     @media print {
-      .top-nav-shell, .search-toolbar, .kpi-grid, #loginGate { display: none !important; }
+      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .kpi-grid, #loginGate, #geminiKeyModal { display: none !important; }
       .page-card { border: none; box-shadow: none; }
       body { padding: 0; background: #fff; }
-      .table-wrap { overflow: visible; border: none; }
+      .table-wrap { overflow: visible; max-height: none; border: none; }
+    }
+
+    /* Modal cài Gemini API Key thân thiện trên Mobile / PWA */
+    .ai-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9998;
+      overflow-y: auto;
+    }
+    .ai-modal-backdrop.show { display: flex; }
+    .ai-modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+      border-top: 5px solid var(--navy);
+    }
+    .ai-modal-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: var(--navy);
+    }
+    .ai-modal-card p {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ai-modal-input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .ai-modal-input-row input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .ai-modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .search-filters-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Tối ưu giao diện Mobile & cảm ứng */
+    @media (hover: none) {
+      .pill-tooltip { display: none !important; }
+    }
+    @media (max-width: 768px) {
+      body { padding: 8px; }
+      .top-nav-shell { padding: 10px; gap: 8px; }
+      .main-menu-tabs { width: 100%; gap: 6px; }
+      .menu-tab-btn {
+        flex: 1 1 auto;
+        text-align: center;
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+      .auth-user-box {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .search-toolbar, .ai-assistant-bar, .kpi-grid, .content-body { padding: 12px; }
+      .search-input, .ai-ask-input, .login-field input, .ai-modal-input-row input { font-size: 16px; }
+      .search-suggest-panel { max-height: 45vh; }
+      .ai-ask-input { flex: 1 1 100%; }
+      .ai-btn-send, .ai-btn-key { flex: 1 1 auto; justify-content: center; }
+      .kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 8px;
+      }
+      .pill-menu { max-width: calc(100vw - 24px); }
+      .search-filters-actions {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .table-wrap { max-height: 62vh; }
+      #loginGate { align-items: flex-start; padding-top: 28px; }
     }
   </style>
 </head>
@@ -988,7 +1090,7 @@
             <span>↺ Đặt lại bộ lọc</span>
           </button>
 
-          <div style="margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="search-filters-actions">
             <span id="searchStatusText" style="font-size: 12.5px; color: var(--teal); font-weight: 600;"></span>
             <button type="button" class="action-btn teal" onclick="loadAllSearchData()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
@@ -1193,6 +1295,23 @@
     </div>
   </div>
 
+  <!-- Modal cài Gemini API Key -->
+  <div class="ai-modal-backdrop" id="geminiKeyModal" role="dialog" aria-modal="true" aria-labelledby="geminiKeyModalTitle" onclick="if(event.target===this) closeGeminiKeyModal();">
+    <div class="ai-modal-card">
+      <h3 id="geminiKeyModalTitle">🔑 Cài đặt Gemini API Key</h3>
+      <p>Nhập Gemini API Key (bắt đầu bằng <code>AIzaSy...</code>, lấy miễn phí tại <b>aistudio.google.com</b>). Key chỉ lưu trên trình duyệt máy này.</p>
+      <div class="ai-modal-input-row">
+        <input type="password" id="geminiKeyModalInput" placeholder="Dán API Key vào đây..." autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveGeminiKeyModal(); } else if(event.key==='Escape'){ closeGeminiKeyModal(); }" />
+        <button type="button" class="action-btn" id="btnToggleGeminiKeyVis" onclick="toggleGeminiKeyVisibility()">👁️</button>
+      </div>
+      <div class="ai-modal-actions">
+        <button type="button" class="action-btn" style="color:#b91c1c; border-color:#fecaca; background:#fef2f2;" onclick="clearGeminiKeyModal()">Xóa Key</button>
+        <button type="button" class="action-btn" onclick="closeGeminiKeyModal()">Hủy</button>
+        <button type="button" class="action-btn teal" onclick="saveGeminiKeyModal()">Lưu Key</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ============================================================
     // 1. CẤU HÌNH GOOGLE SHEETS & ĐĂNG NHẬP DÙNG CHUNG 12 GIỜ
@@ -1272,8 +1391,11 @@
       vanban: [],
       dictionary: [],
       currentSuggestions: [],
+      lastSuggestQuery: "",
       selectedSuggestIdx: -1
     };
+    var searchDebounceTimer = null;
+    var isLoadingSearchData = false;
 
     function togglePillDropdown(id, e) {
       if (e) e.stopPropagation();
@@ -1282,7 +1404,23 @@
       if (!el) return;
       var willOpen = !el.classList.contains("open");
       document.querySelectorAll(".pill-dropdown.open").forEach(function (d) { d.classList.remove("open"); });
-      if (willOpen) el.classList.add("open");
+      if (willOpen) {
+        el.classList.add("open");
+        var menu = el.querySelector(".pill-menu");
+        if (menu) {
+          menu.style.left = "";
+          menu.style.right = "";
+          var rect = menu.getBoundingClientRect();
+          if (rect.right > window.innerWidth - 10) {
+            menu.style.left = "auto";
+            menu.style.right = "0";
+            rect = menu.getBoundingClientRect();
+            if (rect.left < 10) {
+              menu.style.right = (rect.left - 10) + "px";
+            }
+          }
+        }
+      }
     }
 
     document.addEventListener("click", function (e) {
@@ -1468,16 +1606,17 @@
     }
 
     function formatSuggestBoldMatch(text, rawKw) {
-      var ranges = findAccentInsensitiveRanges(text, rawKw);
-      if (!ranges.length) return escapeHtml(text);
+      var str = String(text || "").normalize("NFC");
+      var ranges = findAccentInsensitiveRanges(str, rawKw);
+      if (!ranges.length) return escapeHtml(str);
       var out = "";
       var cursor = 0;
       ranges.forEach(function (r) {
-        if (r[0] > cursor) out += escapeHtml(text.slice(cursor, r[0]));
-        out += "<b>" + escapeHtml(text.slice(r[0], r[1])) + "</b>";
+        if (r[0] > cursor) out += escapeHtml(str.slice(cursor, r[0]));
+        out += "<b>" + escapeHtml(str.slice(r[0], r[1])) + "</b>";
         cursor = r[1];
       });
-      if (cursor < text.length) out += escapeHtml(text.slice(cursor));
+      if (cursor < str.length) out += escapeHtml(str.slice(cursor));
       return out;
     }
 
@@ -1494,18 +1633,19 @@
 
       var matches = getSuggestionsForInput(trimmed);
       searchState.currentSuggestions = matches;
+      searchState.lastSuggestQuery = trimmed;
       searchState.selectedSuggestIdx = -1;
 
       var magSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>';
 
       // Dòng đầu tiên giống Google: "ac q — Tìm kiếm trong dữ liệu"
-      var html = '<button type="button" class="suggest-item suggest-query-row" data-idx="-1" onmousedown="event.preventDefault(); applySuggestionText(\'' + escapeJsStr(trimmed) + '\')">' +
+      var html = '<button type="button" class="suggest-item suggest-query-row" data-idx="-1">' +
         '<span class="suggest-left">' + magSvg +
         '<span class="suggest-text"><b>' + escapeHtml(trimmed) + '</b> <span class="suggest-query-hint">— Tìm kiếm trong tất cả dữ liệu</span></span>' +
         '</span></button>';
 
       matches.forEach(function (item, idx) {
-        html += '<button type="button" class="suggest-item" data-idx="' + idx + '" onmousedown="event.preventDefault(); applySuggestionText(\'' + escapeJsStr(item.text) + '\')">' +
+        html += '<button type="button" class="suggest-item" data-idx="' + idx + '">' +
           '<span class="suggest-left">' + magSvg +
           '<span class="suggest-text">' + formatSuggestBoldMatch(item.text, trimmed) + '</span>' +
           '</span>' +
@@ -1517,6 +1657,26 @@
       wrap.classList.add("has-suggestions");
     }
 
+    (function bindSuggestPanelEvents() {
+      var panel = document.getElementById("searchSuggestPanel");
+      if (!panel) return;
+      panel.addEventListener("mousedown", function (e) {
+        if (e.target.closest(".suggest-item")) {
+          e.preventDefault();
+        }
+      });
+      panel.addEventListener("click", function (e) {
+        var btn = e.target.closest(".suggest-item");
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        if (idx === -1) {
+          applySuggestionText(searchState.lastSuggestQuery || "");
+        } else if (idx >= 0 && searchState.currentSuggestions[idx]) {
+          applySuggestionText(searchState.currentSuggestions[idx].text);
+        }
+      });
+    })();
+
     function closeSuggestPanel() {
       var wrap = document.getElementById("searchBoxWrap");
       if (wrap) wrap.classList.remove("has-suggestions");
@@ -1524,6 +1684,10 @@
     }
 
     function applySuggestionText(val) {
+      if (searchDebounceTimer) {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
       var inp = document.getElementById("globalSearchInput");
       var clearBtn = document.getElementById("clearSearchBtn");
       if (inp) inp.value = val;
@@ -1539,7 +1703,10 @@
       searchState.keyword = inp ? inp.value.trim() : "";
       if (clearBtn) clearBtn.classList.toggle("show", searchState.keyword.length > 0);
       renderSearchSuggestions(searchState.keyword);
-      renderAllTables();
+      if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(function () {
+        renderAllTables();
+      }, 120);
     }
 
     function onSearchFocus() {
@@ -1836,21 +2003,33 @@
       });
 
       var cur = searchState.category;
-      var html = '<button type="button" class="pill-item' + (cur === "ALL" ? " active" : "") + '" data-val="ALL" onclick="setFilter(\'category\', \'ALL\', \'Lĩnh vực VB: Tất cả\')">' +
+      var html = '<button type="button" class="pill-item' + (cur === "ALL" ? " active" : "") + '" data-val="ALL" data-label="Lĩnh vực VB: Tất cả">' +
         '<span class="pill-check">' + (cur === "ALL" ? "✓" : "") + '</span><span class="pill-item-title">Tất cả lĩnh vực văn bản</span></button>';
 
       defaultCats.forEach(function (c) {
         var isAct = cur === c.val;
-        var safeVal = escapeJsStr(c.val);
-        html += '<button type="button" class="pill-item' + (isAct ? " active" : "") + '" data-val="' + escapeHtml(c.val) + '" onclick="setFilter(\'category\', \'' + safeVal + '\', \'Lĩnh vực: ' + safeVal + '\')">' +
+        html += '<button type="button" class="pill-item' + (isAct ? " active" : "") + '" data-val="' + escapeHtml(c.val) + '" data-label="Lĩnh vực: ' + escapeHtml(c.val) + '">' +
           '<span class="pill-check">' + (isAct ? "✓" : "") + '</span><span class="pill-item-title">' + c.icon + ' ' + escapeHtml(c.val) + '</span></button>';
       });
       menu.innerHTML = html;
+      if (!menu.dataset.catBound) {
+        menu.dataset.catBound = "1";
+        menu.addEventListener("click", function (e) {
+          var btn = e.target.closest(".pill-item");
+          if (!btn) return;
+          setFilter("category", btn.getAttribute("data-val") || "ALL", btn.getAttribute("data-label") || "Lĩnh vực VB: Tất cả");
+        });
+      }
     }
 
     function loadAllSearchData() {
+      if (isLoadingSearchData) return;
+      isLoadingSearchData = true;
       var statusEl = document.getElementById("searchStatusText");
-      if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN)...";
+      if (statusEl) {
+        statusEl.style.color = "var(--teal)";
+        statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN)...";
+      }
 
       Promise.all([
         fetchSheetGviz("HOSO", "A1:H500"),
@@ -1869,15 +2048,31 @@
         renderAllTables();
 
         if (statusEl) {
-          var uniqueDocs = {};
-          searchState.vanban.forEach(function (v) {
-            var key = v.code || v.title;
-            if (key) uniqueDocs[key] = true;
-          });
-          var docCnt = Object.keys(uniqueDocs).length;
-          var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "chưa có tab VANBAN";
-          statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote;
+          if (!resArr[0].ok && !resArr[1].ok && !resArr[2].ok) {
+            statusEl.style.color = "#dc2626";
+            statusEl.textContent = "⚠️ Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).";
+          } else {
+            var uniqueDocs = {};
+            searchState.vanban.forEach(function (v) {
+              var key = v.code || v.title;
+              if (key) uniqueDocs[key] = true;
+            });
+            var docCnt = Object.keys(uniqueDocs).length;
+            var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "chưa có tab VANBAN";
+            var failedTabs = [];
+            if (!resArr[0].ok) failedTabs.push("HOSO");
+            if (!resArr[1].ok) failedTabs.push("VATTU");
+            if (failedTabs.length) {
+              statusEl.style.color = "#b45309";
+              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.vattu.length + " vật tư • " + vbNote;
+            } else {
+              statusEl.style.color = "var(--teal)";
+              statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote;
+            }
+          }
         }
+      }).finally(function () {
+        isLoadingSearchData = false;
       });
     }
 
@@ -1956,7 +2151,7 @@
 
     // Cách 1: Tìm vị trí khớp trong chuỗi gốc kể cả khi người dùng gõ không dấu (ví dụ: "ac quy" -> "Ắc quy")
     function findAccentInsensitiveRanges(text, rawKw) {
-      var str = String(text || "");
+      var str = String(text || "").normalize("NFC");
       var kwNorm = normalizeVi(rawKw).trim();
       if (!str || !kwNorm) return [];
 
@@ -2002,7 +2197,7 @@
     }
 
     function highlightText(text, rawKw) {
-      var str = String(text || "");
+      var str = String(text || "").normalize("NFC");
       if (!rawKw) return escapeHtml(str);
       var ranges = findAccentInsensitiveRanges(str, rawKw);
       if (!ranges.length) return escapeHtml(str);
@@ -2068,22 +2263,21 @@
        trs[i].classList.add("group-end");
      }
      trs[i].setAttribute("data-group-key", gKey);
+   }
 
-     trs[i].addEventListener("mouseenter", function () {
-       var key = this.getAttribute("data-group-key");
-       tbody.querySelectorAll("tr").forEach(function (row) {
-         if (row.getAttribute("data-group-key") === key) {
-           row.classList.add("group-hover");
-         }
+   if (!tbody.dataset.hoverBound) {
+     tbody.dataset.hoverBound = "1";
+     tbody.addEventListener("mouseover", function (e) {
+       var tr = e.target.closest("tr[data-group-key]");
+       if (!tr || !tbody.contains(tr)) return;
+       var key = tr.getAttribute("data-group-key");
+       tbody.querySelectorAll("tr[data-group-key]").forEach(function (row) {
+         row.classList.toggle("group-hover", row.getAttribute("data-group-key") === key);
        });
      });
-
-     trs[i].addEventListener("mouseleave", function () {
-       var key = this.getAttribute("data-group-key");
-       tbody.querySelectorAll("tr").forEach(function (row) {
-         if (row.getAttribute("data-group-key") === key) {
-           row.classList.remove("group-hover");
-         }
+     tbody.addEventListener("mouseleave", function () {
+       tbody.querySelectorAll("tr.group-hover").forEach(function (row) {
+         row.classList.remove("group-hover");
        });
      });
    }
@@ -2317,23 +2511,43 @@
  }
 
  function configureGeminiApiKey() {
-   var current = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
-   var input = prompt(
-     "Nhập Gemini API Key của bạn (bắt đầu bằng AIzaSy..., lấy miễn phí tại aistudio.google.com).\n" +
-     "Key chỉ lưu trên trình duyệt máy này, không lưu lên GitHub.\n" +
-     "(Để trống và bấm OK nếu muốn xóa Key cũ):",
-     current
-   );
-   if (input === null) return;
-   var trimmed = input.trim();
+   var modal = document.getElementById("geminiKeyModal");
+   var inp = document.getElementById("geminiKeyModalInput");
+   if (!modal || !inp) return;
+   inp.type = "password";
+   inp.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+   modal.classList.add("show");
+   setTimeout(function () { inp.focus(); }, 50);
+ }
+
+ function closeGeminiKeyModal() {
+   var modal = document.getElementById("geminiKeyModal");
+   if (modal) modal.classList.remove("show");
+ }
+
+ function toggleGeminiKeyVisibility() {
+   var inp = document.getElementById("geminiKeyModalInput");
+   if (inp) inp.type = (inp.type === "password") ? "text" : "password";
+ }
+
+ function saveGeminiKeyModal() {
+   var inp = document.getElementById("geminiKeyModalInput");
+   var trimmed = inp ? inp.value.trim() : "";
    if (trimmed) {
      localStorage.setItem(GEMINI_KEY_STORAGE, trimmed);
-     alert("✅ Đã lưu Gemini API Key trên trình duyệt này!");
    } else {
      localStorage.removeItem(GEMINI_KEY_STORAGE);
-     alert("🗑️ Đã xóa Gemini API Key khỏi trình duyệt.");
    }
    updateGeminiKeyButtonLabel();
+   closeGeminiKeyModal();
+ }
+
+ function clearGeminiKeyModal() {
+   localStorage.removeItem(GEMINI_KEY_STORAGE);
+   var inp = document.getElementById("geminiKeyModalInput");
+   if (inp) inp.value = "";
+   updateGeminiKeyButtonLabel();
+   closeGeminiKeyModal();
  }
 
  function buildPilotDataContextForAi(question) {
@@ -2394,8 +2608,7 @@
    var apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
    if (!apiKey) {
      configureGeminiApiKey();
-     apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
-     if (!apiKey) return;
+     return;
    }
 
    panel.classList.add("show");
@@ -2412,34 +2625,53 @@
      "DỮ LIỆU ĐỘI TÀU HIỆN TẠI:\n" + contextText + "\n\n" +
      "CÂU HỎI CỦA TỔ TRƯỞNG: " + question;
 
-   try {
-     var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey);
+   var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+   var abortTimer = controller ? setTimeout(function () { controller.abort(); }, 30000) : null;
+
+   async function callGeminiModel(modelId) {
+     var url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(modelId) + ":generateContent?key=" + encodeURIComponent(apiKey);
      var resp = await fetch(url, {
        method: "POST",
+       signal: controller ? controller.signal : undefined,
        headers: { "Content-Type": "application/json" },
        body: JSON.stringify({
          contents: [{ parts: [{ text: fullPrompt }] }]
        })
      });
+     var data = await resp.json().catch(function () { return {}; });
+     return { resp: resp, data: data, modelId: modelId };
+   }
 
-     var data = await resp.json();
-     if (!resp.ok) {
-       var errMsg = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + resp.status);
+   try {
+     var result = await callGeminiModel("gemini-3.5-flash-lite");
+     if (result.resp.status === 404) {
+       result = await callGeminiModel("gemini-2.5-flash");
+     }
+
+     if (!result.resp.ok) {
+       var errMsg = (result.data && result.data.error && result.data.error.message) ? result.data.error.message : ("HTTP " + result.resp.status);
        metaEl.textContent = "⚠️ Lỗi kết nối Gemini API";
        bodyEl.innerHTML = "<span style='color:#dc2626;'>Không thể gọi Gemini: " + escapeHtml(errMsg) + "</span><br><small>Kiểm tra lại nút 🔑 Cài API Key ở bên phải.</small>";
      } else {
-       var answer = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
-         ? data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
+       var answer = (result.data.candidates && result.data.candidates[0] && result.data.candidates[0].content && result.data.candidates[0].content.parts)
+         ? result.data.candidates[0].content.parts.map(function (p) { return p.text || ""; }).join("")
          : "Không nhận được nội dung phản hồi từ Gemini.";
-       metaEl.textContent = "✅ Trả lời từ gemini-3.5-flash-lite • Hỏi: \"" + question + "\"";
+       metaEl.textContent = "✅ Trả lời từ " + result.modelId + " • Hỏi: \"" + question + "\"";
        bodyEl.innerHTML = formatAiMarkdownToHtml(answer);
      }
    } catch (err) {
-     metaEl.textContent = "⚠️ Lỗi mạng";
-     bodyEl.innerHTML = "<span style='color:#dc2626;'>Lỗi kết nối: " + escapeHtml(err.message) + "</span>";
+     metaEl.textContent = err && err.name === "AbortError" ? "⚠️ Quá thời gian chờ (30s)" : "⚠️ Lỗi mạng";
+     bodyEl.innerHTML = "<span style='color:#dc2626;'>Lỗi kết nối: " + escapeHtml(err && err.message ? err.message : "Timeout") + "</span>";
    } finally {
+     if (abortTimer) clearTimeout(abortTimer);
      btn.disabled = false;
    }
+ }
+
+ if ("serviceWorker" in navigator) {
+   window.addEventListener("load", function () {
+     navigator.serviceWorker.register("./sw.js").catch(function () {});
+   });
  }
 
  updateGeminiKeyButtonLabel();

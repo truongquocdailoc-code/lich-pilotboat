@@ -1111,6 +1111,145 @@
   border-color: rgba(248, 113, 113, 0.65);
   color: #ffffff;
 }
+
+    /* === TỐI ƯU GIAO DIỆN MOBILE & CẢM ỨNG === */
+    @media (hover: none) {
+      .pill-tooltip {
+        display: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+      .top-nav-shell {
+        padding: 10px;
+        gap: 8px;
+      }
+      .main-menu-tabs {
+        width: 100%;
+        gap: 6px;
+      }
+      .menu-tab-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 8px 10px;
+        font-size: 12.5px;
+      }
+      .auth-user-box {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 4px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .card {
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      .exec-banner {
+        padding: 12px 14px;
+      }
+      .exec-banner-top {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .exec-banner-title {
+        font-size: 15px;
+      }
+      .exec-toggle-btn {
+        align-self: flex-end;
+      }
+      .toolbar {
+        gap: 6px;
+      }
+      .toolbar > button,
+      .toolbar .pill-dropdown {
+        max-width: 100%;
+      }
+      select,
+      input[type="number"],
+      input[type="text"],
+      .login-field input {
+        font-size: 16px;
+      }
+      th:first-child,
+      td:first-child {
+        min-width: 122px;
+        max-width: 138px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 12px;
+      }
+      th.day-head,
+      td.sc-cell {
+        min-width: 38px;
+      }
+      td.sc-cell input {
+        height: 34px;
+        font-size: 16px;
+      }
+      th, td {
+        height: 32px;
+      }
+      .quick-shift-popover {
+        width: min(264px, calc(100vw - 16px));
+      }
+      .quick-shift-btn {
+        min-height: 36px;
+        font-size: 12.5px;
+      }
+      #gioHdTable {
+        min-width: 520px;
+      }
+      #gioHdTable th:first-child,
+      #gioHdTable td:first-child {
+        width: 72px;
+        min-width: 72px;
+        max-width: 72px;
+      }
+      .het-ngay-bar {
+        padding: 10px;
+        gap: 8px;
+      }
+      .date-stepper {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        gap: 6px;
+      }
+      .date-stepper > strong {
+        width: 100%;
+      }
+      #btnTriggerSync {
+        margin-left: 0 !important;
+        width: 100%;
+        justify-content: center;
+      }
+      .zalo-preview-wrap {
+        grid-template-columns: 1fr;
+      }
+      .zalo-btn-col {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .zalo-btn-col button {
+        flex: 1 1 140px;
+        justify-content: center;
+      }
+      .cano-grid-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      #loginGate {
+        margin: 20px auto;
+        padding: 20px 16px;
+        max-width: calc(100vw - 16px);
+      }
+      .pill-menu {
+        max-width: calc(100vw - 24px);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1154,14 +1293,26 @@
         expiresAt: expiresAt
       };
       localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
-      if (window.location.hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
-        switchMainPage("pageGioHD");
+      if (typeof switchMainPage === "function") {
+        var hash = window.location.hash;
+        if (hash === "#lich-truc") {
+          switchMainPage("pageLichTruc");
+        } else if (hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
+          switchMainPage("pageGioHD");
+        }
       }
     }
 
     function logoutPilotApp() {
       localStorage.removeItem(AUTH_SESSION_KEY);
       sessionStorage.removeItem(AUTH_SESSION_KEY);
+      if (typeof ACTIVE_PAGE_KEY !== "undefined") {
+        sessionStorage.removeItem(ACTIVE_PAGE_KEY);
+      }
+      if (typeof gioHdCache !== "undefined") {
+        gioHdCache.rows = [];
+        gioHdCache.selectedIdx = -1;
+      }
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginErrorMsg").style.display = "none";
@@ -1564,13 +1715,31 @@
       } catch (e) {}
     }
 var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
-    function togglePillDropdown(dropdownId, e) {
+var gioHdIsLoading = false;
+
+function togglePillDropdown(dropdownId, e) {
   if (e) e.stopPropagation();
   var target = document.getElementById(dropdownId);
   if (!target) return;
   var willOpen = !target.classList.contains("open");
   closeAllPillDropdowns();
-  if (willOpen) target.classList.add("open");
+  if (willOpen) {
+    target.classList.add("open");
+    var menu = target.querySelector(".pill-menu");
+    if (menu) {
+      menu.style.left = "";
+      menu.style.right = "";
+      var rect = menu.getBoundingClientRect();
+      if (rect.right > window.innerWidth - 10) {
+        menu.style.left = "auto";
+        menu.style.right = "0";
+        rect = menu.getBoundingClientRect();
+        if (rect.left < 10) {
+          menu.style.right = (rect.left - 10) + "px";
+        }
+      }
+    }
+  }
 }
 
 function closeAllPillDropdowns() {
@@ -1809,7 +1978,9 @@ function triggerGitHubSyncAction() {
         });
     });
 }
-function loadGioHdFromSheet() {
+function loadGioHdFromSheet(isRetryFallback) {
+  if (gioHdIsLoading && !isRetryFallback) return;
+  gioHdIsLoading = true;
   var statusEl = document.getElementById("gioHdStatusText");
   var sourceSel = document.getElementById("gioHdSourceSelect");
   var source = sourceSel ? sourceSel.value : "json";
@@ -1854,23 +2025,25 @@ function loadGioHdFromSheet() {
 
         var updatedStr = payload && (payload.updated_at || payload.updatedAt);
         var note = "Đã tải từ data.json" + (updatedStr ? " • " + updatedStr : "");
+        gioHdIsLoading = false;
         finalizeGioHdRows(parsedRows, note);
       })
       .catch(function (err) {
         if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
         syncSourcePillUI("sheet");
-        loadGioHdFromSheet();
+        loadGioHdFromSheet(true);
       });
     return;
   }
 
   // LUỒNG 2 (PHÒNG HỜ): ĐỌC TRỰC TIẾP TỪ GOOGLE SHEETS (CHECK NL)
   if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ từ Google Sheets...";
-  var cbName = "cbGioHd_" + Date.now();
+  var cbName = "cbGioHd_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
   var script = document.createElement("script");
   var finished = false;
 
   function cleanup() {
+    gioHdIsLoading = false;
     if (window[cbName]) delete window[cbName];
     if (script && script.parentNode) script.parentNode.removeChild(script);
   }
@@ -2145,20 +2318,14 @@ function loadGioHdFromSheet() {
      onCopied();
    }
  }
-    (function initSavedPageTab() {
-      try {
-        if (!localStorage.getItem(AUTH_SESSION_KEY)) return;
-        const hash = window.location.hash;
-        if (hash === "#gio-hd") {
-          switchMainPage("pageGioHD");
-          return;
-        }
-        const savedTab = sessionStorage.getItem(ACTIVE_PAGE_KEY);
-        if (savedTab && document.getElementById(savedTab)) {
-          switchMainPage(savedTab);
-        }
-      } catch (e) {}
-    })();
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
@@ -2468,14 +2635,14 @@ function loadGioHdFromSheet() {
       html += "</tr></thead><tbody>";
 
       CREW_ORDER.forEach(function(name, rIdx) {
-        html += "<tr><td>" + name + "</td>";
+        html += "<tr><td>" + escapeHtml(name) + "</td>";
         for (var d = 1; d <= numDays; d++) {
           var val = scGridData[name] && scGridData[name][d] !== undefined ? scGridData[name][d] : "-";
           var cls = getCellClass(val);
           var displayVal = val === "-" ? "" : val;
           var brushCls = activeBrush !== null ? " brush-cursor" : "";
           html += '<td class="sc-cell ' + cls + '" data-row="' + rIdx + '" data-day="' + d + '">' +
-            '<input type="text" class="' + brushCls + '" data-row="' + rIdx + '" data-day="' + d + '" value="' + displayVal.replace(/"/g, "&quot;") + '" placeholder="-" />' +
+            '<input type="text" class="' + brushCls + '" data-row="' + rIdx + '" data-day="' + d + '" value="' + escapeHtml(displayVal) + '" placeholder="-" />' +
             "</td>";
         }
         html += "</tr>";
@@ -2484,6 +2651,43 @@ function loadGioHdFromSheet() {
       html += "</tbody></table>";
       var container = document.getElementById("scGridContainer");
       container.innerHTML = html;
+
+      var isTouchBrushing = false;
+      var paintInputAtPoint = function(clientX, clientY) {
+        var el = document.elementFromPoint(clientX, clientY);
+        var td = el ? el.closest("td.sc-cell") : null;
+        if (!td) return;
+        var r = parseInt(td.getAttribute("data-row"), 10);
+        var d = parseInt(td.getAttribute("data-day"), 10);
+        if (!isNaN(r) && !isNaN(d)) {
+          setScCellValue(r, d, activeBrush);
+          saveDraftToLocal();
+        }
+      };
+
+      container.ontouchstart = function(e) {
+        if (activeBrush === null || !e.touches || !e.touches.length) return;
+        var td = e.target.closest("td.sc-cell");
+        if (!td) return;
+        e.preventDefault();
+        isTouchBrushing = true;
+        if (!dragUndoSaved) {
+          pushUndoSnapshot();
+          dragUndoSaved = true;
+        }
+        paintInputAtPoint(e.touches[0].clientX, e.touches[0].clientY);
+      };
+
+      container.ontouchmove = function(e) {
+        if (!isTouchBrushing || activeBrush === null || !e.touches || !e.touches.length) return;
+        e.preventDefault();
+        paintInputAtPoint(e.touches[0].clientX, e.touches[0].clientY);
+      };
+
+      container.ontouchend = function() {
+        isTouchBrushing = false;
+        dragUndoSaved = false;
+      };
 
       var inputs = container.querySelectorAll("input");
       inputs.forEach(function(inp) {
@@ -2589,7 +2793,8 @@ function loadGioHdFromSheet() {
           }
         });
 
-        inp.addEventListener("input", function(e) {
+        var handleCellInput = function(e) {
+          if (e.isComposing) return;
           var rect = getSelectedRect();
           var isMulti = rect && (rect.maxR > rect.minR || rect.maxD > rect.minD);
           if (isMulti) {
@@ -2612,12 +2817,19 @@ function loadGioHdFromSheet() {
           var name = CREW_ORDER[rIdx];
           var cleanVal = normalizeShiftCode(e.target.value);
           scGridData[name][day] = cleanVal;
+          if (cleanVal === "A " && e.target.value !== "A ") {
+            e.target.value = "A ";
+          }
           e.target.parentElement.className = "sc-cell " + getCellClass(cleanVal) + " sc-selected";
           saveDraftToLocal();
-        });
+        };
+
+        inp.addEventListener("input", handleCellInput);
+        inp.addEventListener("compositionend", handleCellInput);
 
         inp.addEventListener("paste", function(e) {
-          var clip = (e.clipboardData || window.clipboardData).getData("text");
+          var cd = e.clipboardData || window.clipboardData;
+          var clip = cd ? cd.getData("text") : "";
           if (!clip) return;
           if (clip.indexOf("\t") !== -1 || clip.indexOf("\n") !== -1) {
             e.preventDefault();
@@ -2659,14 +2871,7 @@ function loadGioHdFromSheet() {
           if (CREW_ORDER.indexOf(c0) !== -1) {
             for (var d = 1; d <= 31; d++) {
               var rawCell = parts[d];
-              if (rawCell === undefined || rawCell === null) {
-                scGridData[c0][d] = "-";
-              } else if (rawCell === "A ") {
-                scGridData[c0][d] = "A ";
-              } else {
-                var trimmed = String(rawCell).trim();
-                scGridData[c0][d] = trimmed === "" ? "-" : trimmed;
-              }
+              scGridData[c0][d] = normalizeShiftCode(rawCell);
             }
           }
         });
@@ -2679,13 +2884,7 @@ function loadGioHdFromSheet() {
           for (var c = 0; c < parts.length; c++) {
             var targetDay = startDay + c;
             if (targetDay > 31) break;
-            var rawCell = parts[c];
-            if (rawCell === "A ") {
-              scGridData[name][targetDay] = "A ";
-            } else {
-              var trimmed = String(rawCell).trim();
-              scGridData[name][targetDay] = trimmed === "" ? "-" : trimmed;
-            }
+            scGridData[name][targetDay] = normalizeShiftCode(parts[c]);
           }
         }
       }
@@ -3306,7 +3505,7 @@ function loadGioHdFromSheet() {
         if (focusedCrew && focusedCrew !== name) rowClasses.push("row-dimmed");
         if (focusedCrew && focusedCrew === name) rowClasses.push("row-focused");
 
-        html += "<tr" + (rowClasses.length ? ' class="' + rowClasses.join(" ") + '"' : "") + "><td>" + name + "</td>";
+        html += "<tr" + (rowClasses.length ? ' class="' + rowClasses.join(" ") + '"' : "") + "><td>" + escapeHtml(name) + "</td>";
         for (var d = 1; d <= numDays; d++) {
           var val = r[String(d)] !== undefined ? r[String(d)] : "-";
           if (nonWorkCodes.indexOf(val) === -1) workDays++;
@@ -3325,7 +3524,7 @@ function loadGioHdFromSheet() {
           var editKey = name + "_" + d;
           var editedCls = manualEditsMap[editKey] ? " res-edited" : "";
           var tip = (val === "A " ? 'Nghỉ dư ("A ")' : val) + " — Bấm để đổi ca";
-          html += '<td class="res-editable ' + getCellClass(val) + editedCls + '" data-ridx="' + rIdx + '" data-day="' + d + '" title=\'' + tip + '\'>' + label + "</td>";
+          html += '<td class="res-editable ' + getCellClass(val) + editedCls + '" data-ridx="' + rIdx + '" data-day="' + d + '" title="' + escapeHtml(tip) + '">' + escapeHtml(label) + "</td>";
         }
 
         html += '<td class="col-stat-bold col-total-border">' + workDays + "</td>" +
@@ -3439,6 +3638,12 @@ function loadGioHdFromSheet() {
           closeQuickShiftPopover();
         }
       });
+
+      var resWrap = document.querySelector(".result-table-wrap");
+      if (resWrap) {
+        resWrap.addEventListener("scroll", closeQuickShiftPopover, { passive: true });
+      }
+      window.addEventListener("resize", closeQuickShiftPopover);
     }
 
     function openQuickShiftPopover(cellEl, rIdx, day) {
@@ -3451,7 +3656,7 @@ function loadGioHdFromSheet() {
       pop.style.display = "block";
 
       var rect = cellEl.getBoundingClientRect();
-      var popW = 236;
+      var popW = pop.offsetWidth || 236;
       var popH = pop.offsetHeight || 175;
       var left = rect.left;
       var top = rect.bottom + 4;
@@ -3462,6 +3667,9 @@ function loadGioHdFromSheet() {
       if (left < 10) left = 10;
       if (top + popH > window.innerHeight - 10) {
         top = rect.top - popH - 4;
+      }
+      if (top < 10) {
+        top = Math.max(10, Math.min(rect.bottom + 4, window.innerHeight - popH - 10));
       }
 
       pop.style.left = left + "px";
@@ -3568,10 +3776,14 @@ function loadGioHdFromSheet() {
       btn.textContent = "⏳ Đang đẩy lên SC!A53:AF62...";
       document.getElementById("statusText").textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
 
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var abortTimer = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
+
       try {
         await fetch(WEB_APP_URL, {
           method: "POST",
           mode: "no-cors",
+          signal: controller ? controller.signal : undefined,
           headers: {
             "Content-Type": "text/plain;charset=utf-8"
           },
@@ -3582,10 +3794,12 @@ function loadGioHdFromSheet() {
           })
         });
 
-        showStatus("🚩 Đã đẩy thành công lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
+        showStatus("🚩 Đã gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
-        showStatus("⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + err.message + ").", true);
+        var errMsg = (err && err.name === "AbortError") ? "Quá thời gian chờ phản hồi (15s)" : err.message;
+        showStatus("⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + errMsg + ").", true);
       } finally {
+        if (abortTimer) clearTimeout(abortTimer);
         btn.disabled = false;
         btn.textContent = oldLabel;
       }
@@ -3875,11 +4089,19 @@ function loadGioHdFromSheet() {
           if (!response || !response.table || !response.table.rows) {
             throw new Error("Dữ liệu trống hoặc chưa chia sẻ quyền xem.");
           }
-          pushUndoSnapshot();
           var rows = response.table.rows;
+          var hasCrewRow = rows.some(function(r) {
+            var cells = r.c || [];
+            var c0 = cells[0] && cells[0].v !== null && cells[0].v !== undefined ? String(cells[0].v).trim() : "";
+            return CREW_ORDER.indexOf(c0) !== -1;
+          });
+          if (!hasCrewRow) {
+            throw new Error("Không tìm thấy tên 9 thuyền viên tại A20:AF29.");
+          }
+
+          pushUndoSnapshot();
           var detectedMonth = null;
           var detectedYear = null;
-          var loadedAny = false;
 
           rows.forEach(function(r) {
             var cells = r.c || [];
@@ -3894,23 +4116,13 @@ function loadGioHdFromSheet() {
             }
 
             if (CREW_ORDER.indexOf(c0) !== -1) {
-              loadedAny = true;
               for (var d = 1; d <= 31; d++) {
                 var cellObj = cells[d];
                 var rawVal = (cellObj && cellObj.v !== null && cellObj.v !== undefined) ? String(cellObj.v) : "-";
-                if (rawVal === "A ") {
-                  scGridData[c0][d] = "A ";
-                } else {
-                  var trimmed = rawVal.trim();
-                  scGridData[c0][d] = trimmed === "" ? "-" : trimmed;
-                }
+                scGridData[c0][d] = normalizeShiftCode(rawVal);
               }
             }
           });
-
-          if (!loadedAny) {
-            throw new Error("Không tìm thấy tên 9 thuyền viên tại A20:AF29.");
-          }
 
           if (detectedMonth) document.getElementById("monthSelect").value = String(detectedMonth);
           if (detectedYear) document.getElementById("yearInput").value = String(detectedYear);
@@ -3943,12 +4155,31 @@ function loadGioHdFromSheet() {
         }
         lines.push(cols.join("\t"));
       });
+      var text = lines.join("\n");
+      var doneMsg = "🚩 Đã copy 9 dòng lịch trực chuẩn (A12–AF20, giữ nguyên \"A \") vào clipboard!";
       try {
-        await navigator.clipboard.writeText(lines.join("\n"));
-        showStatus("🚩 Đã copy 9 dòng lịch trực chuẩn (A12–AF20, giữ nguyên \"A \") vào clipboard!", false);
-      } catch (e) {
-        showStatus("⚠️ Trình duyệt chặn tự động copy, vui lòng bôi đen bảng để copy thủ công.", true);
-      }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showStatus(doneMsg, false);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showStatus(doneMsg, false);
+          return;
+        }
+      } catch (e2) {}
+      showStatus("⚠️ Trình duyệt chặn tự động copy, vui lòng bôi đen bảng để copy thủ công.", true);
     }
 
     var CREW_ROLES = {
@@ -4122,9 +4353,6 @@ function loadGioHdFromSheet() {
     loadDraftFromLocal();
     renderScGrid();
     runSchedule();
-    if (window.location.hash === "#gio-hd" && typeof switchMainPage === "function") {
-  switchMainPage("pageGioHD");
-}
   </script>
 </body>
 </html>
