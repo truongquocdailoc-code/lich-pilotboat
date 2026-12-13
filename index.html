@@ -1318,12 +1318,29 @@
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
+    .cano-kpi-meter-wrap {
+      margin-top: 9px;
+    }
+    .cano-kpi-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .cano-kpi-meter-pct {
+      color: var(--navy);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
     .cano-kpi-bar {
       width: 100%;
-      height: 5px;
+      height: 8px;
       background: #e2e8f0;
       border-radius: 999px;
-      margin-top: 8px;
       overflow: hidden;
     }
     .cano-kpi-bar-fill {
@@ -1376,10 +1393,41 @@
       background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.3s infinite linear;
+      vertical-align: middle;
     }
+    .skeleton-line.w-sm { width: 48%; }
+    .skeleton-line.w-md { width: 70%; }
+    .skeleton-line.w-lg { width: 90%; }
     @keyframes skeletonShimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
+    }
+
+    /* Loading-to-Done Button (#438) */
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes btnCheckPop {
+      0% { transform: scale(0.55); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      animation: btnSpin 0.75s linear infinite;
+    }
+    .btn-check-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      animation: btnCheckPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    button.is-done {
+      background: #059669 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
     }
 
     /* Slide-to-Confirm Modal */
@@ -1538,6 +1586,12 @@
     html[data-theme="dark"] .brush-label {
       color: #cbd5e1;
     }
+    html[data-theme="dark"] .cano-kpi-meter-head {
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .cano-kpi-meter-pct {
+      color: #38bdf8;
+    }
     html[data-theme="dark"] .cano-kpi-bar {
       background: #0f172a;
     }
@@ -1589,6 +1643,8 @@
       .toast-popup,
       .toast-progress-bar,
       .skeleton-line,
+      .btn-spinner,
+      .btn-check-icon,
       .slide-confirm-card {
         transition: none !important;
         animation: none !important;
@@ -1899,7 +1955,7 @@
        </div>
        <div class="toolbar" style="margin-left: auto;">
          <span id="gioHdStatusText" style="font-size: 12.5px; color: #0f766e; font-weight: 600;"></span>
-         <button type="button" class="teal" onclick="loadGioHdFromSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
+         <button type="button" id="btnRefreshGioHd" class="teal" onclick="loadGioHdFromSheet()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
          <input type="hidden" id="gioHdSourceSelect" value="json" />
          <div class="pill-dropdown align-right" id="sourcePillDropdown">
            <div class="pill-tooltip">Chọn nguồn</div>
@@ -1955,31 +2011,46 @@
          <h3>🚤 P05-CR (Cam Ranh)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
-         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         <div class="cano-kpi-meter-wrap">
+           <div class="cano-kpi-meter-head"><span>Mức lũy kế</span><span class="cano-kpi-meter-pct">0% • 0h / 200h</span></div>
+           <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         </div>
        </div>
        <div class="cano-stat-card" id="kpi-P05-TC">
          <h3>🚤 P05-TC (Tân Cảng)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
-         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         <div class="cano-kpi-meter-wrap">
+           <div class="cano-kpi-meter-head"><span>Mức lũy kế</span><span class="cano-kpi-meter-pct">0% • 0h / 200h</span></div>
+           <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         </div>
        </div>
        <div class="cano-stat-card" id="kpi-P07">
          <h3>🚤 P07-ME (Vân Phong)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
-         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         <div class="cano-kpi-meter-wrap">
+           <div class="cano-kpi-meter-head"><span>Mức lũy kế</span><span class="cano-kpi-meter-pct">0% • 0h / 200h</span></div>
+           <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         </div>
        </div>
        <div class="cano-stat-card" id="kpi-P08">
          <h3>🚤 P08-ME (Nha Trang)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
-         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         <div class="cano-kpi-meter-wrap">
+           <div class="cano-kpi-meter-head"><span>Mức lũy kế</span><span class="cano-kpi-meter-pct">0% • 0h / 200h</span></div>
+           <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         </div>
        </div>
        <div class="cano-stat-card" id="kpi-P08-MD">
          <h3>⚡ P08-GE (Máy đèn)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
-         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         <div class="cano-kpi-meter-wrap">
+           <div class="cano-kpi-meter-head"><span>Mức lũy kế</span><span class="cano-kpi-meter-pct">0% • 0h / 200h</span></div>
+           <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
+         </div>
        </div>
      </div>
 
@@ -2017,7 +2088,11 @@
     </tr>
   </thead>
          <tbody id="gioHdTableBody">
-           <tr><td colspan="6" style="padding: 14px; color: #64748b;">Đang tải bảng từ Google Sheets...</td></tr>
+           <tr><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td></tr>
+           <tr><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td></tr>
+           <tr><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td></tr>
+           <tr><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td></tr>
+           <tr><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td></tr>
          </tbody>
        </table>
      </div>
@@ -2247,6 +2322,7 @@ function selectDatePill(idx) {
   }
 
   applySelectedGioHdDate();
+  setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
   if (statusEl) {
     statusEl.textContent = "🚩 " + sourceNote + " (" + activeRows.length + " ngày)";
   }
@@ -2354,9 +2430,44 @@ function triggerGitHubSyncAction() {
         });
     });
 }
+var BTN_SPINNER_SVG = '<svg class="btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+var BTN_CHECK_SVG = '<svg class="btn-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function setButtonState(btn, state, text) {
+  if (!btn) return;
+  if (!btn.dataset.origHtml) {
+    btn.dataset.origHtml = btn.innerHTML;
+  }
+  if (btn._doneTimer) {
+    clearTimeout(btn._doneTimer);
+    btn._doneTimer = null;
+  }
+  if (state === "loading") {
+    btn.classList.remove("is-done");
+    btn.disabled = true;
+    btn.innerHTML = BTN_SPINNER_SVG + "<span>" + String(text || "Đang xử lý...") + "</span>";
+  } else if (state === "done") {
+    btn.disabled = false;
+    btn.classList.add("is-done");
+    btn.innerHTML = BTN_CHECK_SVG + "<span>" + String(text || "Hoàn tất") + "</span>";
+    btn._doneTimer = setTimeout(function () {
+      btn.classList.remove("is-done");
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    }, 2000);
+  } else {
+    btn.disabled = false;
+    btn.classList.remove("is-done");
+    if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+  }
+}
+
 function loadGioHdFromSheet(isRetryFallback) {
   if (gioHdIsLoading && !isRetryFallback) return;
   gioHdIsLoading = true;
+  var refreshBtn = document.getElementById("btnRefreshGioHd");
+  if (!isRetryFallback) {
+    setButtonState(refreshBtn, "loading", "Đang tải...");
+  }
   var tbodyEl = document.getElementById("gioHdTableBody");
   if (tbodyEl && gioHdCache.rows.length === 0) {
     var skelRows = "";
@@ -2436,6 +2547,7 @@ function loadGioHdFromSheet(isRetryFallback) {
     if (finished) return;
     finished = true;
     cleanup();
+    setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
     if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ Google Sheets (8s).";
   }, 8000);
 
@@ -2446,6 +2558,7 @@ function loadGioHdFromSheet(isRetryFallback) {
     cleanup();
 
     if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
+      setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
       if (statusEl) statusEl.textContent = "❌ Lỗi đọc sheet CHECK NL";
       return;
     }
@@ -2515,6 +2628,7 @@ function loadGioHdFromSheet(isRetryFallback) {
     finished = true;
     clearTimeout(timeoutTimer);
     cleanup();
+    setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
     if (statusEl) statusEl.textContent = "⚠️ Không thể kết nối Google Sheets.";
   };
   script.src = url;
@@ -2570,20 +2684,27 @@ function loadGioHdFromSheet(isRetryFallback) {
      { key: "P08-MĐ", elId: "kpi-P08-MD" }
    ];
 
+   var CUM_TARGET_MINS = 12000; // Mốc tham chiếu lũy kế tháng: 200 giờ
    vessels.forEach(function (v) {
      var card = document.getElementById(v.elId);
      if (!card) return;
-     card.querySelector(".cano-kpi-main").textContent = "Σ " + (row.check[v.key] || "0:00");
+     var cumStr = row.check[v.key] || "0:00";
+     card.querySelector(".cano-kpi-main").textContent = "Σ " + cumStr;
      var dayStr = row.hd[v.key] || "0:00";
      card.querySelector(".cano-kpi-sub").textContent = "Trong ngày " + row.date + ": " + dayStr;
+     var cumMins = typeof parseDurationToMinutes === "function" ? parseDurationToMinutes(cumStr) : 0;
+     var pct = Math.min(100, Math.max(0, Math.round((cumMins / CUM_TARGET_MINS) * 100)));
+     var cumHoursText = (cumMins / 60).toFixed(1).replace(/\.0$/, "");
+     var pctEl = card.querySelector(".cano-kpi-meter-pct");
+     if (pctEl) {
+       pctEl.textContent = pct + "% • " + cumHoursText + "h / 200h";
+     }
      var barFill = card.querySelector(".cano-kpi-bar-fill");
      if (barFill) {
-       var mins = typeof parseDurationToMinutes === "function" ? parseDurationToMinutes(dayStr) : 0;
-       var pct = Math.min(100, Math.max(0, Math.round((mins / 480) * 100)));
        barFill.style.width = pct + "%";
-       if (mins > 480) {
+       if (pct >= 85) {
          barFill.style.background = "linear-gradient(90deg, #dc2626, #f97316)";
-       } else if (mins >= 240) {
+       } else if (pct >= 60) {
          barFill.style.background = "linear-gradient(90deg, #d97706, #f59e0b)";
        } else {
          barFill.style.background = "linear-gradient(90deg, #0d9488, #0f4c81)";
@@ -4178,14 +4299,13 @@ function loadGioHdFromSheet(isRetryFallback) {
       });
 
       var btn = document.getElementById("btnPushSheets");
-      var oldLabel = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang đẩy lên SC!A53:AF62...";
+      setButtonState(btn, "loading", "Đang đẩy SC...");
       document.getElementById("statusText").textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
 
       var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       var abortTimer = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
 
+      var pushSucceeded = false;
       try {
         await fetch(WEB_APP_URL, {
           method: "POST",
@@ -4201,14 +4321,18 @@ function loadGioHdFromSheet(isRetryFallback) {
           })
         });
 
+        pushSucceeded = true;
         showStatus("🚩 Đã gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
         var errMsg = (err && err.name === "AbortError") ? "Quá thời gian chờ phản hồi (15s)" : err.message;
         showStatus("⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + errMsg + ").", true);
       } finally {
         if (abortTimer) clearTimeout(abortTimer);
-        btn.disabled = false;
-        btn.textContent = oldLabel;
+        if (pushSucceeded) {
+          setButtonState(btn, "done", "Đã đẩy SC!");
+        } else {
+          setButtonState(btn, "reset");
+        }
       }
     }
 

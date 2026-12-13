@@ -632,6 +632,20 @@
       text-transform: uppercase;
       letter-spacing: 0.3px;
       margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-title svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: var(--navy);
+      opacity: 0.88;
+    }
+    .kpi-card.warn-card .kpi-title svg {
+      color: #dc2626;
+      opacity: 1;
     }
     .kpi-main {
       font-size: 20px;
@@ -1044,28 +1058,88 @@
     /* Skeleton Shimmer & Empty State */
     .skeleton-line {
       display: inline-block;
-      height: 14px;
-      width: 75%;
+      height: 13px;
+      width: 78%;
       border-radius: 6px;
       background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.3s infinite linear;
+      vertical-align: middle;
     }
+    .skeleton-line.w-xs { width: 26px; }
+    .skeleton-line.w-sm { width: 46%; }
+    .skeleton-line.w-md { width: 70%; }
+    .skeleton-line.w-lg { width: 92%; }
     @keyframes skeletonShimmer {
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    /* Loading-to-Done Button (#438) */
+    @keyframes btnSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes btnCheckPop {
+      0% { transform: scale(0.55); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      animation: btnSpin 0.75s linear infinite;
+    }
+    .btn-check-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      animation: btnCheckPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .action-btn.is-done {
+      background: #059669 !important;
+      border-color: #059669 !important;
+      color: #ffffff !important;
+    }
+    .ai-btn-send.is-done {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
+    }
+
+    /* Empty State (#440) */
     .empty-state-icon {
       width: 48px;
       height: 48px;
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
       border-radius: 14px;
       background: #e0f2fe;
       color: #0369a1;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+    }
+    .empty-state-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+    .table-empty-state {
+      padding: 26px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .empty-state-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .empty-state-desc {
+      font-size: 12.8px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      max-width: 420px;
     }
 
     /* === DARK MODE (CHẾ ĐỘ TRỰC ĐÊM) === */
@@ -1142,6 +1216,9 @@
       color: #e2e8f0;
       border-color: #334155;
     }
+    html[data-theme="dark"] .kpi-card.warn-card .kpi-title svg {
+      color: #fbbf24;
+    }
     html[data-theme="dark"] .empty-state-icon {
       background: #1e293b;
       color: #38bdf8;
@@ -1155,7 +1232,9 @@
       .nav-sliding-indicator,
       .ai-step-dot,
       .ai-thinking-shimmer,
-      .skeleton-line {
+      .skeleton-line,
+      .btn-spinner,
+      .btn-check-icon {
         transition: none !important;
         animation: none !important;
       }
@@ -1341,7 +1420,7 @@
 
           <div class="search-filters-actions">
             <span id="searchStatusText" style="font-size: 12.5px; color: var(--teal); font-weight: 600;"></span>
-            <button type="button" class="action-btn teal" onclick="loadAllSearchData()">
+            <button type="button" id="btnRefreshSearch" class="action-btn teal" onclick="loadAllSearchData()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
               <span>Làm mới</span>
             </button>
@@ -1390,27 +1469,42 @@
       <!-- Khu vực 2: 5 Thẻ Thống Kê Nhanh (KPI Cards) -->
       <div class="kpi-grid">
         <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL', 'kpiCardCrew')">
-          <div class="kpi-title">👨‍✈️ Đội ngũ thuyền viên</div>
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Đội ngũ thuyền viên</span>
+          </div>
           <div class="kpi-main" id="kpiCrewCount">--</div>
           <div class="kpi-sub" id="kpiCrewSub">Đang tải hồ sơ bằng cấp...</div>
         </div>
         <div class="kpi-card" id="kpiCardShip" onclick="quickFilterCard('HOSO_SHIP', 'ALL', 'kpiCardShip')">
-          <div class="kpi-title">🚤 Hồ sơ phương tiện</div>
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1 .6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M19.38 20A11.6 11.6 0 0 0 21 14l-9-4-9 4c0 2.9.94 5.34 2.81 7.76"/><path d="M19 13V7a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M12 10v4"/><path d="M12 2v3"/></svg>
+            <span>Hồ sơ phương tiện</span>
+          </div>
           <div class="kpi-main" id="kpiShipCount">--</div>
           <div class="kpi-sub" id="kpiShipSub">Đang tải đăng kiểm & thông số...</div>
         </div>
         <div class="kpi-card warn-card" id="kpiCardAlert" onclick="quickFilterCard('ALL', 'ALERT', 'kpiCardAlert')">
-          <div class="kpi-title">⚠️ Cảnh báo hết hạn</div>
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span>Cảnh báo hết hạn</span>
+          </div>
           <div class="kpi-main" id="kpiAlertCount">--</div>
           <div class="kpi-sub" id="kpiAlertSub">Bằng cấp, đăng kiểm & vật tư</div>
         </div>
         <div class="kpi-card" id="kpiCardVattu" onclick="quickFilterCard('VATTU', 'ALL', 'kpiCardVattu')">
-          <div class="kpi-title">🧰 Vật tư đội tàu</div>
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>Vật tư đội tàu</span>
+          </div>
           <div class="kpi-main" id="kpiVattuCount">--</div>
           <div class="kpi-sub" id="kpiVattuSub">Đang tải danh mục P05, P07, P08...</div>
         </div>
         <div class="kpi-card" id="kpiCardVanban" onclick="quickFilterCard('VANBAN', 'ALL', 'kpiCardVanban')">
-          <div class="kpi-title">📚 Văn bản & Quy định</div>
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span>Văn bản & Quy định</span>
+          </div>
           <div class="kpi-main" id="kpiVanbanCount">--</div>
           <div class="kpi-sub" id="kpiVanbanSub">Thông tư, quy chế, điều khoản</div>
         </div>
@@ -1420,15 +1514,18 @@
       <div class="content-body" id="tablesContainer">
         <!-- Thông báo khi không tìm thấy ở cả 4 bảng -->
         <div class="empty-global-box" id="emptyGlobalBox">
-          <div class="empty-state-icon" aria-hidden="true">🔍</div>
-          <div style="font-size: 15px; font-weight: 700; margin-bottom: 6px;">
-            Không tìm thấy dữ liệu nào khớp với từ khóa hoặc bộ lọc đang chọn
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/></svg>
           </div>
-          <div style="font-size: 13px; margin-bottom: 12px;">
-            Bạn có thể thử từ khóa ngắn hơn hoặc bấm nút bên dưới để hiển thị lại toàn bộ dữ liệu.
+          <div class="empty-state-title">
+            Không tìm thấy hồ sơ phù hợp
           </div>
-          <button type="button" class="action-btn teal" onclick="resetAllSearchAndFilters()">
-            <span>↺ Hiển thị lại tất cả dữ liệu</span>
+          <div class="empty-state-desc" style="margin-left:auto; margin-right:auto;">
+            Không có dữ liệu nào khớp với từ khóa hoặc bộ lọc đang chọn. Đặt lại bộ lọc để xem toàn bộ danh sách.
+          </div>
+          <button type="button" class="action-btn teal" onclick="resetAllSearchAndFilters()" style="margin: 0 auto;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Xóa bộ lọc</span>
           </button>
         </div>
 
@@ -1456,7 +1553,11 @@
                 </tr>
               </thead>
               <tbody id="tbodyHosoCrew">
-                <tr><td colspan="9" style="text-align:center; padding:16px;">⏳ Đang tải hồ sơ thuyền viên từ sheet HOSO...</td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1486,7 +1587,11 @@
                 </tr>
               </thead>
               <tbody id="tbodyHosoShip">
-                <tr><td colspan="9" style="text-align:center; padding:16px;">⏳ Đang tải hồ sơ phương tiện từ sheet HOSO...</td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1517,7 +1622,11 @@
                 </tr>
               </thead>
               <tbody id="tbodyVattu">
-                <tr><td colspan="10" style="text-align:center; padding:16px;">⏳ Đang tải dữ liệu từ sheet VATTU...</td></tr>
+                <tr><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -1544,7 +1653,11 @@
                 </tr>
               </thead>
               <tbody id="tbodyVanban">
-                <tr><td colspan="6" style="text-align:center; padding:16px;">⏳ Đang tải dữ liệu từ sheet VANBAN...</td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -2283,21 +2396,85 @@
       }
     }
 
+    var BTN_SPINNER_SVG = '<svg class="btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+    var BTN_CHECK_SVG = '<svg class="btn-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    function setButtonState(btn, state, text) {
+      if (!btn) return;
+      if (!btn.dataset.origHtml) {
+        btn.dataset.origHtml = btn.innerHTML;
+      }
+      if (btn._doneTimer) {
+        clearTimeout(btn._doneTimer);
+        btn._doneTimer = null;
+      }
+      if (state === "loading") {
+        btn.classList.remove("is-done");
+        setButtonState(btn, "loading", "Đang xử lý...");
+        btn.innerHTML = BTN_SPINNER_SVG + "<span>" + escapeHtml(text || "Đang xử lý...") + "</span>";
+      } else if (state === "done") {
+        btn.disabled = false;
+        btn.classList.add("is-done");
+        btn.innerHTML = BTN_CHECK_SVG + "<span>" + escapeHtml(text || "Hoàn tất") + "</span>";
+        btn._doneTimer = setTimeout(function () {
+          btn.classList.remove("is-done");
+          if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+        }, 1900);
+      } else {
+        btn.disabled = false;
+        btn.classList.remove("is-done");
+        if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+      }
+    }
+
+    function renderTableSkeleton(tbId, colCount, rowCount) {
+      var tb = document.getElementById(tbId);
+      if (!tb) return;
+      var widths = ["w-xs", "w-lg", "w-md", "w-sm", "w-lg", "w-md", "w-sm", "w-md", "w-md", "w-sm"];
+      var html = "";
+      for (var r = 0; r < (rowCount || 5); r++) {
+        html += "<tr>";
+        for (var c = 0; c < colCount; c++) {
+          var w = widths[(c + r) % widths.length];
+          if (c === 0 && colCount !== 10) w = "w-xs";
+          html += "<td><span class='skeleton-line " + w + "'></span></td>";
+        }
+        html += "</tr>";
+      }
+      tb.innerHTML = html;
+    }
+
+    function renderTableEmptyState(colspan, title, desc) {
+      return '<tr><td colspan="' + colspan + '" style="padding:0;">' +
+        '<div class="table-empty-state">' +
+          '<div class="empty-state-icon" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/></svg>' +
+          '</div>' +
+          '<div class="empty-state-title">' + escapeHtml(title) + '</div>' +
+          '<div class="empty-state-desc">' + escapeHtml(desc || "Thử thay đổi từ khóa hoặc đặt lại bộ lọc để xem toàn bộ dữ liệu.") + '</div>' +
+          '<button type="button" class="action-btn teal" onclick="resetAllSearchAndFilters()">' +
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>' +
+            '<span>Xóa bộ lọc</span>' +
+          '</button>' +
+        '</div>' +
+      '</td></tr>';
+    }
+
     function loadAllSearchData() {
       if (isLoadingSearchData) return;
       isLoadingSearchData = true;
+      var refreshBtn = document.getElementById("btnRefreshSearch");
+      setButtonState(refreshBtn, "loading", "Đang tải...");
       var statusEl = document.getElementById("searchStatusText");
       if (statusEl) {
         statusEl.style.color = "var(--teal)";
         statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN)...";
       }
       if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0) {
-        ["tbodyHosoCrew", "tbodyHosoShip", "tbodyVattu", "tbodyVanban"].forEach(function (tbId) {
-          var tb = document.getElementById(tbId);
-          if (tb) {
-            tb.innerHTML = "<tr><td colspan='8'><span class='skeleton-line'></span></td></tr><tr><td colspan='8'><span class='skeleton-line' style='width:58%'></span></td></tr>";
-          }
-        });
+        renderTableSkeleton("tbodyHosoCrew", 9, 5);
+        renderTableSkeleton("tbodyHosoShip", 9, 5);
+        renderTableSkeleton("tbodyVattu", 10, 5);
+        renderTableSkeleton("tbodyVanban", 6, 5);
       }
 
       Promise.all([
@@ -2316,8 +2493,15 @@
         updateKpiCards();
         renderAllTables();
 
+        var allFailed = !resArr[0].ok && !resArr[1].ok && !resArr[2].ok;
+        if (allFailed) {
+          setButtonState(refreshBtn, "reset");
+        } else {
+          setButtonState(refreshBtn, "done", "Đã đồng bộ");
+        }
+
         if (statusEl) {
-          if (!resArr[0].ok && !resArr[1].ok && !resArr[2].ok) {
+          if (allFailed) {
             statusEl.style.color = "#dc2626";
             statusEl.textContent = "⚠️ Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).";
           } else {
@@ -2340,6 +2524,8 @@
             }
           }
         }
+      }).catch(function () {
+        setButtonState(refreshBtn, "reset");
       }).finally(function () {
         isLoadingSearchData = false;
       });
@@ -2580,7 +2766,7 @@
       document.getElementById("countHosoCrew").textContent = filteredCrew.length;
       var tbodyCrew = document.getElementById("tbodyHosoCrew");
       if (!filteredCrew.length) {
-        tbodyCrew.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy hồ sơ / bằng cấp thuyền viên phù hợp.</td></tr>';
+        tbodyCrew.innerHTML = renderTableEmptyState(9, "Không tìm thấy hồ sơ / bằng cấp thuyền viên phù hợp");
       } else {
         tbodyCrew.innerHTML = filteredCrew.map(function (item, idx) {
        var isSameCrew = idx > 0 && normalizeVi(item.name) === normalizeVi(filteredCrew[idx - 1].name);
@@ -2613,7 +2799,7 @@
       document.getElementById("countHosoShip").textContent = filteredShip.length;
       var tbodyShip = document.getElementById("tbodyHosoShip");
       if (!filteredShip.length) {
-        tbodyShip.innerHTML = '<tr><td colspan="9" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy hồ sơ phương tiện / cano phù hợp.</td></tr>';
+        tbodyShip.innerHTML = renderTableEmptyState(9, "Không tìm thấy hồ sơ phương tiện / cano phù hợp");
       } else {
         tbodyShip.innerHTML = filteredShip.map(function (item, idx) {
        var prevShip = idx > 0 ? filteredShip[idx - 1] : null;
@@ -2648,7 +2834,7 @@
       document.getElementById("countVattu").textContent = filteredVattu.length;
       var tbodyVattu = document.getElementById("tbodyVattu");
       if (!filteredVattu.length) {
-        tbodyVattu.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:14px; color:#64748b;">Không tìm thấy vật tư phù hợp.</td></tr>';
+        tbodyVattu.innerHTML = renderTableEmptyState(10, "Không tìm thấy vật tư phù hợp");
       } else {
         tbodyVattu.innerHTML = filteredVattu.map(function (item, idx) {
        var isSameCano = idx > 0 && normalizeVi(item.cano) === normalizeVi(filteredVattu[idx - 1].cano);
@@ -2683,7 +2869,7 @@
       document.getElementById("countVanban").textContent = filteredVanban.length;
       var tbodyVanban = document.getElementById("tbodyVanban");
       if (!filteredVanban.length) {
-        tbodyVanban.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:14px; color:#64748b;">Chưa có văn bản / điều khoản khớp bộ lọc.</td></tr>';
+        tbodyVanban.innerHTML = renderTableEmptyState(6, "Không tìm thấy văn bản / điều khoản phù hợp");
       } else {
         tbodyVanban.innerHTML = filteredVanban.map(function (item, idx) {
        var prevVb = idx > 0 ? filteredVanban[idx - 1] : null;
@@ -2888,7 +3074,7 @@
        '<div class="ai-step-item" data-step="1"><span class="ai-step-dot"></span><span>Bước 2/3: Đang đối chiếu vật tư &amp; văn bản quy định...</span></div>' +
        '<div class="ai-step-item" data-step="2"><span class="ai-step-dot"></span><span>Bước 3/3: Đang tổng hợp câu trả lời chi tiết...</span></div>' +
      '</div>';
-   btn.disabled = true;
+   setButtonState(btn, "loading", "Đang xử lý...");
 
    var stepIdx = 0;
    var stepTimer = setInterval(function () {
@@ -2933,6 +3119,7 @@
      return { resp: resp, data: data, modelId: modelId };
    }
 
+   var aiSucceeded = false;
    try {
      var result = await callGeminiModel("gemini-3.5-flash-lite");
      if (result.resp.status === 404) {
@@ -2949,6 +3136,7 @@
          : "Không nhận được nội dung phản hồi từ Gemini.";
        metaEl.textContent = "✅ Trả lời từ " + result.modelId + " • Hỏi: \"" + question + "\"";
        bodyEl.innerHTML = formatAiMarkdownToHtml(answer);
+       aiSucceeded = true;
      }
    } catch (err) {
      metaEl.textContent = err && err.name === "AbortError" ? "⚠️ Quá thời gian chờ (30s)" : "⚠️ Lỗi mạng";
@@ -2956,7 +3144,11 @@
    } finally {
      clearInterval(stepTimer);
      if (abortTimer) clearTimeout(abortTimer);
-     btn.disabled = false;
+     if (aiSucceeded) {
+       setButtonState(btn, "done", "Đã trả lời");
+     } else {
+       setButtonState(btn, "reset");
+     }
    }
  }
 
