@@ -1250,6 +1250,350 @@
         max-width: calc(100vw - 24px);
       }
     }
+
+    /* === LUCIAN UX/UI UPGRADES: NAV INDICATOR, TOAST, KPI BARS, SLIDE-TO-CONFIRM, SKELETON & DARK MODE === */
+    .main-menu-tabs {
+      position: relative;
+    }
+    .nav-sliding-indicator {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 0;
+      width: 0;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.38);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s ease, opacity 0.2s ease;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+    }
+    .menu-tab-btn {
+      position: relative;
+      z-index: 1;
+    }
+    .main-menu-tabs.has-indicator .menu-tab-btn.active {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: #0f172a;
+    }
+
+    .theme-toggle-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .theme-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Upgraded Brush Bar */
+    .brush-btn {
+      border-radius: 999px;
+      padding: 5px 13px;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .brush-btn.active {
+      transform: translateY(-1px);
+    }
+
+    /* Upgraded KPI Cards + Mini Utilization Bar */
+    .cano-stat-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .cano-stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .cano-kpi-bar {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .cano-kpi-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0d9488, #0f4c81);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    /* Upgraded Toast (#435 style) */
+    .toast-popup {
+      padding: 12px 16px 15px;
+      border-radius: 12px;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+    .toast-icon {
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .toast-progress-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: 100%;
+      background: #22c55e;
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+    .toast-popup.warn .toast-progress-bar {
+      background: #f59e0b;
+    }
+    .toast-progress-bar.animating {
+      animation: toastCountdown 4.2s linear forwards;
+    }
+    @keyframes toastCountdown {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+
+    /* Skeleton Loading Shimmer */
+    .skeleton-line {
+      display: inline-block;
+      height: 14px;
+      width: 78%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.3s infinite linear;
+    }
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Slide-to-Confirm Modal */
+    .slide-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 10050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .slide-confirm-backdrop.show {
+      display: flex;
+    }
+    .slide-confirm-card {
+      background: var(--card);
+      color: var(--text);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 22px 22px 20px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      animation: modalPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .slide-confirm-title {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slide-confirm-desc {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .slide-track {
+      position: relative;
+      height: 50px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      background: linear-gradient(90deg, rgba(217, 119, 6, 0.22), rgba(217, 119, 6, 0.45));
+      pointer-events: none;
+    }
+    .slide-track.danger .slide-fill {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.2), rgba(220, 38, 38, 0.45));
+    }
+    .slide-track-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #475569;
+      pointer-events: none;
+      z-index: 1;
+      letter-spacing: 0.2px;
+    }
+    .slide-thumb {
+      position: absolute;
+      left: 4px;
+      top: 4px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #d97706;
+      color: #ffffff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: grab;
+      z-index: 2;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+      padding: 0;
+    }
+    .slide-track.danger .slide-thumb {
+      background: #dc2626;
+    }
+    .slide-thumb:active {
+      cursor: grabbing;
+    }
+    .slide-confirm-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+    }
+    .slide-confirm-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* === DARK MODE (CHẾ ĐỘ TRỰC ĐÊM) === */
+    html[data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --navy: #38bdf8;
+      --warn-bg: #422006;
+      --warn-border: #d97706;
+    }
+    html[data-theme="dark"] body {
+      background: var(--bg);
+      color: var(--text);
+    }
+    html[data-theme="dark"] .top-nav-shell {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+    html[data-theme="dark"] .card {
+      background: var(--card);
+      border-color: var(--border);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dark"] .exec-banner {
+      background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+      border-color: #1e3a8a;
+    }
+    html[data-theme="dark"] .brush-bar,
+    html[data-theme="dark"] .cano-stat-card,
+    html[data-theme="dark"] .zalo-preview-box,
+    html[data-theme="dark"] .het-ngay-bar {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--text);
+    }
+    html[data-theme="dark"] .cano-stat-card .cano-kpi-sub,
+    html[data-theme="dark"] .brush-label {
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .cano-kpi-bar {
+      background: #0f172a;
+    }
+    html[data-theme="dark"] table th {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] table td {
+      background: #111827;
+      color: #e2e8f0;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select,
+    html[data-theme="dark"] .pill-trigger,
+    html[data-theme="dark"] .pill-menu {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .pill-item {
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .pill-item:hover {
+      background: #334155;
+    }
+    html[data-theme="dark"] .slide-track {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .slide-track-label {
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .skeleton-line {
+      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+      background-size: 200% 100%;
+    }
+    html[data-theme="dark"] #loginGate {
+      background: #111827;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-sliding-indicator,
+      .cano-stat-card,
+      .cano-kpi-bar-fill,
+      .toast-popup,
+      .toast-progress-bar,
+      .skeleton-line,
+      .slide-confirm-card {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1284,6 +1628,9 @@
     function unlockPilotApp(userId, existingExpiresAt) {
       document.getElementById("loginGate").style.display = "none";
       document.querySelector(".container").style.display = "block";
+      if (typeof updateNavSlidingIndicator === "function") {
+        requestAnimationFrame(updateNavSlidingIndicator);
+      }
       const userLabel = document.getElementById("currentUserDisplay");
       if (userLabel) userLabel.textContent = userId;
 
@@ -1361,7 +1708,8 @@
   <div class="container">
     <!-- === THANH MENU ĐIỀU HƯỚNG 2 TRANG & TÀI KHOẢN === -->
     <nav class="top-nav-shell no-print" aria-label="Menu chính">
-      <div class="main-menu-tabs">
+      <div class="main-menu-tabs" id="mainMenuTabs">
+        <div class="nav-sliding-indicator" id="navSlidingIndicator" aria-hidden="true"></div>
         <button type="button" class="menu-tab-btn active" data-target="pageLichTruc" onclick="switchMainPage('pageLichTruc')">
           📅 XẾP LỊCH TRỰC
         </button>
@@ -1374,6 +1722,7 @@
       </div>
 
       <div class="auth-user-box">
+        <button type="button" class="theme-toggle-btn" id="btnThemeToggle" onclick="togglePilotTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Tối</button>
         <span>👤 Tài khoản: <strong id="currentUserDisplay">admin</strong></span>
         <button type="button" id="btnLogout" onclick="logoutPilotApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></button>
       </div>
@@ -1606,26 +1955,31 @@
          <h3>🚤 P05-CR (Cam Ranh)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
+         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
        </div>
        <div class="cano-stat-card" id="kpi-P05-TC">
          <h3>🚤 P05-TC (Tân Cảng)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
+         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
        </div>
        <div class="cano-stat-card" id="kpi-P07">
          <h3>🚤 P07-ME (Vân Phong)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
+         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
        </div>
        <div class="cano-stat-card" id="kpi-P08">
          <h3>🚤 P08-ME (Nha Trang)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
+         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
        </div>
        <div class="cano-stat-card" id="kpi-P08-MD">
          <h3>⚡ P08-GE (Máy đèn)</h3>
          <div class="cano-kpi-main">Σ 0:00</div>
          <div class="cano-kpi-sub">Hết ngày: 0:00</div>
+         <div class="cano-kpi-bar"><div class="cano-kpi-bar-fill"></div></div>
        </div>
      </div>
 
@@ -1672,9 +2026,28 @@
   </div>
 
   <!-- Popup thông báo nổi bật -->
-  <div id="toastPopup" class="toast-popup no-print">
+  <div id="toastPopup" class="toast-popup no-print" role="status" aria-live="polite">
+    <span id="toastIcon" class="toast-icon">✅</span>
     <span id="toastMessage"></span>
     <button type="button" class="toast-close" onclick="hideToastPopup()">✕</button>
+    <div id="toastProgressBar" class="toast-progress-bar"></div>
+  </div>
+
+  <!-- Modal Trượt để xác nhận thao tác quan trọng (Slide-to-Confirm) -->
+  <div id="slideConfirmModal" class="slide-confirm-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="slideConfirmTitle">
+    <div class="slide-confirm-card">
+      <h3 class="slide-confirm-title" id="slideConfirmTitle">⚠️ Xác nhận thao tác</h3>
+      <p class="slide-confirm-desc" id="slideConfirmDesc">Kéo thanh trượt sang phải để thực hiện.</p>
+      <div class="slide-track" id="slideConfirmTrack">
+        <div class="slide-fill" id="slideConfirmFill"></div>
+        <span class="slide-track-label" id="slideConfirmLabel">Trượt sang phải để xác nhận →</span>
+        <button type="button" class="slide-thumb" id="slideConfirmThumb" aria-label="Trượt sang phải để xác nhận">➜</button>
+      </div>
+      <div class="slide-confirm-actions">
+        <span class="slide-confirm-hint">Mẹo: Nhấn Enter trên nút mũi tên hoặc kéo sang phải</span>
+        <button type="button" class="secondary" onclick="closeSlideConfirm()">Hủy</button>
+      </div>
+    </div>
   </div>
 
   <!-- Bảng chọn nhanh mã ca (Đổi ca nóng) -->
@@ -1707,6 +2080,9 @@
       if (pageId === "pageGioHD" && gioHdCache.rows.length === 0) {
      loadGioHdFromSheet();
    }
+      if (typeof updateNavSlidingIndicator === "function") {
+        requestAnimationFrame(updateNavSlidingIndicator);
+      }
       try {
         sessionStorage.setItem(ACTIVE_PAGE_KEY, pageId);
         if (history.replaceState) {
@@ -1981,6 +2357,14 @@ function triggerGitHubSyncAction() {
 function loadGioHdFromSheet(isRetryFallback) {
   if (gioHdIsLoading && !isRetryFallback) return;
   gioHdIsLoading = true;
+  var tbodyEl = document.getElementById("gioHdTableBody");
+  if (tbodyEl && gioHdCache.rows.length === 0) {
+    var skelRows = "";
+    for (var s = 0; s < 5; s++) {
+      skelRows += "<tr><td><span class='skeleton-line'></span></td><td><span class='skeleton-line'></span></td><td><span class='skeleton-line'></span></td><td><span class='skeleton-line'></span></td><td><span class='skeleton-line'></span></td><td><span class='skeleton-line'></span></td></tr>";
+    }
+    tbodyEl.innerHTML = skelRows;
+  }
   var statusEl = document.getElementById("gioHdStatusText");
   var sourceSel = document.getElementById("gioHdSourceSelect");
   var source = sourceSel ? sourceSel.value : "json";
@@ -2190,7 +2574,21 @@ function loadGioHdFromSheet(isRetryFallback) {
      var card = document.getElementById(v.elId);
      if (!card) return;
      card.querySelector(".cano-kpi-main").textContent = "Σ " + (row.check[v.key] || "0:00");
-     card.querySelector(".cano-kpi-sub").textContent = "Trong ngày " + row.date + ": " + (row.hd[v.key] || "0:00");
+     var dayStr = row.hd[v.key] || "0:00";
+     card.querySelector(".cano-kpi-sub").textContent = "Trong ngày " + row.date + ": " + dayStr;
+     var barFill = card.querySelector(".cano-kpi-bar-fill");
+     if (barFill) {
+       var mins = typeof parseDurationToMinutes === "function" ? parseDurationToMinutes(dayStr) : 0;
+       var pct = Math.min(100, Math.max(0, Math.round((mins / 480) * 100)));
+       barFill.style.width = pct + "%";
+       if (mins > 480) {
+         barFill.style.background = "linear-gradient(90deg, #dc2626, #f97316)";
+       } else if (mins >= 240) {
+         barFill.style.background = "linear-gradient(90deg, #d97706, #f59e0b)";
+       } else {
+         barFill.style.background = "linear-gradient(90deg, #0d9488, #0f4c81)";
+       }
+     }
    });
 
    renderGioHdTable();
@@ -2381,11 +2779,20 @@ function loadGioHdFromSheet(isRetryFallback) {
 
       var pop = document.getElementById("toastPopup");
       var msgEl = document.getElementById("toastMessage");
+      var iconEl = document.getElementById("toastIcon");
+      var progEl = document.getElementById("toastProgressBar");
       if (!pop || !msgEl) return;
 
       msgEl.textContent = msg;
+      if (iconEl) iconEl.textContent = isWarn ? "⚠️" : "✅";
       pop.classList.toggle("warn", Boolean(isWarn));
       pop.classList.add("show");
+
+      if (progEl) {
+        progEl.classList.remove("animating");
+        void progEl.offsetWidth;
+        progEl.classList.add("animating");
+      }
 
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(hideToastPopup, 4200);
@@ -4329,17 +4736,166 @@ function loadGioHdFromSheet(isRetryFallback) {
     document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
     document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
     document.getElementById("btnResetManual").addEventListener("click", resetManualEdits);
-    document.getElementById("btnPushSheets").addEventListener("click", pushResultToGoogleSheets);
+    document.getElementById("btnPushSheets").addEventListener("click", function() {
+      openSlideConfirm({
+        title: "🚀 Đẩy kết quả vào Google Sheets (SC)",
+        desc: "Thao tác này sẽ ghi đè lịch trực mới lên vùng A12:AF20 của sheet SC. Trượt sang phải để xác nhận đẩy dữ liệu.",
+        label: "Trượt để đẩy vào Google Sheets →",
+        danger: false,
+        onConfirm: pushResultToGoogleSheets
+      });
+    });
     document.getElementById("btnCopy9Rows").addEventListener("click", copyTsv9Rows);
     document.getElementById("btnExportExcel").addEventListener("click", exportResultToExcel);
     document.getElementById("btnSample").addEventListener("click", function() {
-      pushUndoSnapshot();
-      initBlankScData();
-      saveDraftToLocal();
-      renderScGrid();
-      runSchedule();
-      showStatus("🧹 Đã xóa trắng bảng sườn cứng (bấm Hoàn tác nếu cần khôi phục).", false);
+      openSlideConfirm({
+        title: "🧹 Xóa trắng bảng sườn cứng",
+        desc: "Toàn bộ ô trên bảng sườn cứng hiện tại sẽ được xóa trắng (vẫn có thể Hoàn tác bằng Cmd+Z). Trượt sang phải để xác nhận.",
+        label: "Trượt để xóa trắng bảng →",
+        danger: true,
+        onConfirm: function() {
+          pushUndoSnapshot();
+          initBlankScData();
+          saveDraftToLocal();
+          renderScGrid();
+          runSchedule();
+          showStatus("🧹 Đã xóa trắng bảng sườn cứng (bấm Hoàn tác nếu cần khôi phục).", false);
+        }
+      });
     });
+
+    /* === THEME (DARK MODE), SLIDING NAV INDICATOR & SLIDE-TO-CONFIRM === */
+    var THEME_STORAGE_KEY = "pilotboat_theme";
+    function applyPilotTheme(theme) {
+      var isDark = theme === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+      var btn = document.getElementById("btnThemeToggle");
+      if (btn) btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+    }
+    function togglePilotTheme() {
+      var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      var next = cur === "dark" ? "light" : "dark";
+      try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
+      applyPilotTheme(next);
+    }
+    (function initPilotTheme() {
+      var saved = "light";
+      try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "light"; } catch (e) {}
+      applyPilotTheme(saved);
+    })();
+
+    function updateNavSlidingIndicator() {
+      var tabs = document.getElementById("mainMenuTabs");
+      var ind = document.getElementById("navSlidingIndicator");
+      if (!tabs || !ind) return;
+      var activeBtn = tabs.querySelector(".menu-tab-btn.active");
+      if (!activeBtn || activeBtn.offsetWidth === 0) return;
+      tabs.classList.add("has-indicator");
+      ind.style.width = activeBtn.offsetWidth + "px";
+      ind.style.height = activeBtn.offsetHeight + "px";
+      ind.style.transform = "translate(" + activeBtn.offsetLeft + "px, " + activeBtn.offsetTop + "px)";
+      ind.style.opacity = "1";
+    }
+    window.addEventListener("resize", updateNavSlidingIndicator);
+    window.addEventListener("load", function() { setTimeout(updateNavSlidingIndicator, 60); });
+    setTimeout(updateNavSlidingIndicator, 60);
+
+    var slideConfirmAction = null;
+    function openSlideConfirm(opts) {
+      var modal = document.getElementById("slideConfirmModal");
+      var titleEl = document.getElementById("slideConfirmTitle");
+      var descEl = document.getElementById("slideConfirmDesc");
+      var trackEl = document.getElementById("slideConfirmTrack");
+      var labelEl = document.getElementById("slideConfirmLabel");
+      var thumbEl = document.getElementById("slideConfirmThumb");
+      var fillEl = document.getElementById("slideConfirmFill");
+      if (!modal || !trackEl || !thumbEl) {
+        if (opts && typeof opts.onConfirm === "function") opts.onConfirm();
+        return;
+      }
+      slideConfirmAction = opts && typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+      if (titleEl) titleEl.textContent = (opts && opts.title) || "Xác nhận thao tác";
+      if (descEl) descEl.textContent = (opts && opts.desc) || "";
+      if (labelEl) labelEl.textContent = (opts && opts.label) || "Trượt sang phải để xác nhận →";
+      trackEl.classList.toggle("danger", Boolean(opts && opts.danger));
+      thumbEl.style.left = "4px";
+      if (fillEl) fillEl.style.width = "0px";
+      modal.classList.add("show");
+      setTimeout(function() { thumbEl.focus(); }, 30);
+    }
+    function closeSlideConfirm() {
+      var modal = document.getElementById("slideConfirmModal");
+      if (modal) modal.classList.remove("show");
+      slideConfirmAction = null;
+    }
+    (function initSlideConfirm() {
+      var modal = document.getElementById("slideConfirmModal");
+      var track = document.getElementById("slideConfirmTrack");
+      var thumb = document.getElementById("slideConfirmThumb");
+      var fill = document.getElementById("slideConfirmFill");
+      if (!modal || !track || !thumb) return;
+
+      var dragging = false;
+      var startX = 0;
+      var maxDist = 0;
+      var currentLeft = 4;
+
+      function completeSlide() {
+        dragging = false;
+        var fn = slideConfirmAction;
+        closeSlideConfirm();
+        if (typeof fn === "function") fn();
+      }
+      function resetSlide() {
+        dragging = false;
+        thumb.style.transition = "left 0.2s ease";
+        if (fill) fill.style.transition = "width 0.2s ease";
+        thumb.style.left = "4px";
+        if (fill) fill.style.width = "0px";
+        setTimeout(function() {
+          thumb.style.transition = "";
+          if (fill) fill.style.transition = "";
+        }, 210);
+      }
+
+      thumb.addEventListener("pointerdown", function(e) {
+        dragging = true;
+        startX = e.clientX;
+        maxDist = Math.max(40, track.clientWidth - thumb.offsetWidth - 8);
+        currentLeft = 4;
+        thumb.setPointerCapture(e.pointerId);
+      });
+      thumb.addEventListener("pointermove", function(e) {
+        if (!dragging) return;
+        var dx = Math.min(maxDist, Math.max(0, e.clientX - startX));
+        currentLeft = 4 + dx;
+        thumb.style.left = currentLeft + "px";
+        if (fill) fill.style.width = (currentLeft + thumb.offsetWidth / 2) + "px";
+        if (dx >= maxDist * 0.92) {
+          completeSlide();
+        }
+      });
+      thumb.addEventListener("pointerup", function() {
+        if (!dragging) return;
+        resetSlide();
+      });
+      thumb.addEventListener("pointercancel", function() {
+        if (!dragging) return;
+        resetSlide();
+      });
+      thumb.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          completeSlide();
+        }
+      });
+      modal.addEventListener("click", function(e) {
+        if (e.target === modal) closeSlideConfirm();
+      });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && modal.classList.contains("show")) closeSlideConfirm();
+      });
+    })();
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", function() {
