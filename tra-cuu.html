@@ -2410,7 +2410,7 @@
       }
       if (state === "loading") {
         btn.classList.remove("is-done");
-        setButtonState(btn, "loading", "Đang xử lý...");
+        btn.disabled = true;
         btn.innerHTML = BTN_SPINNER_SVG + "<span>" + escapeHtml(text || "Đang xử lý...") + "</span>";
       } else if (state === "done") {
         btn.disabled = false;
