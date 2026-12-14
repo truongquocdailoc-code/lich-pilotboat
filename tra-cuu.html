@@ -2521,10 +2521,11 @@
               if (key) uniqueDocs[key] = true;
             });
             var docCnt = Object.keys(uniqueDocs).length;
-            var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "chưa có tab VANBAN";
+            var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "VANBAN chưa tải được";
             var failedTabs = [];
             if (!resArr[0].ok) failedTabs.push("HOSO");
             if (!resArr[1].ok) failedTabs.push("VATTU");
+            if (!resArr[2].ok) failedTabs.push("VANBAN");
             if (failedTabs.length) {
               statusEl.style.color = "#b45309";
               statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.vattu.length + " vật tư • " + vbNote;
@@ -2534,8 +2535,13 @@
             }
           }
         }
-      }).catch(function () {
+      }).catch(function (err) {
         setButtonState(refreshBtn, "reset");
+        if (statusEl) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = "⚠️ Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.";
+        }
+        console.error("Không thể xử lý dữ liệu tra cứu từ Google Sheets:", err);
       }).finally(function () {
         isLoadingSearchData = false;
       });
