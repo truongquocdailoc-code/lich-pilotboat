@@ -1588,7 +1588,6 @@
                 <tr>
                   <th style="width: 44px; text-align: center;">STT</th>
                   <th style="width: 95px;">Tên cano</th>
-                  <th style="width: 112px; text-align: center;">Năm đóng / KV</th>
                   <th style="min-width: 165px;">Loại phương tiện</th>
                   <th style="min-width: 145px;">Cấp phương tiện</th>
                   <th style="min-width: 225px;">Thông tin kỹ thuật / Giấy tờ</th>
@@ -1598,11 +1597,11 @@
                 </tr>
               </thead>
               <tbody id="tbodyHosoShip">
-                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
-                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
-                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
-                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
-                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-sm"></span></td></tr>
               </tbody>
             </table>
           </div>
@@ -2483,7 +2482,7 @@
       }
       if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0) {
         renderTableSkeleton("tbodyHosoCrew", 9, 5);
-        renderTableSkeleton("tbodyHosoShip", 9, 5);
+        renderTableSkeleton("tbodyHosoShip", 8, 5);
         renderTableSkeleton("tbodyVattu", 10, 5);
         renderTableSkeleton("tbodyVanban", 6, 5);
       }
@@ -2818,16 +2817,14 @@
       document.getElementById("countHosoShip").textContent = filteredShip.length;
       var tbodyShip = document.getElementById("tbodyHosoShip");
       if (!filteredShip.length) {
-        tbodyShip.innerHTML = renderTableEmptyState(9, "Không tìm thấy hồ sơ phương tiện / cano phù hợp");
+        tbodyShip.innerHTML = renderTableEmptyState(8, "Không tìm thấy hồ sơ phương tiện / cano phù hợp");
       } else {
         tbodyShip.innerHTML = filteredShip.map(function (item, idx) {
        var prevShip = idx > 0 ? filteredShip[idx - 1] : null;
        var isSameShip = prevShip && normalizeVi(item.shipName) === normalizeVi(prevShip.shipName);
-       var isSameYearArea = isSameShip && normalizeVi(item.yearArea) === normalizeVi(prevShip.yearArea);
        return "<tr>" +
          "<td class='center-cell'>" + (idx + 1) + "</td>" +
          "<td class='nowrap-cell'>" + (isSameShip ? "" : "<span class='badge badge-ship'>" + highlightText(item.shipName, rawKw) + "</span>") + "</td>" +
-         "<td class='nowrap-cell center-cell'>" + (isSameYearArea ? "" : highlightText(item.yearArea, rawKw)) + "</td>" +
          "<td>" + highlightText(item.vehicleType, rawKw) + "</td>" +
          "<td>" + highlightText(item.vehicleClass, rawKw) + "</td>" +
          "<td><b>" + highlightText(item.techTitle, rawKw) + "</b></td>" +
