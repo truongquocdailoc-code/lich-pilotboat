@@ -530,15 +530,20 @@
       font-weight: 700;
     }
 
-    tr.summary-row td.vp-boost {
-      background: #b6d7a8 !important;
-      color: #000000 !important;
-    }
-
     tr.summary-row td.alert-bad {
       background: #f4cccc !important;
       color: #990000 !important;
       font-weight: 700 !important;
+    }
+
+    tr.summary-row.summary-alert-row td {
+      color: #990000 !important;
+      font-weight: 700 !important;
+    }
+
+    .report-alert-number {
+      color: #990000;
+      font-weight: 700;
     }
 
     /* =========================================================
@@ -551,7 +556,7 @@
       color: #000000 !important;
       font-weight: 400 !important;
     }
-    .cell-VP { background: #ffffff !important; color: #cc0000 !important; font-weight: 400; }
+    .cell-VP { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
     .cell-NG { background: #9fc5e8 !important; color: #000000 !important; font-weight: 400; }
     .cell-H  { background: #b6d7a8 !important; color: #000000 !important; font-weight: 400; }
     .cell-V  { background: #f6b26b !important; color: #000000 !important; font-weight: 400; }
@@ -2881,6 +2886,17 @@ function loadGioHdFromSheet(isRetryFallback) {
         .replace(/'/g, "&#39;");
     }
 
+    function formatScheduleReport(reportText) {
+      return String(reportText || "").split("\n").map(function(line) {
+        var isDiscrepancy = /^\s*\+\s+\[\?\]/.test(line) &&
+          /(kẹt|sai số lượng|thiếu định biên|liên tiếp)/i.test(line);
+        var safeLine = escapeHtml(line);
+        return isDiscrepancy
+          ? safeLine.replace(/\b\d+\b/g, '<span class="report-alert-number">$&</span>')
+          : safeLine;
+      }).join("\n");
+    }
+
     
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
     const STORAGE_KEY = "pilotboat_offline_sc_v1";
@@ -4146,16 +4162,16 @@ function loadGioHdFromSheet(isRetryFallback) {
         { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function(v) { return v < 1; } },
         { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
         { label: "Máy trực VP", arr: c6, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
-        { label: "Số người trực VP", arr: c7, total: boostVpDays, boostCheck: function(v) { return v >= 3; }, badCheck: function(v) { return v < 2; } }
+        { label: "Số người trực VP", arr: c7, total: boostVpDays, badCheck: function(v) { return v !== 2; } }
       ];
 
       summaryDefs.forEach(function(def, sIdx) {
-        var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "");
+        var hasBadValue = def.badCheck && def.arr.some(def.badCheck);
+        var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "") + (hasBadValue ? " summary-alert-row" : "");
         html += '<tr class="' + rCls + '"><td>' + def.label + "</td>";
         def.arr.forEach(function(val) {
           var cellCls = "";
           if (def.badCheck && def.badCheck(val)) cellCls = ' class="alert-bad"';
-          else if (def.boostCheck && def.boostCheck(val)) cellCls = ' class="vp-boost"';
           else if (def.vpRed) cellCls = ' class="cell-VP"';
           html += "<td" + cellCls + ">" + val + "</td>";
         });
@@ -4168,7 +4184,7 @@ function loadGioHdFromSheet(isRetryFallback) {
 
       var container = document.getElementById("tableContainer");
       container.innerHTML = html;
-      document.getElementById("reportBox").textContent = reportText;
+      document.getElementById("reportBox").innerHTML = formatScheduleReport(reportText);
 
       container.querySelectorAll("td.res-editable").forEach(function(td) {
         td.addEventListener("click", function(e) {
@@ -4377,7 +4393,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       }
       var map = {
         "CR": { bg: "FFFFFF00", fg: "FFCC0000" },
-        "VP": { bg: "FFFFFFFF", fg: "FFCC0000" },
+        "VP": { bg: "FFFFFFFF", fg: "FF000000" },
         "NG": { bg: "FF9FC5E8", fg: "FF000000" },
         "H":  { bg: "FFB6D7A8", fg: "FF000000" },
         "V":  { bg: "FFF6B26B", fg: "FF000000" },
@@ -4563,10 +4579,11 @@ function loadGioHdFromSheet(isRetryFallback) {
           { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function(v) { return v < 1; } },
           { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
           { label: "Máy trực VP", arr: c6, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
-          { label: "Số người trực VP", arr: c7, total: boostVpDays, boostCheck: function(v) { return v >= 3; }, badCheck: function(v) { return v < 2; } }
+          { label: "Số người trực VP", arr: c7, total: boostVpDays, badCheck: function(v) { return v !== 2; } }
         ];
 
         summaryDefs.forEach(function(def, sIdx) {
+          var hasBadValue = def.badCheck && def.arr.some(def.badCheck);
           var sVals = [def.label].concat(def.arr, [def.total]);
           var sRow = ws.addRow(sVals);
           sRow.height = 21;
@@ -4575,7 +4592,7 @@ function loadGioHdFromSheet(isRetryFallback) {
 
           var lblCell = sRow.getCell(1);
           lblCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
-          lblCell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF000000" } };
+          lblCell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: hasBadValue ? "FF990000" : "FF000000" } };
           lblCell.alignment = { horizontal: "left", vertical: "middle" };
           lblCell.border = { top: topBdr, bottom: thinBorder, left: thinBorder, right: thinBorder };
 
@@ -4584,11 +4601,10 @@ function loadGioHdFromSheet(isRetryFallback) {
             var bg = "FFFFFFFF", fg = "FF000000", isBold = false;
             if (def.badCheck && def.badCheck(val)) {
               bg = "FFF4CCCC"; fg = "FF990000"; isBold = true;
-            } else if (def.boostCheck && def.boostCheck(val)) {
-              bg = "FFB6D7A8"; fg = "FF000000";
             } else if (def.vpRed) {
-              bg = "FFFFFFFF"; fg = "FFCC0000";
+              bg = "FFFFFFFF"; fg = "FF000000";
             }
+            if (hasBadValue) { fg = "FF990000"; isBold = true; }
             cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
             cell.font = { name: "Arial", size: 9.5, bold: isBold, color: { argb: fg } };
             cell.alignment = { horizontal: "center", vertical: "middle" };
@@ -4597,7 +4613,7 @@ function loadGioHdFromSheet(isRetryFallback) {
 
           var totCell = sRow.getCell(1 + numDays + 1);
           totCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } };
-          totCell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF000000" } };
+          totCell.font = { name: "Arial", size: 9.5, bold: true, color: { argb: hasBadValue ? "FF990000" : "FF000000" } };
           totCell.alignment = { horizontal: "center", vertical: "middle" };
           totCell.border = { top: topBdr, bottom: thinBorder, left: thickBlack, right: thinBorder };
         });
