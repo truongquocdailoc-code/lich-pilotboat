@@ -2889,8 +2889,15 @@ function loadGioHdFromSheet(isRetryFallback) {
     }
 
     function formatScheduleReport(reportText) {
+      var inSafetyCheckSection = false;
       return String(reportText || "").split("\n").map(function(line) {
-        var isDiscrepancy = /^\s*\+\s+\[\?\]/.test(line);
+        if (/^1\.\s*Kiểm tra chéo an toàn định biên/.test(line)) {
+          inSafetyCheckSection = true;
+        }
+        if (inSafetyCheckSection && /^2\.\s*Thống kê công trực chính/.test(line)) {
+          inSafetyCheckSection = false;
+        }
+        var isDiscrepancy = inSafetyCheckSection && String(line).trim().length > 0;
         var safeLine = escapeHtml(line);
         if (!isDiscrepancy) return safeLine;
         var highlightedNumbers = safeLine.replace(/\b\d+\b/g, '<span class="report-alert-number">$&</span>');
@@ -4158,7 +4165,7 @@ function loadGioHdFromSheet(isRetryFallback) {
 
       var summaryDefs = [
         { label: "Trực CANO NT", arr: c1, total: "", badCheck: function(v) { return v !== 1; } },
-        { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function(v) { return v < 2; } },
+        { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function(v) { return v < 3; } },
         { label: "Capt làm NT", arr: c3, total: "", badCheck: function(v) { return v < 1; } },
         { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function(v) { return v < 1; } },
         { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
@@ -4574,7 +4581,7 @@ function loadGioHdFromSheet(isRetryFallback) {
 
         var summaryDefs = [
           { label: "Trực CANO NT", arr: c1, total: "", badCheck: function(v) { return v !== 1; } },
-          { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function(v) { return v < 2; } },
+          { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function(v) { return v < 3; } },
           { label: "Capt làm NT", arr: c3, total: "", badCheck: function(v) { return v < 1; } },
           { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function(v) { return v < 1; } },
           { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function(v) { return v !== "VP"; } },
