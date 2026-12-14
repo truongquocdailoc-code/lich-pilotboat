@@ -56,6 +56,8 @@
       --success: #15803d;
       --warn-bg: #fffbeb;
       --warn-border: #f59e0b;
+      --report-text: #1e293b;
+      --report-alert: #b91c1c;
     }
 
     * {
@@ -544,7 +546,7 @@
 
     .report-alert-line,
     .report-alert-number {
-      color: #cc0000;
+      color: var(--report-alert);
       font-weight: 700;
     }
 
@@ -603,7 +605,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12.5px;
       margin: 12px 0 0;
-      color: #1e293b;
+      color: var(--report-text);
     }
 
     .status-ok {
@@ -1583,8 +1585,10 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --navy: #38bdf8;
-      --warn-bg: #422006;
+      --warn-bg: #291d0e;
       --warn-border: #d97706;
+      --report-text: #f8fafc;
+      --report-alert: #fca5a5;
     }
     html[data-theme="dark"] body {
       background: var(--bg);
@@ -2897,7 +2901,7 @@ function loadGioHdFromSheet(isRetryFallback) {
         if (inSafetyCheckSection && /^2\.\s*Thống kê công trực chính/.test(line)) {
           inSafetyCheckSection = false;
         }
-        var isDiscrepancy = inSafetyCheckSection && String(line).trim().length > 0;
+        var isDiscrepancy = inSafetyCheckSection && /^\s*\+\s+/.test(line);
         var safeLine = escapeHtml(line);
         if (!isDiscrepancy) return safeLine;
         var highlightedNumbers = safeLine.replace(/\b\d+\b/g, '<span class="report-alert-number">$&</span>');
