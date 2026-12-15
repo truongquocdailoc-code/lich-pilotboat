@@ -1058,15 +1058,18 @@
       display: none;
     }
     #loginGate {
-      max-width: 400px;
-      margin: 80px auto;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 28px 24px;
-      box-shadow: 0 10px 28px rgba(27, 54, 93, 0.15);
-      border-top: 6px solid #1b365d;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  overflow-y: auto;
+  background: linear-gradient(135deg, #0f172a 0%, #1b365d 100%);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
     #loginGate h2 {
       margin: 0 0 8px 0;
       color: #1b365d;
@@ -1280,10 +1283,8 @@
         gap: 8px;
       }
       #loginGate {
-        margin: 20px auto;
-        padding: 20px 16px;
-        max-width: calc(100vw - 16px);
-      }
+  padding: 16px 12px;
+}
       .pill-menu {
         max-width: calc(100vw - 24px);
       }
@@ -1694,6 +1695,7 @@
     }
 
     .app-shell {
+      display: none;
       display: flex;
       min-height: 100vh;
       width: 100%;
