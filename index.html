@@ -1609,7 +1609,7 @@
       --report-alert: #fca5a5;
     }
     html[data-theme="dark"] body {
-      background: #1b365d;
+      background: var(--shell-bg);
       color: var(--text);
     }
     html[data-theme="dark"] .top-nav-shell {
@@ -2084,7 +2084,7 @@
       document.getElementById("loginPass").value = "";
       document.getElementById("loginErrorMsg").style.display = "none";
       document.querySelector(".app-shell").style.display = "none";
-      document.getElementById("loginGate").style.display = "block";
+      document.getElementById("loginGate").style.display = "flex";
     }
 
     document.getElementById("pilotLoginForm").addEventListener("submit", function (e) {
@@ -2211,8 +2211,8 @@
           </div>
 
           <h1>1. Bảng Sườn Cứng</h1>
-          <div style="width: 100%; background: #fef9c3; border: 1px solid #facc15; color: #1e293b; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">
-            - <strong>Giải thích:</strong> sườn cứng là xếp lịch chủ động cho thuyền viên như lịch CT,P,B,NG,...
+          <div style="width: 100%; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--report-text); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;">
+            - <strong>Giải thích:</strong> sườn cứng là xếp lịch chủ động cho thuyền viên như lịch CT, P, B, NG,...
           </div>
           <div class="toolbar">
             <label>
