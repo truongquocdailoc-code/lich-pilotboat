@@ -26,6 +26,8 @@
       --teal: #0f766e;
       --accent: #f59e0b;
       --bg: #eef3f9;
+      --content-bg: #f1f5f9;
+      --shell-bg: #1b365d;
       --card: #ffffff;
       --border: #cbd5e1;
       --text: #0f172a;
@@ -1157,6 +1159,8 @@
     /* === DARK MODE (CHẾ ĐỘ TRỰC ĐÊM) === */
     html[data-theme="dark"] {
       --bg: #0b1120;
+      --content-bg: #0f172a;
+      --shell-bg: #0f172a;
       --card: #111827;
       --border: #334155;
       --text: #f1f5f9;
@@ -1255,10 +1259,10 @@
     #mainAppContainer {
       max-width: none;
       margin: 0 0 0 232px;
+      background: var(--shell-bg);
     }
 
     .top-nav-shell {
-      --sidebar-bg: #1b365d;
       position: fixed;
       inset: 0 auto 0 0;
       z-index: 1000;
@@ -1273,10 +1277,10 @@
       max-height: 100vh;
       margin: 0;
       padding: 22px 12px 16px;
-      overflow-y: auto;
-      border-radius: 0 16px 16px 0;
-      background: #1b365d;
-      box-shadow: 4px 0 18px rgba(15, 23, 42, 0.18);
+      overflow: visible;
+      border-radius: 0;
+      background: var(--shell-bg);
+      box-shadow: none;
     }
 
     .sidebar-user-profile {
@@ -1330,7 +1334,8 @@
       flex-wrap: nowrap;
       align-items: stretch;
       gap: 7px;
-      width: 100%;
+      width: calc(100% + 24px);
+      margin-left: -12px;
     }
 
     .top-nav-shell .nav-sliding-indicator {
@@ -1338,8 +1343,9 @@
     }
 
     .top-nav-shell .menu-tab-btn {
-      width: calc(100% + 12px);
+      width: calc(100% - 14px);
       min-height: 48px;
+      margin-left: 14px;
       justify-content: flex-start;
       padding: 10px 12px;
       border: 1px solid transparent;
@@ -1360,14 +1366,16 @@
     .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
     .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
       z-index: 2;
-      margin-right: -12px;
+      width: calc(100% - 14px);
+      margin-left: 14px;
       border-color: transparent;
       border-left-color: #f59e0b;
-      border-radius: 14px 0 0 14px;
-      background: var(--card);
+      border-radius: 26px 0 0 26px;
+      background: var(--content-bg);
       box-shadow: none;
       color: #1b365d;
       font-weight: 700;
+      padding: 13px 20px;
       position: relative;
     }
 
@@ -1377,20 +1385,22 @@
       position: absolute;
       right: 0;
       z-index: 2;
-      width: 28px;
-      height: 28px;
-      background: var(--sidebar-bg);
+      width: 24px;
+      height: 24px;
+      background: transparent;
       pointer-events: none;
     }
 
     .top-nav-shell .menu-tab-btn.active::before {
-      top: 0;
-      clip-path: circle(14px at 100% 0);
+      top: -24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 10px 10px 0 10px var(--content-bg);
     }
 
     .top-nav-shell .menu-tab-btn.active::after {
-      bottom: 0;
-      clip-path: circle(14px at 100% 100%);
+      bottom: -24px;
+      border-top-right-radius: 24px;
+      box-shadow: 10px -10px 0 10px var(--content-bg);
     }
 
     .top-nav-shell .auth-user-box {
@@ -1418,13 +1428,12 @@
       min-height: calc(100vh - 32px);
       padding: 14px;
       border-radius: 16px;
-      background: var(--card);
+      background: var(--content-bg);
       box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
     }
 
     html[data-theme="dark"] .top-nav-shell {
-      --sidebar-bg: #0f172a;
-      background: #0f172a;
+      background: var(--shell-bg);
       border: 0;
     }
     html[data-theme="dark"] .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
@@ -1466,6 +1475,8 @@
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
         gap: 6px;
+        width: 100%;
+        margin-left: 0;
       }
 
       .top-nav-shell .menu-tab-btn {
@@ -1481,13 +1492,16 @@
 
       .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
       .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
+        width: 100%;
+        margin-left: 0;
         margin-right: 0;
         border-color: transparent;
         border-left: 4px solid #f59e0b;
         border-radius: 14px;
-        background: var(--card);
+        background: var(--content-bg);
         color: #1b365d;
         box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+        padding: 8px 10px;
       }
 
       .top-nav-shell .menu-tab-btn.active::before,
