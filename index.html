@@ -1070,6 +1070,14 @@
   background: linear-gradient(135deg, #0f172a 0%, #1b365d 100%);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
+.login-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 380px;
+  border-radius: 14px;
+  padding: 26px 24px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+}
     #loginGate h2 {
       margin: 0 0 8px 0;
       color: #1b365d;
@@ -2009,6 +2017,7 @@
 <body>
   <!-- === CỔNG ĐĂNG NHẬP HỆ THỐNG === -->
   <div id="loginGate">
+    <div class="login-card">
     <h2>⚓ Đăng Nhập Pilotboat</h2>
     <p>Nhập ID và Mật khẩu được cấp để vào hệ thống điều phối.</p>
     <form id="pilotLoginForm">
@@ -2023,6 +2032,7 @@
       <button type="submit" id="btnLoginSubmit">Đăng nhập</button>
       <div id="loginErrorMsg">⛔ Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.</div>
     </form>
+    </div>
   </div>
 
   <script>
