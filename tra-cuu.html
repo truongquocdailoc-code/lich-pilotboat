@@ -157,28 +157,9 @@
     }
 
     .menu-tab-btn:hover:not(.active) {
-  background: rgba(255, 255, 255, 0.14) !important;
-  color: #ffffff !important;
-}
-
-.sidebar-theme-mini {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #f8fafc !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.sidebar-theme-mini:hover {
-  background: rgba(255, 255, 255, 0.22) !important;
-}
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
 
     .menu-tab-btn.active {
       background: #f59e0b;
@@ -1184,7 +1165,7 @@
     html[data-theme="dark"] {
       --bg: #0b1120;
       --content-bg: #0f172a;
-      --shell-bg: #132644;
+      --shell-bg: #0f172a;
       --card: #111827;
       --border: #334155;
       --text: #f1f5f9;
@@ -1617,8 +1598,6 @@
         <div class="sidebar-user-meta">
           <span class="sidebar-user-label">Đang đăng nhập</span>
           <strong id="currentUserDisplay">admin</strong>
-          <button type="button" class="theme-toggle-btn" id="btnThemeToggle" onclick="togglePilotTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Tối</button>
-        <button type="button" id="btnLogout" onclick="logoutPilotApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></button>
         </div>
       </div>
       <nav class="main-menu-tabs" id="mainMenuTabs" aria-label="Menu chính">
@@ -1635,7 +1614,11 @@
       </nav>
 
       <div class="auth-user-box sidebar-bottom-fill">
-        
+        <button type="button" class="theme-toggle-btn" id="btnThemeToggle" onclick="togglePilotTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Tối</button>
+        <button type="button" id="btnLogout" onclick="logoutPilotApp()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Đăng xuất</span>
+        </button>
       </div>
     </aside>
 
