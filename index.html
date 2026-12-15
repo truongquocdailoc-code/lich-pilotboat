@@ -36,8 +36,11 @@
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
     html {
-  overflow-y: scroll;
-}
+      margin: 0;
+      padding: 0;
+      overflow-y: scroll;
+      background: #1b365d;
+    }
     html[data-init-tab="gio-hd"] #pageLichTruc { display: none !important; }
     html[data-init-tab="gio-hd"] #pageGioHD { display: block !important; }
     :root {
@@ -68,9 +71,9 @@
 
     body {
       margin: 0;
-      padding: 16px;
+      padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
+      background: #1b365d;
       color: var(--text);
       line-height: 1.45;
     }
@@ -81,7 +84,7 @@
     }
 
     /* === THANH MENU CHÍNH ĐIỀU HƯỚNG 2 TRANG === */
-    .top-nav-shell {
+    .top-nav-shell.sidebar {
       view-transition-name: pilot-top-nav;
       display: flex;
       flex-wrap: wrap;
@@ -1597,7 +1600,7 @@
       --report-alert: #fca5a5;
     }
     html[data-theme="dark"] body {
-      background: var(--bg);
+      background: #1b365d;
       color: var(--text);
     }
     html[data-theme="dark"] .top-nav-shell {
@@ -1691,14 +1694,17 @@
     }
 
     .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
       max-width: none;
-      margin: 0 0 0 232px;
-      background: var(--shell-bg);
+      margin: 0;
+      padding: 0;
+      gap: 0;
+      background: #1b365d;
     }
 
-    .top-nav-shell {
-      position: fixed;
-      inset: 0 auto 0 0;
+    .top-nav-shell.sidebar {
       z-index: 1000;
       display: flex;
       flex-direction: column;
@@ -1706,24 +1712,25 @@
       align-items: stretch;
       justify-content: flex-start;
       gap: 0;
-      width: 248px;
-      height: 100vh;
-      max-height: 100vh;
+      flex: 0 0 240px;
+      width: 240px;
+      min-height: 100vh;
       margin: 0;
-      padding: 22px 12px 16px;
-      overflow: visible;
+      padding: 0;
+      border: none;
       border-radius: 0;
-      background: var(--shell-bg);
+      background: var(--content-bg);
       box-shadow: none;
     }
 
-    .sidebar-user-profile {
+    .sidebar-user-box {
       display: flex;
       align-items: center;
       gap: 11px;
-      margin-bottom: 20px;
-      padding: 8px 8px 18px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      margin: 0;
+      padding: 20px 18px;
+      border: none;
+      background: #1b365d;
     }
 
     .sidebar-avatar {
@@ -1768,8 +1775,8 @@
       flex-wrap: nowrap;
       align-items: stretch;
       gap: 0;
-      width: calc(100% + 24px);
-      margin-left: -12px;
+      width: 100%;
+      margin: 0;
       background: var(--content-bg);
     }
 
@@ -1783,9 +1790,7 @@
       margin: 0;
       justify-content: flex-start;
       padding: 10px 12px;
-      border: 1px solid transparent;
-      border-right: none;
-      border-left: 4px solid transparent;
+      border: none;
       border-radius: 0;
       background: #1b365d;
       color: #e2e8f0;
@@ -1806,8 +1811,7 @@
       margin: 0;
       margin-right: 0;
       border-color: transparent;
-      border-left-color: #f59e0b;
-      border-right: none;
+      border: none;
       border-radius: 0;
       background: var(--content-bg);
       box-shadow: none;
@@ -1816,14 +1820,14 @@
       padding: 13px 20px;
     }
 
-    @media (min-width: 901px) {
-      .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
-        border-bottom-right-radius: 20px;
-      }
+    .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
+    .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
+      border-bottom-right-radius: 22px;
+    }
 
-      .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn {
-        border-top-right-radius: 20px;
-      }
+    .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn,
+    .top-nav-shell .main-menu-tabs:has(> .menu-tab-btn.active:last-of-type) + .sidebar-bottom-fill {
+      border-top-right-radius: 22px;
     }
 
     .top-nav-shell .auth-user-box {
@@ -1832,9 +1836,15 @@
       align-items: stretch;
       gap: 8px;
       width: 100%;
-      margin-top: auto;
-      padding-top: 16px;
-      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      margin: 0;
+      padding: 16px 14px;
+      border: none;
+      background: #1b365d;
+    }
+
+    .top-nav-shell .sidebar-bottom-fill {
+      flex: 1;
+      justify-content: flex-end;
     }
 
     .top-nav-shell .theme-toggle-btn,
@@ -1847,17 +1857,27 @@
     }
 
     .app-content {
+      position: relative;
+      top: 0;
+      flex: 1;
       min-width: 0;
-      min-height: calc(100vh - 32px);
+      min-height: 100vh;
+      margin: 0;
       padding: 14px;
-      border-radius: 16px;
+      border: none;
+      border-radius: 24px 0 0 24px;
       background: var(--content-bg);
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+      box-shadow: none;
     }
 
     html[data-theme="dark"] .top-nav-shell {
-      background: var(--shell-bg);
+      background: #0f172a;
       border: 0;
+    }
+    html[data-theme="dark"] .top-nav-shell .sidebar-user-box,
+    html[data-theme="dark"] .top-nav-shell .auth-user-box,
+    html[data-theme="dark"] .top-nav-shell .menu-tab-btn {
+      background: #0f172a;
     }
     html[data-theme="dark"] .top-nav-shell .menu-tab-btn:not(.active) {
       background: var(--shell-bg);
@@ -1875,28 +1895,24 @@
 
     @media (max-width: 900px) {
       body {
-        padding: 8px;
+        padding: 0;
       }
 
       .app-shell {
-        margin: 0;
+        flex-direction: column;
+        min-height: 0;
       }
 
-      .top-nav-shell {
-        position: relative;
-        inset: auto;
+      .top-nav-shell.sidebar {
         width: 100%;
-        height: auto;
-        max-height: none;
-        margin: 0 0 12px;
-        padding: 12px;
-        overflow: visible;
+        min-height: 0;
+        flex-basis: auto;
+        margin: 0;
         border-radius: 12px;
       }
 
-      .sidebar-user-profile {
-        margin-bottom: 12px;
-        padding: 2px 2px 12px;
+      .sidebar-user-box {
+        padding: 12px 14px;
       }
 
       .top-nav-shell .main-menu-tabs {
@@ -1904,7 +1920,8 @@
         grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
         gap: 6px;
         width: 100%;
-        margin-left: 0;
+        margin: 0;
+        padding: 0 8px;
       }
 
       .top-nav-shell .menu-tab-btn {
@@ -1913,9 +1930,8 @@
         min-height: 44px;
         margin: 0;
         justify-content: flex-start;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-right: none;
-        border-radius: 9px;
+        border: none;
+        border-radius: 0;
         padding: 8px 10px;
       }
 
@@ -1925,8 +1941,7 @@
         margin-left: 0;
         margin-right: 0;
         border-color: transparent;
-        border-left: 4px solid #f59e0b;
-        border-right: none;
+        border: none;
         border-radius: 0;
         background: var(--content-bg);
         color: #1b365d;
@@ -1940,8 +1955,9 @@
         align-items: center;
         justify-content: flex-end;
         width: auto;
-        margin-top: 12px;
-        padding-top: 12px;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 10px 12px;
       }
 
       .top-nav-shell .theme-toggle-btn,
@@ -1952,6 +1968,7 @@
       }
 
       .app-content {
+        flex: 1;
         min-height: 0;
         padding: 8px;
         border-radius: 12px;
@@ -2014,7 +2031,7 @@
 
     function unlockPilotApp(userId, existingExpiresAt) {
       document.getElementById("loginGate").style.display = "none";
-      document.querySelector(".container").style.display = "block";
+      document.querySelector(".app-shell").style.display = "flex";
       if (typeof updateNavSlidingIndicator === "function") {
         requestAnimationFrame(updateNavSlidingIndicator);
       }
@@ -2050,7 +2067,7 @@
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
       document.getElementById("loginErrorMsg").style.display = "none";
-      document.querySelector(".container").style.display = "none";
+      document.querySelector(".app-shell").style.display = "none";
       document.getElementById("loginGate").style.display = "block";
     }
 
@@ -2094,8 +2111,8 @@
 
   <div class="container app-shell">
     <!-- === THANH MENU ĐIỀU HƯỚNG 2 TRANG & TÀI KHOẢN === -->
-    <aside class="top-nav-shell no-print">
-      <div class="sidebar-user-profile">
+    <aside class="top-nav-shell sidebar no-print">
+      <div class="sidebar-user-box">
         <span class="sidebar-avatar" aria-hidden="true">⚓</span>
         <div class="sidebar-user-meta">
           <span class="sidebar-user-label">Đang đăng nhập</span>
@@ -2115,7 +2132,7 @@
 </button>
       </nav>
 
-      <div class="auth-user-box">
+      <div class="auth-user-box sidebar-bottom-fill">
         <button type="button" class="theme-toggle-btn" id="btnThemeToggle" onclick="togglePilotTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Tối</button>
         <button type="button" id="btnLogout" onclick="logoutPilotApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></button>
       </div>
