@@ -1259,7 +1259,7 @@
     #mainAppContainer {
       max-width: none;
       margin: 0 0 0 232px;
-      background: var(--shell-bg);
+      background: #1b365d;
     }
 
     .top-nav-shell {
@@ -1424,6 +1424,12 @@
     html[data-theme="dark"] .top-nav-shell {
       background: var(--shell-bg);
       border: 0;
+    }
+    html[data-theme="dark"] .top-nav-shell .menu-tab-btn:not(.active) {
+      background: var(--shell-bg);
+    }
+    html[data-theme="dark"] .top-nav-shell .menu-tab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.12);
     }
     html[data-theme="dark"] .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
     html[data-theme="dark"] .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
