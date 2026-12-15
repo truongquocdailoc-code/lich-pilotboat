@@ -1683,6 +1683,257 @@
         animation: none !important;
       }
     }
+
+    .app-shell {
+      max-width: none;
+      margin: 0 0 0 232px;
+    }
+
+    .top-nav-shell {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      width: 248px;
+      height: 100vh;
+      max-height: 100vh;
+      margin: 0;
+      padding: 22px 12px 16px;
+      overflow-y: auto;
+      border-radius: 0 16px 16px 0;
+      background: #1b365d;
+      box-shadow: 4px 0 18px rgba(15, 23, 42, 0.18);
+    }
+
+    .sidebar-user-profile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 20px;
+      padding: 8px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-avatar {
+      display: grid;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 21px;
+    }
+
+    .sidebar-user-meta {
+      min-width: 0;
+    }
+
+    .sidebar-user-label {
+      display: block;
+      margin-bottom: 2px;
+      color: #cbd5e1;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-user-meta strong {
+      display: block;
+      overflow: hidden;
+      color: #ffffff;
+      font-size: 14px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .top-nav-shell .main-menu-tabs {
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 7px;
+      width: 100%;
+    }
+
+    .top-nav-shell .nav-sliding-indicator {
+      display: none !important;
+    }
+
+    .top-nav-shell .menu-tab-btn {
+      width: calc(100% + 12px);
+      min-height: 48px;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      border: 1px solid transparent;
+      border-left: 4px solid transparent;
+      border-radius: 10px 0 0 10px;
+      background: transparent;
+      color: #e2e8f0;
+      line-height: 1.35;
+      text-align: left;
+      white-space: normal;
+    }
+
+    .top-nav-shell .menu-tab-btn:hover:not(.active) {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
+    .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
+      z-index: 2;
+      margin-right: -12px;
+      border-color: transparent;
+      border-left-color: #f59e0b;
+      border-radius: 10px 0 0 10px;
+      background: var(--card);
+      box-shadow: none;
+      color: var(--text);
+    }
+
+    .top-nav-shell .auth-user-box {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .top-nav-shell .theme-toggle-btn,
+    .top-nav-shell #btnLogout {
+      width: 100%;
+      min-height: 42px;
+      justify-content: flex-start;
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+
+    .app-content {
+      min-width: 0;
+      min-height: calc(100vh - 32px);
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    html[data-theme="dark"] .top-nav-shell {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 8px;
+      }
+
+      .app-shell {
+        margin: 0;
+      }
+
+      .top-nav-shell {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        margin: 0 0 12px;
+        padding: 12px;
+        overflow: visible;
+        border-radius: 12px;
+      }
+
+      .sidebar-user-profile {
+        margin-bottom: 12px;
+        padding: 2px 2px 12px;
+      }
+
+      .top-nav-shell .main-menu-tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 6px;
+      }
+
+      .top-nav-shell .menu-tab-btn {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        margin: 0;
+        justify-content: flex-start;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 9px;
+        padding: 8px 10px;
+      }
+
+      .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
+      .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
+        margin-right: 0;
+        border-color: #fbbf24;
+        border-left: 4px solid #f59e0b;
+        border-radius: 9px;
+        background: #f59e0b;
+        color: #0f172a;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
+      }
+
+      .top-nav-shell .auth-user-box {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        width: auto;
+        margin-top: 12px;
+        padding-top: 12px;
+      }
+
+      .top-nav-shell .theme-toggle-btn,
+      .top-nav-shell #btnLogout {
+        width: auto;
+        min-height: 38px;
+        justify-content: center;
+      }
+
+      .app-content {
+        min-height: 0;
+        padding: 8px;
+        border-radius: 12px;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 0 !important;
+      }
+
+      .top-nav-shell {
+        display: none !important;
+      }
+
+      .app-shell {
+        max-width: none !important;
+        margin: 0 !important;
+      }
+
+      .app-content {
+        min-height: 0;
+        padding: 0;
+        border-radius: 0;
+        background: #ffffff;
+        box-shadow: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1794,10 +2045,17 @@
     });
   </script>
 
-  <div class="container">
+  <div class="container app-shell">
     <!-- === THANH MENU ĐIỀU HƯỚNG 2 TRANG & TÀI KHOẢN === -->
-    <nav class="top-nav-shell no-print" aria-label="Menu chính">
-      <div class="main-menu-tabs" id="mainMenuTabs">
+    <aside class="top-nav-shell no-print">
+      <div class="sidebar-user-profile">
+        <span class="sidebar-avatar" aria-hidden="true">⚓</span>
+        <div class="sidebar-user-meta">
+          <span class="sidebar-user-label">Đang đăng nhập</span>
+          <strong id="currentUserDisplay">admin</strong>
+        </div>
+      </div>
+      <nav class="main-menu-tabs" id="mainMenuTabs" aria-label="Menu chính">
         <div class="nav-sliding-indicator" id="navSlidingIndicator" aria-hidden="true"></div>
         <button type="button" class="menu-tab-btn active" data-target="pageLichTruc" onclick="switchMainPage('pageLichTruc')">
           📅 XẾP LỊCH TRỰC
@@ -1808,14 +2066,13 @@
         <button type="button" class="menu-tab-btn" onclick="window.location.href='./tra-cuu.html'">
   <span>🔍 TRA CỨU TỔNG HỢP</span>
 </button>
-      </div>
+      </nav>
 
       <div class="auth-user-box">
         <button type="button" class="theme-toggle-btn" id="btnThemeToggle" onclick="togglePilotTheme()" title="Chuyển chế độ Sáng / Tối">🌙 Tối</button>
-        <span>👤 Tài khoản: <strong id="currentUserDisplay">admin</strong></span>
         <button type="button" id="btnLogout" onclick="logoutPilotApp()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></button>
       </div>
-    </nav>
+    </aside>
     <script>
       (function () {
         var h = window.location.hash;
@@ -1828,6 +2085,7 @@
       })();
     </script>
 
+    <main class="app-content">
     <!-- =========================================================
          TRANG 1: XẾP LỊCH TRỰC (TOÀN BỘ NỘI DUNG GỐC)
          ========================================================= -->
@@ -2142,6 +2400,7 @@
      </div>
    </div>
  </div>
+ </main>
   </div>
 
   <!-- Popup thông báo nổi bật -->
