@@ -763,6 +763,14 @@
 
     /* Cách 3: Rê chuột vào dòng nào thì sáng đồng loạt cả nhóm đó */
     tbody tr.group-hover td { background: #e0f2fe !important; }
+    /* Cách 1, 2, 3 cho chế độ Tối (Dark Mode) */
+html[data-theme="dark"] tbody tr.group-even td { background: #0f172a; }
+html[data-theme="dark"] tbody tr.group-odd td { background: #1e293b; }
+html[data-theme="dark"] tbody tr.group-end td { border-bottom: 2.5px solid #38bdf8 !important; }
+html[data-theme="dark"] tbody tr.group-hover td {
+  background: #1e3a5f !important;
+  color: #f8fafc !important;
+}
 
     .nowrap-cell { white-space: nowrap; }
     .center-cell { text-align: center; }
