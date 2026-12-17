@@ -851,8 +851,227 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-radius: 2px;
     }
 
+    /* === BẢNG 5: BIỂU MẪU & KHUNG XEM TRƯỚC 2 CỘT (FILEMAU) === */
+    .fm-name-btn {
+      border: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      color: #0f4c81;
+      font-weight: 700;
+      font-size: 12.8px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .fm-name-btn:hover {
+      text-decoration: underline;
+      color: #1d4ed8;
+    }
+    .fm-actions-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .fm-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 11.8px;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .fm-btn-preview {
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #cbd5e1;
+    }
+    .fm-btn-preview:hover { background: #e2e8f0; }
+    .fm-btn-download {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .fm-btn-download:hover { background: #dbeafe; }
+    .fm-btn-copy {
+      background: #f0fdfa;
+      color: #0f766e;
+      border-color: #99f6e4;
+    }
+    .fm-btn-copy:hover { background: #ccfbf1; }
+
+    .fm-preview-panel {
+      display: none;
+      margin-bottom: 14px;
+      border: 1.5px solid #93c5fd;
+      border-radius: 12px;
+      background: #f8fafc;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .fm-preview-panel.show { display: block; }
+    .fm-preview-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .fm-preview-heading {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fm-preview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      padding: 14px;
+      align-items: start;
+    }
+    .fm-preview-left {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      overflow: hidden;
+      min-height: 540px;
+      position: relative;
+    }
+    .fm-preview-iframe {
+      width: 100%;
+      height: 560px;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+    .fm-preview-fallback {
+      display: none;
+      padding: 28px 16px;
+      text-align: center;
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .fm-preview-fallback.show { display: block; }
+    .fm-preview-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .fm-meta-row {
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.45;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+    .fm-meta-row div { margin-bottom: 4px; }
+    .fm-meta-row div:last-child { margin-bottom: 0; }
+    .fm-right-action {
+      width: 100%;
+      justify-content: center;
+      padding: 9px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .fm-right-action.primary-copy {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0f766e;
+    }
+    .fm-right-action.primary-copy:hover { background: #115e59; }
+    .fm-right-action.secondary-dl {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .fm-right-action.secondary-dl:hover { background: #1e40af; }
+    .fm-safe-note {
+      font-size: 11.8px;
+      color: #475569;
+      background: #f1f5f9;
+      border-left: 3px solid #0f766e;
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+    .fm-no-copy-note {
+      font-size: 11.8px;
+      color: #64748b;
+      text-align: center;
+      display: none;
+    }
+    .fm-no-copy-note.show { display: block; }
+
+    /* Dark Mode cho FILEMAU */
+    html[data-theme="dark"] .fm-name-btn { color: #7dd3fc; }
+    html[data-theme="dark"] .fm-name-btn:hover { color: #bae6fd; }
+    html[data-theme="dark"] .fm-btn-preview {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .fm-btn-preview:hover { background: #334155; }
+    html[data-theme="dark"] .fm-btn-download {
+      background: #172554;
+      color: #93c5fd;
+      border-color: #1d4ed8;
+    }
+    html[data-theme="dark"] .fm-btn-copy {
+      background: #042f2e;
+      color: #5eead4;
+      border-color: #0f766e;
+    }
+    html[data-theme="dark"] .fm-preview-panel {
+      background: #111827;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .fm-preview-header {
+      background: #1e293b;
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .fm-preview-heading { color: #e2e8f0; }
+    html[data-theme="dark"] .fm-preview-left,
+    html[data-theme="dark"] .fm-preview-right {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .fm-meta-row {
+      color: #cbd5e1;
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .fm-safe-note {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .fm-preview-fallback { color: #cbd5e1; }
+
+    @media (max-width: 900px) {
+      .fm-preview-grid { grid-template-columns: 1fr; }
+      .fm-preview-iframe { height: 420px; }
+      .fm-preview-left { min-height: 220px; }
+    }
+
     @media print {
-      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .kpi-grid, #loginGate, #geminiKeyModal { display: none !important; }
+      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .kpi-grid, #loginGate, #geminiKeyModal, .fm-preview-panel { display: none !important; }
       .page-card { border: none; box-shadow: none; }
       body { padding: 0; background: #fff; }
       .table-wrap { overflow: visible; max-height: none; border: none; }
@@ -1669,13 +1888,13 @@ html[data-theme="dark"] tbody tr.group-hover td {
           <div class="pill-dropdown" id="scopePillDropdown">
             <div class="pill-tooltip">Chọn phạm vi tra cứu</div>
             <button type="button" class="pill-trigger" onclick="togglePillDropdown('scopePillDropdown', event)">
-              <span id="scopePillLabel">Phạm vi: Tất cả (4 bảng)</span>
+              <span id="scopePillLabel">Phạm vi: Tất cả (5 bảng)</span>
               <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="pill-menu" id="scopePillMenu">
-              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('scope', 'ALL', 'Phạm vi: Tất cả (4 bảng)')">
+              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('scope', 'ALL', 'Phạm vi: Tất cả (5 bảng)')">
                 <span class="pill-check">✓</span>
-                <span class="pill-item-text"><span class="pill-item-title">Tất cả dữ liệu</span><span class="pill-item-sub">Thuyền viên + Cano + Vật tư + Văn bản</span></span>
+                <span class="pill-item-text"><span class="pill-item-title">Tất cả dữ liệu</span><span class="pill-item-sub">Thuyền viên + Cano + Vật tư + Văn bản + File mẫu</span></span>
               </button>
               <button type="button" class="pill-item" data-val="HOSO_CREW" onclick="setFilter('scope', 'HOSO_CREW', 'Phạm vi: Hồ sơ thuyền viên')">
                 <span class="pill-check"></span>
@@ -1692,6 +1911,10 @@ html[data-theme="dark"] tbody tr.group-hover td {
               <button type="button" class="pill-item" data-val="VANBAN" onclick="setFilter('scope', 'VANBAN', 'Phạm vi: Văn bản & Quy định')">
                 <span class="pill-check"></span>
                 <span class="pill-item-text"><span class="pill-item-title">Văn bản & Quy chế nội bộ</span><span class="pill-item-sub">Thông tư, quy chế, điều khoản</span></span>
+              </button>
+            <button type="button" class="pill-item" data-val="FILE_MAU" onclick="setFilter('scope', 'FILE_MAU', 'Phạm vi: File mẫu & Biểu mẫu')">
+                <span class="pill-check"></span>
+                <span class="pill-item-text"><span class="pill-item-title">File mẫu & Biểu mẫu</span><span class="pill-item-sub">Các file Excel, Word, PDF mẫu</span></span>
               </button>
             </div>
           </div>
@@ -1793,9 +2016,17 @@ html[data-theme="dark"] tbody tr.group-hover td {
           <div class="kpi-main" id="kpiVanbanCount">--</div>
           <div class="kpi-sub" id="kpiVanbanSub">Thông tư, quy chế, điều khoản</div>
         </div>
+        <div class="kpi-card" id="kpiCardFileMau" onclick="quickFilterCard('FILE_MAU', 'ALL', 'kpiCardFileMau')">
+          <div class="kpi-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>File mẫu & Biểu mẫu</span>
+          </div>
+          <div class="kpi-main" id="kpiFileMauCount">--</div>
+          <div class="kpi-sub" id="kpiFileMauSub">Các file Excel, Word, PDF mẫu</div>
+        </div>
       </div>
 
-      <!-- Khu vực 3: Kết quả tra cứu 4 bảng tách biệt (Tự động ưu tiên bảng khớp từ khóa lên trên cùng) -->
+      <!-- Khu vực 3: Kết quả tra cứu 5 bảng tách biệt (Tự động ưu tiên bảng khớp từ khóa lên trên cùng) -->
       <div class="content-body" id="tablesContainer">
         <!-- Thông báo khi không tìm thấy ở cả 4 bảng -->
         <div class="empty-global-box" id="emptyGlobalBox">
@@ -1946,6 +2177,69 @@ html[data-theme="dark"] tbody tr.group-hover td {
             </table>
           </div>
         </div>
+        <!-- Bảng 5: Biểu mẫu & Tài liệu chuẩn (FILEMAU) -->
+        <div class="section-block" id="blockFilemau" data-default-order="5">
+          <div class="section-header">
+            <div class="section-title">
+              <span>📂 BIỂU MẪU & TÀI LIỆU CHUẨN (FILEMAU)</span>
+              <span class="count-badge" id="countFilemau">0</span>
+            </div>
+          </div>
+
+          <!-- Khung xem trước 2 cột (ẩn sẵn, bấm tên file hoặc nút Xem để mở) -->
+          <div class="fm-preview-panel" id="filemauPreviewPanel">
+            <div class="fm-preview-header">
+              <div class="fm-preview-heading">
+                <span id="fmPreviewTitle">Xem trước biểu mẫu</span>
+                <span class="badge badge-cat" id="fmPreviewCat" style="display:none;"></span>
+              </div>
+              <button type="button" class="action-btn" style="height:30px; padding:0 11px; font-size:12px;" onclick="closeFilemauPreview()">✕ Đóng xem trước</button>
+            </div>
+            <div class="fm-preview-grid">
+              <div class="fm-preview-left">
+                <iframe id="fmPreviewIframe" class="fm-preview-iframe" title="Xem trước biểu mẫu Google Drive" allow="autoplay"></iframe>
+                <div class="fm-preview-fallback" id="fmPreviewFallback">
+                  Không nhúng xem trước trực tiếp được liên kết này.<br />
+                  Hãy bấm nút <b>Mở toàn màn hình trên Drive</b> ở cột bên phải để xem chi tiết.
+                </div>
+              </div>
+              <div class="fm-preview-right">
+                <div class="fm-meta-row">
+                  <div><b>Số hiệu:</b> <span id="fmPreviewCode">—</span></div>
+                  <div><b>Ghi chú:</b> <span id="fmPreviewNote">—</span></div>
+                </div>
+                <a id="fmBtnCopy" class="fm-btn fm-right-action primary-copy" href="#" target="_blank" rel="noopener">📝 Tạo bản sao để sửa (/copy)</a>
+                <div id="fmNoCopyNote" class="fm-no-copy-note">Mẫu này chưa gắn link bản sao chỉnh sửa (/copy).</div>
+                <a id="fmBtnDownload" class="fm-btn fm-right-action secondary-dl" href="#" target="_blank" rel="noopener">📥 Tải file mẫu gốc</a>
+                <a id="fmBtnOpenDrive" class="fm-btn fm-btn-preview fm-right-action" href="#" target="_blank" rel="noopener">↗️ Mở toàn màn hình trên Drive</a>
+                <button type="button" class="fm-btn fm-btn-preview fm-right-action" onclick="closeFilemauPreview()">✕ Đóng khung xem trước</button>
+                <div class="fm-safe-note">
+                  💡 <b>An toàn file mẫu gốc:</b> Thư mục trên Drive chỉ mở quyền <i>Người xem</i>. Khi cần điền trực tiếp trên web, hãy bấm <b>Tạo bản sao để sửa</b> để không làm lệch bố cục biểu mẫu chung.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 44px; text-align: center;">STT</th>
+                  <th style="width: 155px;">Số hiệu</th>
+                  <th style="min-width: 245px;">Tên biểu mẫu</th>
+                  <th style="width: 175px;">Lĩnh vực</th>
+                  <th style="min-width: 195px;">Ghi chú</th>
+                  <th style="width: 245px; text-align: center;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyFilemau">
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-lg"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td><span class="skeleton-line w-md"></span></td><td class="center-cell"><span class="skeleton-line w-md"></span></td></tr>
+                <tr><td class="center-cell"><span class="skeleton-line w-xs"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-lg"></span></td><td><span class="skeleton-line w-md"></span></td><td><span class="skeleton-line w-sm"></span></td><td class="center-cell"><span class="skeleton-line w-lg"></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
     </main>
@@ -2046,6 +2340,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
    hosoShip: [],
    vattu: [],
    vanban: [],
+   filemau: [],
+   activeFilemauIdx: -1,
    dictionary: [],
    currentSuggestions: [],
    lastSuggestQuery: "",
@@ -2128,18 +2424,19 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
 
       var scopeLabels = {
-        ALL: "Phạm vi: Tất cả (4 bảng)",
+        ALL: "Phạm vi: Tất cả (5 bảng)",
         HOSO_CREW: "Phạm vi: Hồ sơ thuyền viên",
         HOSO_SHIP: "Phạm vi: Hồ sơ tàu / cano",
         VATTU: "Phạm vi: Vật tư cano",
-        VANBAN: "Phạm vi: Văn bản & Quy định"
+        VANBAN: "Phạm vi: Văn bản & Quy định",
+        FILEMAU: "Phạm vi: Biểu mẫu & File mẫu"
       };
       var statusLabels = {
         ALL: "Hạn dùng: Tất cả",
         ALERT: "Hạn dùng: Hết hạn / Sắp hết",
         OK: "Hạn dùng: Còn hạn"
       };
-      setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (4 bảng)", true);
+      setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (5 bảng)", true);
    searchState.status = statusVal || "ALL";
    highlightActiveKpiCard(cardId);
    renderAllTables();
@@ -2153,7 +2450,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
       if (clearBtn) clearBtn.classList.remove("show");
       closeSuggestPanel();
 
-      setFilter("scope", "ALL", "Phạm vi: Tất cả (4 bảng)", true);
+      setFilter("scope", "ALL", "Phạm vi: Tất cả (5 bảng)", true);
+      closeFilemauPreview();
    searchState.status = "ALL";
    highlightActiveKpiCard("");
    renderAllTables();
@@ -2217,6 +2515,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
         });
       });
 
+      // 5. Từ bảng Biểu mẫu & File mẫu (FILEMAU)
+      searchState.filemau.forEach(function (fm) {
+        addEntry(fm.code, "Số hiệu biểu mẫu", 1);
+        addEntry(fm.title, "Biểu mẫu • " + (fm.category || "FILEMAU"), 1);
+        addEntry(fm.category, "Lĩnh vực biểu mẫu", 2);
+      });
       searchState.dictionary = Object.values(map);
     }
 
@@ -2632,6 +2936,158 @@ html[data-theme="dark"] tbody tr.group-hover td {
       });
       return result;
     }
+    function parseFilemauRows(rawRows) {
+      var result = [];
+      rawRows.forEach(function (r) {
+        var c0 = (r[0] || "").trim();
+        var c1 = (r[1] || "").trim();
+        var c2 = (r[2] || "").trim();
+        var c3 = (r[3] || "").trim();
+        var c4 = (r[4] || "").trim();
+        var c5 = (r[5] || "").trim();
+
+        if (!c0 && !c1 && !c4 && !c5) return;
+        var u0 = c0.toUpperCase();
+        var u1 = c1.toUpperCase();
+        if (u0 === "SỐ HIỆU" || u0 === "MÃ / SỐ HIỆU" || u1 === "TÊN BIỂU MẪU" || u1.indexOf("TÊN BIỂU MẪU") === 0) return;
+
+        result.push({
+          origIdx: result.length,
+          code: c0,
+          title: c1,
+          category: c2,
+          note: c3,
+          linkOriginal: c4,
+          linkCopy: c5
+        });
+      });
+      return result;
+    }
+
+    function getDriveFileUrls(rawUrl) {
+      var url = String(rawUrl || "").trim();
+      if (!/^https?:\/\//i.test(url)) {
+        return { valid: false, previewUrl: "", downloadUrl: "", openUrl: "" };
+      }
+      var mFile = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (mFile) {
+        var fid = mFile[1];
+        return {
+          valid: true,
+          previewUrl: "https://drive.google.com/file/d/" + fid + "/preview",
+          downloadUrl: "https://drive.google.com/uc?export=download&id=" + fid,
+          openUrl: url
+        };
+      }
+      var mParam = url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+      if (mParam) {
+        var pid = mParam[1];
+        return {
+          valid: true,
+          previewUrl: "https://drive.google.com/file/d/" + pid + "/preview",
+          downloadUrl: "https://drive.google.com/uc?export=download&id=" + pid,
+          openUrl: url
+        };
+      }
+      var mDocs = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/i);
+      if (mDocs) {
+        var docType = mDocs[1].toLowerCase();
+        var did = mDocs[2];
+        var exportFmt = docType === "spreadsheets" ? "xlsx" : (docType === "presentation" ? "pptx" : "docx");
+        return {
+          valid: true,
+          previewUrl: "https://docs.google.com/" + docType + "/d/" + did + "/preview",
+          downloadUrl: "https://docs.google.com/" + docType + "/d/" + did + "/export?format=" + exportFmt,
+          openUrl: url
+        };
+      }
+      return { valid: true, previewUrl: "", downloadUrl: url, openUrl: url };
+    }
+
+    function openFilemauPreview(origIdx) {
+      var item = searchState.filemau[origIdx];
+      var panel = document.getElementById("filemauPreviewPanel");
+      if (!item || !panel) return;
+
+      searchState.activeFilemauIdx = origIdx;
+      var origUrls = getDriveFileUrls(item.linkOriginal);
+      var copyRaw = String(item.linkCopy || "").trim();
+      var hasCopy = /^https?:\/\//i.test(copyRaw);
+
+      var titleEl = document.getElementById("fmPreviewTitle");
+      var catEl = document.getElementById("fmPreviewCat");
+      var codeEl = document.getElementById("fmPreviewCode");
+      var noteEl = document.getElementById("fmPreviewNote");
+      if (titleEl) titleEl.textContent = item.title || item.code || "Xem trước biểu mẫu";
+      if (catEl) {
+        catEl.textContent = item.category || "";
+        catEl.style.display = item.category ? "inline-flex" : "none";
+      }
+      if (codeEl) codeEl.textContent = item.code || "—";
+      if (noteEl) noteEl.textContent = item.note || "—";
+
+      var iframe = document.getElementById("fmPreviewIframe");
+      var fallback = document.getElementById("fmPreviewFallback");
+      if (iframe && fallback) {
+        if (origUrls.previewUrl) {
+          iframe.style.display = "block";
+          iframe.src = origUrls.previewUrl;
+          fallback.classList.remove("show");
+        } else {
+          iframe.src = "about:blank";
+          iframe.style.display = "none";
+          fallback.classList.add("show");
+        }
+      }
+
+      var btnCopy = document.getElementById("fmBtnCopy");
+      var noCopyNote = document.getElementById("fmNoCopyNote");
+      if (btnCopy) {
+        if (hasCopy) {
+          btnCopy.href = copyRaw;
+          btnCopy.style.display = "inline-flex";
+          if (noCopyNote) noCopyNote.classList.remove("show");
+        } else {
+          btnCopy.href = "#";
+          btnCopy.style.display = "none";
+          if (noCopyNote) noCopyNote.classList.add("show");
+        }
+      }
+
+      var btnDl = document.getElementById("fmBtnDownload");
+      var btnOpen = document.getElementById("fmBtnOpenDrive");
+      if (btnDl) {
+        if (origUrls.valid) {
+          btnDl.href = origUrls.downloadUrl;
+          btnDl.style.display = "inline-flex";
+        } else {
+          btnDl.href = "#";
+          btnDl.style.display = "none";
+        }
+      }
+      if (btnOpen) {
+        if (origUrls.valid) {
+          btnOpen.href = origUrls.openUrl;
+          btnOpen.style.display = "inline-flex";
+        } else {
+          btnOpen.href = "#";
+          btnOpen.style.display = "none";
+        }
+      }
+
+      panel.classList.add("show");
+      if (panel.scrollIntoView) {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function closeFilemauPreview() {
+      searchState.activeFilemauIdx = -1;
+      var panel = document.getElementById("filemauPreviewPanel");
+      var iframe = document.getElementById("fmPreviewIframe");
+      if (iframe) iframe.src = "about:blank";
+      if (panel) panel.classList.remove("show");
+    }
 
     
 
@@ -2707,32 +3163,38 @@ html[data-theme="dark"] tbody tr.group-hover td {
       var statusEl = document.getElementById("searchStatusText");
       if (statusEl) {
         statusEl.style.color = "var(--teal)";
-        statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN)...";
+        statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...";
       }
-      if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0) {
+      if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0 && searchState.filemau.length === 0) {
         renderTableSkeleton("tbodyHosoCrew", 9, 5);
         renderTableSkeleton("tbodyHosoShip", 8, 5);
         renderTableSkeleton("tbodyVattu", 10, 5);
         renderTableSkeleton("tbodyVanban", 6, 5);
+        renderTableSkeleton("tbodyFilemau", 6, 4);
       }
 
       Promise.all([
         fetchSheetGviz("HOSO", "A1:H500"),
         fetchSheetGviz("VATTU", "A1:J500"),
-        fetchSheetGviz("VANBAN", "A1:E500")
+        fetchSheetGviz("VANBAN", "A1:E500"),
+        fetchSheetGviz("FILEMAU", "A1:F500")
       ]).then(function (resArr) {
         var hosoSplit = resArr[0].ok ? parseHosoSplit(resArr[0].rows) : { crew: [], ship: [] };
         searchState.hosoCrew = hosoSplit.crew;
         searchState.hosoShip = hosoSplit.ship;
         searchState.vattu = resArr[1].ok ? parseVattuRows(resArr[1].rows) : [];
         searchState.vanban = resArr[2].ok ? parseVanbanRows(resArr[2].rows) : [];
+        searchState.filemau = resArr[3].ok ? parseFilemauRows(resArr[3].rows) : [];
+        if (searchState.activeFilemauIdx >= searchState.filemau.length) {
+          closeFilemauPreview();
+        }
 
         buildSearchDictionary();
         
         updateKpiCards();
         renderAllTables();
 
-        var allFailed = !resArr[0].ok && !resArr[1].ok && !resArr[2].ok;
+        var allFailed = !resArr[0].ok && !resArr[1].ok && !resArr[2].ok && !resArr[3].ok;
         if (allFailed) {
           setButtonState(refreshBtn, "reset");
         } else {
@@ -2751,16 +3213,18 @@ html[data-theme="dark"] tbody tr.group-hover td {
             });
             var docCnt = Object.keys(uniqueDocs).length;
             var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "VANBAN chưa tải được";
+            var fmNote = resArr[3].ok ? (searchState.filemau.length + " biểu mẫu") : "FILEMAU chưa tải được";
             var failedTabs = [];
             if (!resArr[0].ok) failedTabs.push("HOSO");
             if (!resArr[1].ok) failedTabs.push("VATTU");
             if (!resArr[2].ok) failedTabs.push("VANBAN");
+            if (!resArr[3].ok) failedTabs.push("FILEMAU");
             if (failedTabs.length) {
               statusEl.style.color = "#b45309";
-              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.vattu.length + " vật tư • " + vbNote;
+              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
             } else {
               statusEl.style.color = "var(--teal)";
-              statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote;
+              statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
             }
           }
         }
@@ -2826,6 +3290,19 @@ html[data-theme="dark"] tbody tr.group-hover td {
       document.getElementById("kpiVanbanSub").textContent = searchState.vanban.length > 0
         ? (searchState.vanban.length + " mục điều khoản tra cứu")
         : "Tạo thêm tab VANBAN để lưu văn bản";
+        var uniqueFmCats = {};
+      searchState.filemau.forEach(function (fm) {
+        if (fm.category) uniqueFmCats[fm.category] = true;
+      });
+      var fmCatCount = Object.keys(uniqueFmCats).length;
+      var kpiFmEl = document.getElementById("kpiFilemauCount");
+      var kpiFmSubEl = document.getElementById("kpiFilemauSub");
+      if (kpiFmEl) kpiFmEl.textContent = searchState.filemau.length + " mẫu";
+      if (kpiFmSubEl) {
+        kpiFmSubEl.textContent = searchState.filemau.length > 0
+          ? (fmCatCount + " nhóm lĩnh vực • Xem & tải")
+          : "Chưa có dữ liệu tab FILEMAU";
+      }
     }
 
     function normalizeVi(str) {
@@ -3122,17 +3599,70 @@ html[data-theme="dark"] tbody tr.group-hover td {
      }).join("");
       }
 
-      // 5. Cách 3: Điều khiển hiển thị & Ưu tiên đẩy bảng có kết quả tìm kiếm lên trên cùng
+      // 5. Lọc Bảng 5: Biểu mẫu & Tài liệu chuẩn (FILEMAU)
+      var filteredFilemau = searchState.filemau.filter(function (item) {
+        if (scope !== "ALL" && scope !== "FILEMAU") return false;
+        if (status === "ALERT") return false;
+        return matchKeyword([item.code, item.title, item.category, item.note], normKw);
+      });
+
+      document.getElementById("countFilemau").textContent = filteredFilemau.length;
+      var tbodyFilemau = document.getElementById("tbodyFilemau");
+      if (!filteredFilemau.length) {
+        tbodyFilemau.innerHTML = renderTableEmptyState(6, "Không tìm thấy biểu mẫu / file mẫu phù hợp");
+      } else {
+        tbodyFilemau.innerHTML = filteredFilemau.map(function (item, idx) {
+          var prevFm = idx > 0 ? filteredFilemau[idx - 1] : null;
+          var isSameCat = prevFm && item.category && normalizeVi(item.category) === normalizeVi(prevFm.category);
+          var origUrls = getDriveFileUrls(item.linkOriginal);
+          var copyRaw = String(item.linkCopy || "").trim();
+          var hasCopy = /^https?:\/\//i.test(copyRaw);
+
+          var actionsHtml = "";
+          if (origUrls.valid) {
+            actionsHtml += '<button type="button" class="fm-btn fm-btn-preview" onclick="openFilemauPreview(' + item.origIdx + ')">👁️ Xem</button>';
+            actionsHtml += '<a class="fm-btn fm-btn-download" href="' + escapeHtml(origUrls.downloadUrl) + '" target="_blank" rel="noopener">📥 Tải gốc</a>';
+          }
+          if (hasCopy) {
+            actionsHtml += '<a class="fm-btn fm-btn-copy" href="' + escapeHtml(copyRaw) + '" target="_blank" rel="noopener">📝 Bản sao</a>';
+          }
+          if (!origUrls.valid && !hasCopy) {
+            actionsHtml = item.linkOriginal
+              ? '<span class="doc-ref-tag">📁 ' + escapeHtml(item.linkOriginal) + '</span>'
+              : '<span class="doc-ref-tag">⏳ Chờ gắn link</span>';
+          }
+
+          var titleCellHtml = origUrls.valid
+            ? '<button type="button" class="fm-name-btn" onclick="openFilemauPreview(' + item.origIdx + ')">' + highlightText(item.title, rawKw) + '</button>'
+            : '<b>' + highlightText(item.title, rawKw) + '</b>';
+
+          return "<tr>" +
+            "<td class='center-cell'>" + (idx + 1) + "</td>" +
+            "<td class='nowrap-cell'><b>" + highlightText(item.code, rawKw) + "</b></td>" +
+            "<td>" + titleCellHtml + "</td>" +
+            "<td class='nowrap-cell'>" + (isSameCat ? "" : (item.category ? "<span class='badge badge-cat'>" + highlightText(item.category, rawKw) + "</span>" : "")) + "</td>" +
+            "<td>" + highlightText(item.note, rawKw) + "</td>" +
+            "<td class='nowrap-cell center-cell'><div class='fm-actions-wrap'>" + actionsHtml + "</div></td>" +
+          "</tr>";
+        }).join("");
+      }
+
+      // 6. Cách 3: Điều khiển hiển thị & Ưu tiên đẩy bảng có kết quả tìm kiếm lên trên cùng
       var sections = [
         { id: "blockHosoCrew", scopeKey: "HOSO_CREW", count: filteredCrew.length, order: 1 },
         { id: "blockHosoShip", scopeKey: "HOSO_SHIP", count: filteredShip.length, order: 2 },
         { id: "blockVattu", scopeKey: "VATTU", count: filteredVattu.length, order: 3 },
-        { id: "blockVanban", scopeKey: "VANBAN", count: filteredVanban.length, order: 4 }
+        { id: "blockVanban", scopeKey: "VANBAN", count: filteredVanban.length, order: 4 },
+        { id: "blockFilemau", scopeKey: "FILEMAU", count: filteredFilemau.length, order: 5 }
       ];
+
+      if (scope !== "ALL" && scope !== "FILEMAU") {
+        closeFilemauPreview();
+      }
 
       var container = document.getElementById("tablesContainer");
       var totalMatches = sections.reduce(function (acc, s) { return acc + s.count; }, 0);
-      var dataLoaded = (searchState.hosoCrew.length + searchState.hosoShip.length + searchState.vattu.length + searchState.vanban.length) > 0;
+      var dataLoaded = (searchState.hosoCrew.length + searchState.hosoShip.length + searchState.vattu.length + searchState.vanban.length + searchState.filemau.length) > 0;
 
       var emptyBox = document.getElementById("emptyGlobalBox");
       if (emptyBox) {
@@ -3164,11 +3694,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
         if (container) container.appendChild(el);
       });
 
-      // Áp dụng tô màu theo nhóm, đường kẻ chốt nhóm & sáng nhóm khi rê chuột cho cả 4 bảng
-   applyTableGroupStyling("tbodyHosoCrew", filteredCrew.map(function (item) { return normalizeVi(item.name); }));
-   applyTableGroupStyling("tbodyHosoShip", filteredShip.map(function (item) { return normalizeVi(item.shipName); }));
-   applyTableGroupStyling("tbodyVattu", filteredVattu.map(function (item) { return normalizeVi(item.cano); }));
-   applyTableGroupStyling("tbodyVanban", filteredVanban.map(function (item) { return normalizeVi(item.code || item.title); }));
+      // Áp dụng tô màu theo nhóm, đường kẻ chốt nhóm & sáng nhóm khi rê chuột cho cả 5 bảng
+      applyTableGroupStyling("tbodyHosoCrew", filteredCrew.map(function (item) { return normalizeVi(item.name); }));
+      applyTableGroupStyling("tbodyHosoShip", filteredShip.map(function (item) { return normalizeVi(item.shipName); }));
+      applyTableGroupStyling("tbodyVattu", filteredVattu.map(function (item) { return normalizeVi(item.cano); }));
+      applyTableGroupStyling("tbodyVanban", filteredVanban.map(function (item) { return normalizeVi(item.code || item.title); }));
+      applyTableGroupStyling("tbodyFilemau", filteredFilemau.map(function (item) { return normalizeVi(item.category); }));
     }
 
     // ============================================================
@@ -3254,6 +3785,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
      });
    }
 
+   if (searchState.filemau.length) {
+     lines.push("\n=== 5. BIỂU MẪU & FILE MẪU (FILEMAU) ===");
+     searchState.filemau.forEach(function (fm) {
+       lines.push("- [" + fm.code + "] " + fm.title + " (" + fm.category + ")" + (fm.note ? ": " + fm.note : ""));
+     });
+   }
    return lines.join("\n");
  }
 
