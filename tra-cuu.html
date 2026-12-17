@@ -2211,7 +2211,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
                 <a id="fmBtnCopy" class="fm-btn fm-right-action primary-copy" href="#" target="_blank" rel="noopener">📝 Tạo bản sao để sửa (/copy)</a>
                 <div id="fmNoCopyNote" class="fm-no-copy-note">Mẫu này chưa gắn link bản sao chỉnh sửa (/copy).</div>
                 <a id="fmBtnDownload" class="fm-btn fm-right-action secondary-dl" href="#" target="_blank" rel="noopener">📥 Tải file mẫu gốc</a>
-                <a id="fmBtnOpenDrive" class="fm-btn fm-btn-preview fm-right-action" href="#" target="_blank" rel="noopener">↗️ Mở toàn màn hình trên Drive</a>
                 <div class="fm-safe-note">
                   💡 <b>An toàn file mẫu gốc:</b> Thư mục trên Drive chỉ mở quyền <i>Người xem</i>. Khi cần điền trực tiếp trên web, hãy bấm <b>Tạo bản sao để sửa</b> để không làm lệch bố cục biểu mẫu chung.
                 </div>
@@ -3054,7 +3053,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
 
       var btnDl = document.getElementById("fmBtnDownload");
-      var btnOpen = document.getElementById("fmBtnOpenDrive");
       if (btnDl) {
         if (origUrls.valid) {
           btnDl.href = origUrls.downloadUrl;
@@ -3062,15 +3060,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         } else {
           btnDl.href = "#";
           btnDl.style.display = "none";
-        }
-      }
-      if (btnOpen) {
-        if (origUrls.valid) {
-          btnOpen.href = origUrls.openUrl;
-          btnOpen.style.display = "inline-flex";
-        } else {
-          btnOpen.href = "#";
-          btnOpen.style.display = "none";
         }
       }
 
