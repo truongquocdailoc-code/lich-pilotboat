@@ -1912,7 +1912,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
                 <span class="pill-check"></span>
                 <span class="pill-item-text"><span class="pill-item-title">Văn bản & Quy chế nội bộ</span><span class="pill-item-sub">Thông tư, quy chế, điều khoản</span></span>
               </button>
-            <button type="button" class="pill-item" data-val="FILE_MAU" onclick="setFilter('scope', 'FILE_MAU', 'Phạm vi: File mẫu & Biểu mẫu')">
+            <button type="button" class="pill-item" data-val="FILEMAU" onclick="setFilter('scope', 'FILEMAU', 'Phạm vi: File mẫu & Biểu mẫu')">
                 <span class="pill-check"></span>
                 <span class="pill-item-text"><span class="pill-item-title">File mẫu & Biểu mẫu</span><span class="pill-item-sub">Các file Excel, Word, PDF mẫu</span></span>
               </button>
@@ -2016,9 +2016,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
           <div class="kpi-main" id="kpiVanbanCount">--</div>
           <div class="kpi-sub" id="kpiVanbanSub">Thông tư, quy chế, điều khoản</div>
         </div>
-        <div class="kpi-card" id="kpiCardFileMau" onclick="quickFilterCard('FILE_MAU', 'ALL', 'kpiCardFileMau')">
+        <div class="kpi-card" id="kpiCardFileMau" onclick="quickFilterCard('FILEMAU', 'ALL', 'kpiCardFileMau')">
           <div class="kpi-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
             <span>File mẫu & Biểu mẫu</span>
           </div>
           <div class="kpi-main" id="kpiFileMauCount">--</div>
@@ -2212,7 +2212,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
                 <div id="fmNoCopyNote" class="fm-no-copy-note">Mẫu này chưa gắn link bản sao chỉnh sửa (/copy).</div>
                 <a id="fmBtnDownload" class="fm-btn fm-right-action secondary-dl" href="#" target="_blank" rel="noopener">📥 Tải file mẫu gốc</a>
                 <a id="fmBtnOpenDrive" class="fm-btn fm-btn-preview fm-right-action" href="#" target="_blank" rel="noopener">↗️ Mở toàn màn hình trên Drive</a>
-                <button type="button" class="fm-btn fm-btn-preview fm-right-action" onclick="closeFilemauPreview()">✕ Đóng khung xem trước</button>
                 <div class="fm-safe-note">
                   💡 <b>An toàn file mẫu gốc:</b> Thư mục trên Drive chỉ mở quyền <i>Người xem</i>. Khi cần điền trực tiếp trên web, hãy bấm <b>Tạo bản sao để sửa</b> để không làm lệch bố cục biểu mẫu chung.
                 </div>
@@ -3295,8 +3294,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
         if (fm.category) uniqueFmCats[fm.category] = true;
       });
       var fmCatCount = Object.keys(uniqueFmCats).length;
-      var kpiFmEl = document.getElementById("kpiFilemauCount");
-      var kpiFmSubEl = document.getElementById("kpiFilemauSub");
+      var kpiFmEl = document.getElementById("kpiFileMauCount");
+      var kpiFmSubEl = document.getElementById("kpiFileMauSub");
       if (kpiFmEl) kpiFmEl.textContent = searchState.filemau.length + " mẫu";
       if (kpiFmSubEl) {
         kpiFmSubEl.textContent = searchState.filemau.length > 0
