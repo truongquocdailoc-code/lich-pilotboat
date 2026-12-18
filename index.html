@@ -578,6 +578,7 @@
     .cell-CT { background: #d0e0e3 !important; color: #0c5460 !important; font-weight: 400; }
     .cell-NT { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
     .cell-A  { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
+    .cell-C  { background: #ffffff !important; color: #000000 !important; font-weight: 400; }
     .cell-A_SPACE { background: #f6b26b !important; color: #000000 !important; font-weight: 400; }
     .cell-EMPTY { background: #ffffff; color: #94a3b8; font-weight: 400; }
 
@@ -2015,6 +2016,334 @@
         box-shadow: none;
       }
     }
+  /* === 2 TAB CON TRONG TRANG LỊCH TRỰC & GIAO DIỆN 4 TẦNG === */
+    .lt-subtabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn {
+      flex: 1 1 200px;
+      justify-content: center;
+      min-height: 40px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+      background: #e2e8f0;
+      color: #1e293b;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn:hover:not(.active) {
+      background: #dbeafe;
+      color: #1b365d;
+      border-color: #93c5fd;
+    }
+    #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn.active {
+      background: #1b365d;
+      color: #ffffff;
+      border-color: #1b365d;
+      box-shadow: 0 2px 8px rgba(27, 54, 93, 0.28);
+    }
+    .lt-subview {
+      display: none;
+    }
+    .lt-subview.active {
+      display: block;
+    }
+
+    /* Tầng 1 & thông tin nguồn */
+    .lt-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .lt-source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .lt-source-badge.archive {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    .lt-meta-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    #ltViewLichTruc button.lt-btn-soft {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    #ltViewLichTruc button.lt-btn-soft:hover:not(.active) {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+    #ltViewLichTruc button.lt-btn-soft.active {
+      background: #0f4c81;
+      color: #ffffff;
+      border-color: #0f4c81;
+    }
+    .lt-step-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 7px;
+      font-weight: 700;
+    }
+
+    /* Tầng 2: Thẻ phân công trực Hôm nay / Ngày mai */
+    .lt-today-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin-top: 10px;
+    }
+    .lt-today-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .lt-today-date-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      min-width: 118px;
+      text-align: center;
+    }
+    .lt-today-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .lt-today-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #1b365d;
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .lt-today-card.card-nt { border-top-color: #0f4c81; }
+    .lt-today-card.card-vp { border-top-color: #dc2626; }
+    .lt-today-card.card-cr { border-top-color: #d97706; }
+    .lt-today-card.card-off { border-top-color: #64748b; }
+    .lt-today-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .lt-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .lt-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+    }
+    .lt-chip.chip-main {
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .lt-chip.chip-off-ng {
+      background: #9fc5e8;
+      border-color: #6fa8dc;
+      color: #0f172a;
+    }
+    .lt-chip.chip-off-a {
+      background: #f6b26b;
+      border-color: #e69138;
+      color: #0f172a;
+    }
+    .lt-empty-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Tầng 3: Bảng lịch trực tháng */
+    .lt-banner-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    #ltTableContainer table.lt-compact {
+      min-width: 1080px;
+    }
+    #ltTableContainer th.day-head.lt-day-clickable {
+      cursor: pointer;
+    }
+    #ltTableContainer th.day-head.lt-col-today-head {
+      background: #dbeafe;
+      color: #1e3a8a;
+      box-shadow: inset 0 -3px 0 #0f4c81;
+    }
+    #ltTableContainer td.lt-col-today-cell {
+      box-shadow: inset 2px 0 0 #0f4c81, inset -2px 0 0 #0f4c81;
+    }
+    #ltTableContainer th.day-head.lt-col-sel-head {
+      background: #fef08a;
+      color: #0f172a;
+      box-shadow: inset 0 -3px 0 #d97706;
+    }
+    #ltTableContainer tbody td:first-child {
+      cursor: pointer;
+    }
+
+    /* Dark Mode cho 2 tab con & 4 tầng LỊCH TRỰC */
+    html[data-theme="dark"] .lt-subtabs-bar,
+    html[data-theme="dark"] .lt-today-bar,
+    html[data-theme="dark"] .lt-today-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: var(--text);
+    }
+    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn:hover:not(.active) {
+      background: #334155;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn.active {
+      background: #0f4c81;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] #ltViewLichTruc button.lt-btn-soft {
+      background: #334155;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] #ltViewLichTruc button.lt-btn-soft:hover:not(.active) {
+      background: #475569;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] #ltViewLichTruc button.lt-btn-soft.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .lt-source-badge {
+      background: #14532d;
+      color: #bbf7d0;
+      border-color: #16a34a;
+    }
+    html[data-theme="dark"] .lt-source-badge.archive {
+      background: #78350f;
+      color: #fef3c7;
+      border-color: #d97706;
+    }
+    html[data-theme="dark"] .lt-chip {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .lt-chip.chip-main {
+      background: #1e3a8a;
+      border-color: #38bdf8;
+      color: #f0f9ff;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-ng {
+      background: #9fc5e8;
+      color: #0f172a;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-a {
+      background: #f6b26b;
+      color: #0f172a;
+    }
+    html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-today-head {
+      background: #1e3a8a;
+      color: #f8fafc;
+      box-shadow: inset 0 -3px 0 #38bdf8;
+    }
+    html[data-theme="dark"] #ltTableContainer td.lt-col-today-cell {
+      box-shadow: inset 2px 0 0 #38bdf8, inset -2px 0 0 #38bdf8;
+    }
+    html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-sel-head {
+      background: #78350f;
+      color: #fef3c7;
+      box-shadow: inset 0 -3px 0 #fbbf24;
+    }
+
+    @media (max-width: 768px) {
+      .lt-today-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      #pageLichTruc .lt-subtabs-bar button.lt-subtab-btn {
+        flex: 1 1 130px;
+        font-size: 12.5px;
+        padding: 8px 10px;
+      }
+      .lt-today-date-label {
+        min-width: 98px;
+        font-size: 13px;
+      }
+    }
+
+    @media print {
+      .lt-subtabs-bar,
+      #ltTableContainer th.day-head.lt-col-sel-head {
+        box-shadow: none !important;
+      }
+      #ltTableContainer table.lt-compact {
+        min-width: 100% !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2069,6 +2398,8 @@
           switchMainPage("pageLichTruc");
         } else if (hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
           switchMainPage("pageGioHD");
+        } else {
+          switchMainPage("pageLichTruc");
         }
       }
     }
@@ -2082,6 +2413,10 @@
       if (typeof gioHdCache !== "undefined") {
         gioHdCache.rows = [];
         gioHdCache.selectedIdx = -1;
+      }
+      if (typeof ltCache !== "undefined") {
+        ltCache.months = [];
+        ltCache.selectedMonthIdx = -1;
       }
       document.getElementById("loginUser").value = "";
       document.getElementById("loginPass").value = "";
@@ -2141,7 +2476,7 @@
       <nav class="main-menu-tabs" id="mainMenuTabs" aria-label="Menu chính">
         <div class="nav-sliding-indicator" id="navSlidingIndicator" aria-hidden="true"></div>
         <button type="button" class="menu-tab-btn active" data-target="pageLichTruc" onclick="switchMainPage('pageLichTruc')">
-          📅 XẾP LỊCH TRỰC
+          📅 LỊCH TRỰC
         </button>
         <button type="button" class="menu-tab-btn" data-target="pageGioHD" onclick="switchMainPage('pageGioHD')">
           ⏱️ GIỜ HOẠT ĐỘNG CANO
@@ -2173,6 +2508,137 @@
          TRANG 1: XẾP LỊCH TRỰC (TOÀN BỘ NỘI DUNG GỐC)
          ========================================================= -->
     <div id="pageLichTruc" class="app-page-view active">
+      <!-- === THANH CHUYỂN 2 TAB CON: LỊCH TRỰC (MẶC ĐỊNH) | XẾP LỊCH TRỰC === -->
+      <div class="lt-subtabs-bar no-print" role="tablist" aria-label="Chế độ xem và xếp lịch trực">
+        <button type="button" id="subtabBtnLichTruc" class="lt-subtab-btn active" role="tab" aria-selected="true" onclick="switchLichTrucSubtab('view')">
+          📋 LỊCH TRỰC
+        </button>
+        <button type="button" id="subtabBtnXepLich" class="lt-subtab-btn" role="tab" aria-selected="false" onclick="switchLichTrucSubtab('edit')">
+          🛠️ XẾP LỊCH TRỰC
+        </button>
+      </div>
+
+      <!-- =========================================================
+           TAB CON 1 (MẶC ĐỊNH): LỊCH TRỰC (4 TẦNG TỪ TAB LichTruc)
+           ========================================================= -->
+      <div id="ltViewLichTruc" class="lt-subview active">
+        <!-- TẦNG 1 & TẦNG 2: BỘ ĐIỀU KHIỂN THÁNG + PHÂN CÔNG TRỰC HÔM NAY / NGÀY MAI -->
+        <div class="card no-print">
+          <div class="header-bar">
+            <div>
+              <div class="lt-title-row">
+                <h1>📋 Lịch Trực Đội Tàu Pilotboat</h1>
+                <span id="ltSourceBadge" class="lt-source-badge">Đang tải...</span>
+              </div>
+              <div class="lt-meta-sub" id="ltStatusText">Đang kết nối tab LichTruc trên Google Sheets...</div>
+            </div>
+            <div class="toolbar">
+              <button type="button" class="lt-step-btn" onclick="stepLtMonth(-1)" title="Tháng sau/mới hơn">◀</button>
+              <div class="pill-dropdown" id="ltMonthPillDropdown">
+                <div class="pill-tooltip">Chọn tháng lịch trực</div>
+                <button type="button" class="pill-trigger" onclick="togglePillDropdown('ltMonthPillDropdown', event)">
+                  <span id="ltMonthPillLabel">Tháng --/----</span>
+                  <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="pill-menu" id="ltMonthPillMenu" style="min-width: 215px;"></div>
+              </div>
+              <button type="button" class="lt-step-btn" onclick="stepLtMonth(1)" title="Tháng trước/cũ hơn">▶</button>
+
+              <div class="pill-dropdown align-right" id="ltCrewPillDropdown">
+                <div class="pill-tooltip">Lọc nổi bật thuyền viên</div>
+                <button type="button" class="pill-trigger" onclick="togglePillDropdown('ltCrewPillDropdown', event)">
+                  <span id="ltCrewPillLabel">Tất cả 9 thuyền viên</span>
+                  <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="pill-menu" id="ltCrewPillMenu" style="min-width: 240px;"></div>
+              </div>
+
+              <button type="button" class="teal" id="btnRefreshLt" onclick="loadLichTrucFromApi(true)">🔄 Làm mới</button>
+              <button type="button" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">📋 Copy lịch mai</button>
+              <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
+            </div>
+          </div>
+
+          <!-- TẦNG 2: THANH CHỌN NGÀY & 4 THẺ PHÂN CÔNG TRỰC -->
+          <div class="lt-today-bar">
+            <div class="lt-today-left">
+              <strong style="color: var(--navy); font-size: 13.5px;">📅 Xem phân công ngày:</strong>
+              <button type="button" class="lt-step-btn" onclick="stepLtDay(-1)" title="Lùi 1 ngày">◀</button>
+              <span id="ltTodayDateLabel" class="lt-today-date-label">--/--/----</span>
+              <button type="button" class="lt-step-btn" onclick="stepLtDay(1)" title="Tiến 1 ngày">▶</button>
+              <button type="button" id="btnLtPresetToday" class="lt-btn-soft" onclick="selectLtDayPreset(0)">Hôm nay</button>
+              <button type="button" id="btnLtPresetTomorrow" class="lt-btn-soft" onclick="selectLtDayPreset(1)">Ngày mai</button>
+            </div>
+            <span class="lt-meta-sub" style="margin:0;">Bấm vào số ngày trên bảng bên dưới để đổi nhanh ngày xem</span>
+          </div>
+
+          <div class="lt-today-grid" id="ltTodayCards">
+            <div class="lt-today-card card-nt">
+              <h3><span>🚤 Nha Trang (P08)</span></h3>
+              <div class="lt-chip-list"><span class="skeleton-line w-lg"></span></div>
+            </div>
+            <div class="lt-today-card card-vp">
+              <h3><span>🚤 Vân Phong (P07)</span></h3>
+              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
+            </div>
+            <div class="lt-today-card card-cr">
+              <h3><span>🚤 Cam Ranh (P05)</span></h3>
+              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
+            </div>
+            <div class="lt-today-card card-off">
+              <h3><span>🌙 Nghỉ / Khác</span></h3>
+              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TẦNG 3 & TẦNG 4: BẢNG LỊCH TRỰC THÁNG + CHÚ THÍCH & BÁO CÁO ĐỊNH BIÊN -->
+        <div class="card">
+          <div class="lt-banner-bar no-print">
+            <div class="lt-meta-sub" style="margin:0;">
+              💡 Bấm vào <strong>tên thuyền viên</strong> để làm nổi bật riêng dòng đó • Bấm <strong>số ngày</strong> trên đầu cột để xem chi tiết ở Tầng 2.
+            </div>
+            <button type="button" id="btnToggleLtCols" class="lt-btn-soft" onclick="toggleLtStatCols()">
+              ↔ Hiện đủ 11 cột thống kê (T → A)
+            </button>
+          </div>
+
+          <div id="ltHeadingTitle" class="banner-title">LỊCH TRỰC CANO VP - NT - CR</div>
+          <div class="table-wrap result-table-wrap">
+            <div id="ltTableContainer" style="padding: 16px;">
+              <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
+              <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
+              <div class="skeleton-line w-md" style="display:block;"></div>
+            </div>
+          </div>
+
+          <!-- TẦNG 4: CHÚ THÍCH ĐẦY ĐỦ (GỒM MÃ C) & KIỂM TRA ĐỊNH BIÊN -->
+          <div class="legend no-print">
+            <strong>Chú thích ký hiệu:</strong>
+            <span class="badge cell-NT">NT: Trực chính</span>
+            <span class="badge cell-A">A: Trực phụ</span>
+            <span class="badge cell-A_SPACE">A (Cam): Nghỉ dư ("A ")</span>
+            <span class="badge cell-NG">NG: Nghỉ</span>
+            <span class="badge cell-VP">VP: Vân Phong</span>
+            <span class="badge cell-CR">CR: Cam Ranh</span>
+            <span class="badge cell-C">C: Trực phụ CR</span>
+            <span class="badge cell-V">V: Nghỉ tạm</span>
+            <span class="badge cell-SC">SC: Sửa chữa</span>
+            <span class="badge cell-CT">CT: Công tác</span>
+            <span class="badge cell-P">P: Phép</span>
+            <span class="badge cell-CD">CĐ: Chế độ</span>
+            <span class="badge cell-B">B: Bệnh</span>
+            <span class="badge cell-H">H: Học/Họp</span>
+          </div>
+
+          <pre id="ltReportBox" class="report no-print">Đang tổng hợp kiểm tra định biên...</pre>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           TAB CON 2: XẾP LỊCH TRỰC (TOÀN BỘ NỘI DUNG CŨ GIỮ NGUYÊN)
+           ========================================================= -->
+      <div id="ltViewXepLich" class="lt-subview">
       <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
       <div class="card no-print">
         <div class="header-bar">
@@ -2324,6 +2790,7 @@
         </div>
 
         <pre id="reportBox" class="report no-print"></pre>
+      </div>
       </div>
     </div>
 
@@ -2542,6 +3009,9 @@
       if (pageId === "pageGioHD" && gioHdCache.rows.length === 0) {
      loadGioHdFromSheet();
    }
+   if (pageId === "pageLichTruc" && typeof ltCache !== "undefined" && ltCache.months.length === 0) {
+        if (typeof loadLichTrucFromApi === "function") loadLichTrucFromApi(false);
+      }
       if (typeof updateNavSlidingIndicator === "function") {
         requestAnimationFrame(updateNavSlidingIndicator);
       }
@@ -3274,6 +3744,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       { code: "NG", label: "NG", cls: "cell-NG" },
       { code: "VP", label: "VP", cls: "cell-VP" },
       { code: "CR", label: "CR", cls: "cell-CR" },
+      { code: "C",  label: "C",  cls: "cell-C" },
       { code: "V",  label: "V",  cls: "cell-V" },
       { code: "P",  label: "P",  cls: "cell-P" },
       { code: "SC", label: "SC", cls: "cell-SC" },
@@ -3428,6 +3899,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       if (val === "SC") return "cell-SC";
       if (val === "CT") return "cell-CT";
       if (val === "NT") return "cell-NT";
+      if (val === "C") return "cell-C";
       if (val === "A") return "cell-A";
       if (val === "A ") return "cell-A_SPACE";
       if (val === "-" || !val) return "cell-EMPTY";
@@ -3545,6 +4017,8 @@ function loadGioHdFromSheet(isRetryFallback) {
         }
 
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+          var editView = document.getElementById("ltViewXepLich");
+          if (editView && !editView.classList.contains("active")) return;
           var activeTag = document.activeElement ? document.activeElement.tagName : "";
           var inScInput = document.activeElement && document.activeElement.closest("#scGridContainer");
           if (inScInput || activeTag === "BODY") {
@@ -3853,8 +4327,8 @@ function loadGioHdFromSheet(isRetryFallback) {
         return d > 1 && schedule[name] && schedule[name][d - 1] === "VP";
       };
       var isAdjacentRemote = function(name, d) {
-        var prevRemote = d > 1 && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d - 1]) !== -1;
-        var nextRemote = d < numDays && schedule[name] && ["VP", "CR"].indexOf(schedule[name][d + 1]) !== -1;
+        var prevRemote = d > 1 && schedule[name] && ["VP", "CR", "C"].indexOf(schedule[name][d - 1]) !== -1;
+        var nextRemote = d < numDays && schedule[name] && ["VP", "CR", "C"].indexOf(schedule[name][d + 1]) !== -1;
         return prevRemote || nextRemote;
       };
 
@@ -3867,7 +4341,7 @@ function loadGioHdFromSheet(isRetryFallback) {
           warnings.push("[?] Ngày " + d + " (Vân Phong - VP): Kẹt định biên (hiện có: " + (vpPeople.map(function(n) { return n.split(" ").pop(); }).join(", ") || "trống") + ") — thiếu " + (!vpHasTT ? "Thuyền trưởng" : "Máy trưởng") + ".");
         }
 
-        var crPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "CR"; });
+        var crPeople = Object.keys(schedule).filter(function(n) { return schedule[n][d] === "CR" || schedule[n][d] === "C"; });
         var crHasTT = allTT.some(function(t) { return crPeople.indexOf(t) !== -1; });
         var crHasMT = allMT.some(function(mName) { return crPeople.indexOf(mName) !== -1; });
         var crComboLamTA = crPeople.indexOf("Phan Duy Lâm") !== -1 && crPeople.indexOf("Lê Nguyễn Tiến Anh") !== -1;
@@ -3905,7 +4379,7 @@ function loadGioHdFromSheet(isRetryFallback) {
           var shortName = ntMain.split(" ").slice(-2).join(" ");
           var reason = isJustAfterVP(ntMain, d)
             ? "trực chính NT ngay sau ca VP"
-            : (d > 1 && schedule[ntMain][d - 1] === "CR")
+            : (d > 1 && ["CR", "C"].indexOf(schedule[ntMain][d - 1]) !== -1)
               ? "vừa kết thúc ca CR"
               : "chuẩn bị đi ca VP/CR ngày hôm sau";
           warnings.push("Ngày " + d + ": Lưu ý " + shortName + " trực chính NT (" + reason + ").");
@@ -4444,7 +4918,7 @@ function loadGioHdFromSheet(isRetryFallback) {
           if (nonWorkCodes.indexOf(val) === -1) workDays++;
           if (val === "NG") cntNG++;
           else if (val === "NT") cntNT++;
-          else if (val === "CR") cntCR++;
+          else if (val === "CR" || val === "C") cntCR++;
           else if (val === "VP") cntVP++;
           else if (val === "SC") cntSC++;
           else if (val === "CT") cntCT++;
@@ -4746,6 +5220,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       }
       var map = {
         "CR": { bg: "FFFFFF00", fg: "FFCC0000" },
+        "C":  { bg: "FFFFFFFF", fg: "FF000000" },
         "VP": { bg: "FFFFFFFF", fg: "FFCC0000" },
         "NG": { bg: "FF9FC5E8", fg: "FF000000" },
         "H":  { bg: "FFB6D7A8", fg: "FF000000" },
@@ -4845,7 +5320,7 @@ function loadGioHdFromSheet(isRetryFallback) {
             if (nonWorkCodes.indexOf(val) === -1) workDays++;
             if (val === "NG") cntNG++;
             else if (val === "NT") cntNT++;
-            else if (val === "CR") cntCR++;
+            else if (val === "CR" || val === "C") cntCR++;
             else if (val === "VP") cntVP++;
             else if (val === "SC") cntSC++;
             else if (val === "CT") cntCT++;
@@ -5429,6 +5904,823 @@ function loadGioHdFromSheet(isRetryFallback) {
       });
     }
 
+    /* =========================================================
+       MODULE TAB CON "LỊCH TRỰC" (4 TẦNG — ĐỌC TỪ API getLichTruc)
+       ========================================================= */
+    var LT_CACHE_KEY = "pilotboat_lichtruc_cache_v1";
+    var ltCache = {
+      months: [],
+      selectedMonthIdx: -1,
+      selectedDay: 1,
+      currentKey: "",
+      updatedAt: "",
+      compactCols: true,
+      focusCrew: "",
+      isLoading: false
+    };
+
+    function switchLichTrucSubtab(mode) {
+      var isEdit = mode === "edit";
+      var viewEl = document.getElementById("ltViewLichTruc");
+      var editEl = document.getElementById("ltViewXepLich");
+      var btnView = document.getElementById("subtabBtnLichTruc");
+      var btnEdit = document.getElementById("subtabBtnXepLich");
+
+      if (viewEl) viewEl.classList.toggle("active", !isEdit);
+      if (editEl) editEl.classList.toggle("active", isEdit);
+      if (btnView) {
+        btnView.classList.toggle("active", !isEdit);
+        btnView.setAttribute("aria-selected", isEdit ? "false" : "true");
+      }
+      if (btnEdit) {
+        btnEdit.classList.toggle("active", isEdit);
+        btnEdit.setAttribute("aria-selected", isEdit ? "true" : "false");
+      }
+
+      if (typeof closeQuickShiftPopover === "function") closeQuickShiftPopover();
+      if (!isEdit && ltCache.months.length === 0 && !ltCache.isLoading) {
+        loadLichTrucFromApi(false);
+      }
+    }
+
+    function preserveShiftCode(raw) {
+      if (raw === null || raw === undefined) return "-";
+      var s = String(raw);
+      if (s === "A " || s === "a ") return "A ";
+      var t = s.trim();
+      if (t === "" || t === "-") return "-";
+      if (t.toUpperCase() === "A" && /\s+$/.test(s)) return "A ";
+      return t.toUpperCase();
+    }
+
+    function parseMonthKey(keyStr) {
+      var m = String(keyStr || "").trim().match(/^0*(\d{1,2})\/(\d{4})$/);
+      if (!m) return null;
+      return { month: parseInt(m[1], 10), year: parseInt(m[2], 10) };
+    }
+
+    function normalizeLichTrucPayload(payload) {
+      var rawMonths = [];
+      if (Array.isArray(payload.months)) {
+        rawMonths = payload.months;
+      } else if (payload.months && typeof payload.months === "object") {
+        rawMonths = Object.keys(payload.months).map(function (k) {
+          var obj = payload.months[k];
+          if (obj && !obj.key) return Object.assign({ key: k }, obj);
+          return obj;
+        });
+      }
+
+      var normalizedMonths = rawMonths.map(function (m) {
+        if (!m) return null;
+        var keyStr = String(m.key || ((m.month && m.year) ? (m.month + "/" + m.year) : "")).trim();
+        var parsedKey = parseMonthKey(keyStr);
+        var monthNum = parseInt(m.month, 10) || (parsedKey ? parsedKey.month : 0);
+        var yearNum = parseInt(m.year, 10) || (parsedKey ? parsedKey.year : 0);
+        if (!monthNum || !yearNum) return null;
+        if (!keyStr) keyStr = monthNum + "/" + yearNum;
+
+        var numDays = parseInt(m.numDays, 10) || new Date(yearNum, monthNum, 0).getDate();
+        var rawRows = [];
+        if (Array.isArray(m.rows)) rawRows = m.rows;
+        else if (Array.isArray(m.crew)) rawRows = m.crew;
+        else if (Array.isArray(m.data)) rawRows = m.data;
+        else if (m.schedule && typeof m.schedule === "object") {
+          rawRows = Object.keys(m.schedule).map(function (n) {
+            return { name: n, days: m.schedule[n] };
+          });
+        }
+
+        var rows = rawRows.map(function (r) {
+          if (!r) return null;
+          var name = "";
+          var dayMap = {};
+          if (Array.isArray(r)) {
+            name = String(r[0] || "").trim();
+            for (var d = 1; d <= 31; d++) {
+              dayMap[d] = preserveShiftCode(r[d]);
+            }
+          } else if (typeof r === "object") {
+            name = String(r.name || r.crewName || r["Tên TV/Ngày Trực"] || r.ten || "").trim();
+            if (Array.isArray(r.days)) {
+              var hasNameFirst = r.days.length >= 32 && String(r.days[0] || "").trim() === name;
+              for (var d2 = 1; d2 <= 31; d2++) {
+                dayMap[d2] = preserveShiftCode(hasNameFirst ? r.days[d2] : r.days[d2 - 1]);
+              }
+            } else if (r.days && typeof r.days === "object") {
+              for (var d3 = 1; d3 <= 31; d3++) {
+                dayMap[d3] = preserveShiftCode(r.days[String(d3)]);
+              }
+            } else {
+              for (var d4 = 1; d4 <= 31; d4++) {
+                dayMap[d4] = preserveShiftCode(r[String(d4)]);
+              }
+            }
+          }
+          if (!name) return null;
+          return { name: name, days: dayMap };
+        }).filter(Boolean);
+
+        rows.sort(function (a, b) {
+          var ia = CREW_ORDER.indexOf(a.name);
+          var ib = CREW_ORDER.indexOf(b.name);
+          if (ia === -1 && ib === -1) return 0;
+          if (ia === -1) return 1;
+          if (ib === -1) return -1;
+          return ia - ib;
+        });
+
+        return {
+          key: keyStr,
+          month: monthNum,
+          year: yearNum,
+          numDays: numDays,
+          source: String(m.source || "archive").toLowerCase(),
+          rows: rows
+        };
+      }).filter(Boolean);
+
+      return {
+        currentKey: String(payload.currentKey || (normalizedMonths[0] ? normalizedMonths[0].key : "")).trim(),
+        updatedAt: String(payload.updatedAt || payload.updated_at || "").trim(),
+        months: normalizedMonths
+      };
+    }
+
+    function saveLichTrucCache(rawPayload) {
+      try {
+        localStorage.setItem(LT_CACHE_KEY, JSON.stringify(rawPayload));
+      } catch (e) {}
+    }
+
+    function loadLichTrucCache() {
+      try {
+        var raw = localStorage.getItem(LT_CACHE_KEY);
+        if (!raw) return null;
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.ok) return normalizeLichTrucPayload(parsed);
+      } catch (e) {}
+      return null;
+    }
+
+    function applyLtNormalizedData(data, statusLabel, keepSelection) {
+      if (!data || !data.months || !data.months.length) return;
+      var prevKey = (keepSelection && ltCache.months[ltCache.selectedMonthIdx])
+        ? ltCache.months[ltCache.selectedMonthIdx].key
+        : "";
+      var prevDay = keepSelection ? ltCache.selectedDay : 0;
+
+      ltCache.months = data.months;
+      ltCache.currentKey = data.currentKey;
+      ltCache.updatedAt = data.updatedAt;
+
+      var idx = -1;
+      if (prevKey) {
+        idx = ltCache.months.findIndex(function (m) { return m.key === prevKey; });
+      }
+      if (idx === -1 && ltCache.currentKey) {
+        idx = ltCache.months.findIndex(function (m) { return m.key === ltCache.currentKey; });
+      }
+      if (idx === -1) idx = 0;
+      ltCache.selectedMonthIdx = idx;
+
+      var selMonth = ltCache.months[idx];
+      var now = new Date();
+      if (prevDay >= 1 && prevDay <= selMonth.numDays) {
+        ltCache.selectedDay = prevDay;
+      } else if (selMonth.month === (now.getMonth() + 1) && selMonth.year === now.getFullYear()) {
+        ltCache.selectedDay = Math.min(selMonth.numDays, now.getDate());
+      } else {
+        ltCache.selectedDay = 1;
+      }
+
+      populateLtMonthPill();
+      populateLtCrewPill();
+      renderLichTrucAll();
+
+      var statusEl = document.getElementById("ltStatusText");
+      if (statusEl && statusLabel) statusEl.textContent = statusLabel;
+    }
+
+    function loadLichTrucFromApi(forceRefresh) {
+      if (ltCache.isLoading) return;
+      var statusEl = document.getElementById("ltStatusText");
+      var btn = document.getElementById("btnRefreshLt");
+      var hadData = ltCache.months.length > 0;
+
+      if (!hadData && !forceRefresh) {
+        var cached = loadLichTrucCache();
+        if (cached && cached.months.length > 0) {
+          hadData = true;
+          applyLtNormalizedData(
+            cached,
+            "📦 Đang hiện bản lưu tạm" + (cached.updatedAt ? " (" + cached.updatedAt + ")" : "") + " — đang đồng bộ mới...",
+            false
+          );
+        }
+      }
+
+      ltCache.isLoading = true;
+      if (forceRefresh) setButtonState(btn, "loading", "Đang tải...");
+      if (statusEl && !hadData) {
+        statusEl.textContent = "⏳ Đang đọc dữ liệu trực tiếp từ tab LichTruc...";
+      }
+
+      var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = controller ? setTimeout(function () { controller.abort(); }, 12000) : null;
+      var url = WEB_APP_URL + "?action=getLichTruc&_t=" + Date.now();
+
+      fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (payload) {
+          if (!payload || !payload.ok) {
+            throw new Error((payload && payload.error) ? payload.error : "API trả về dữ liệu không hợp lệ.");
+          }
+          var normalized = normalizeLichTrucPayload(payload);
+          if (!normalized.months.length) {
+            throw new Error("Không tìm thấy tháng dữ liệu nào trên tab LichTruc.");
+          }
+          saveLichTrucCache(payload);
+          var note = "🚩 Đã đồng bộ " + normalized.months.length + " tháng từ tab LichTruc" +
+            (normalized.updatedAt ? " • Cập nhật: " + normalized.updatedAt : "");
+          applyLtNormalizedData(normalized, note, hadData);
+          if (forceRefresh) {
+            setButtonState(btn, "done", "Đã cập nhật");
+            showStatus(note, false);
+          }
+        })
+        .catch(function (err) {
+          var msg = (err && err.name === "AbortError") ? "Quá thời gian chờ (12s)" : err.message;
+          if (forceRefresh) setButtonState(btn, "reset");
+          if (statusEl) {
+            statusEl.textContent = hadData
+              ? "⚠️ Không làm mới được (" + msg + "). Đang giữ dữ liệu gần nhất."
+              : "⚠️ Lỗi tải tab LichTruc: " + msg;
+          }
+          if (!hadData) {
+            var tc = document.getElementById("ltTableContainer");
+            if (tc) {
+              tc.innerHTML = '<div style="padding:14px; color:#b91c1c; font-weight:600;">⚠️ Chưa tải được dữ liệu LichTruc (' + escapeHtml(msg) + '). Vui lòng bấm nút Làm mới.</div>';
+            }
+          }
+          if (forceRefresh) showStatus("⚠️ Lỗi tải tab LichTruc: " + msg, true);
+        })
+        .finally(function () {
+          if (timer) clearTimeout(timer);
+          ltCache.isLoading = false;
+        });
+    }
+
+    function getSelectedLtMonth() {
+      return ltCache.months[ltCache.selectedMonthIdx] || null;
+    }
+
+    function populateLtMonthPill() {
+      var menu = document.getElementById("ltMonthPillMenu");
+      if (!menu) return;
+      menu.innerHTML = "";
+      ltCache.months.forEach(function (m, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-item";
+        btn.setAttribute("data-idx", String(idx));
+        var isLive = m.source === "live";
+        var subText = isLive ? "Bảng hiện hành" : "Kho lưu trữ";
+        btn.innerHTML =
+          '<span class="pill-check"></span>' +
+          '<span class="pill-item-text">' +
+            '<span class="pill-item-title">Tháng ' + escapeHtml(m.key) + '</span>' +
+            '<span class="pill-item-sub">' + subText + ' • ' + m.numDays + ' ngày</span>' +
+          '</span>';
+        btn.onclick = function () { selectLtMonth(idx); };
+        menu.appendChild(btn);
+      });
+      syncLtMonthPillUI();
+    }
+
+    function syncLtMonthPillUI() {
+      var m = getSelectedLtMonth();
+      var labelEl = document.getElementById("ltMonthPillLabel");
+      if (labelEl && m) labelEl.textContent = "Tháng " + m.key;
+      var menu = document.getElementById("ltMonthPillMenu");
+      if (menu) {
+        menu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var isSel = parseInt(btn.getAttribute("data-idx"), 10) === ltCache.selectedMonthIdx;
+          btn.classList.toggle("active", isSel);
+          var chk = btn.querySelector(".pill-check");
+          if (chk) chk.textContent = isSel ? "✓" : "";
+        });
+      }
+    }
+
+    function selectLtMonth(idx) {
+      if (idx < 0 || idx >= ltCache.months.length) return;
+      ltCache.selectedMonthIdx = idx;
+      var m = ltCache.months[idx];
+      var now = new Date();
+      if (m.month === (now.getMonth() + 1) && m.year === now.getFullYear()) {
+        ltCache.selectedDay = Math.min(m.numDays, now.getDate());
+      } else {
+        ltCache.selectedDay = Math.min(m.numDays, ltCache.selectedDay || 1);
+      }
+      closeAllPillDropdowns();
+      syncLtMonthPillUI();
+      renderLichTrucAll();
+    }
+
+    function stepLtMonth(delta) {
+      if (!ltCache.months.length) return;
+      var next = ltCache.selectedMonthIdx + delta;
+      if (next < 0) next = 0;
+      if (next >= ltCache.months.length) next = ltCache.months.length - 1;
+      if (next === ltCache.selectedMonthIdx) return;
+      selectLtMonth(next);
+    }
+
+    function populateLtCrewPill() {
+      var menu = document.getElementById("ltCrewPillMenu");
+      if (!menu) return;
+      menu.innerHTML = "";
+      var allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "pill-item";
+      allBtn.setAttribute("data-val", "");
+      allBtn.innerHTML =
+        '<span class="pill-check"></span>' +
+        '<span class="pill-item-text">' +
+          '<span class="pill-item-title">Tất cả 9 thuyền viên</span>' +
+          '<span class="pill-item-sub">Hiển thị toàn bộ đội tàu</span>' +
+        '</span>';
+      allBtn.onclick = function () { selectLtCrew(""); };
+      menu.appendChild(allBtn);
+
+      CREW_ORDER.forEach(function (name) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-item";
+        btn.setAttribute("data-val", name);
+        btn.innerHTML =
+          '<span class="pill-check"></span>' +
+          '<span class="pill-item-text">' +
+            '<span class="pill-item-title">' + escapeHtml(name) + '</span>' +
+            '<span class="pill-item-sub">' + escapeHtml(CREW_ROLES[name] || "Thuyền viên") + '</span>' +
+          '</span>';
+        btn.onclick = function () { selectLtCrew(name); };
+        menu.appendChild(btn);
+      });
+      syncLtCrewPillUI();
+    }
+
+    function syncLtCrewPillUI() {
+      var cVal = ltCache.focusCrew || "";
+      var lbl = document.getElementById("ltCrewPillLabel");
+      if (lbl) lbl.textContent = cVal ? cVal : "Tất cả 9 thuyền viên";
+      var menu = document.getElementById("ltCrewPillMenu");
+      if (menu) {
+        menu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var isSel = btn.getAttribute("data-val") === cVal;
+          btn.classList.toggle("active", isSel);
+          var chk = btn.querySelector(".pill-check");
+          if (chk) chk.textContent = isSel ? "✓" : "";
+        });
+      }
+    }
+
+    function selectLtCrew(name) {
+      ltCache.focusCrew = (ltCache.focusCrew === name && name !== "") ? "" : name;
+      closeAllPillDropdowns();
+      syncLtCrewPillUI();
+      var m = getSelectedLtMonth();
+      if (m) renderLtTable(m);
+    }
+
+    function toggleLtStatCols() {
+      ltCache.compactCols = !ltCache.compactCols;
+      var btn = document.getElementById("btnToggleLtCols");
+      if (btn) {
+        btn.textContent = ltCache.compactCols
+          ? "↔ Hiện đủ 11 cột thống kê (T → A)"
+          : "⇥ Thu gọn còn 5 cột (T, Ng, NT, CR, VP)";
+        btn.classList.toggle("active", !ltCache.compactCols);
+      }
+      var m = getSelectedLtMonth();
+      if (m) renderLtTable(m);
+    }
+
+    function selectLtDay(day) {
+      var m = getSelectedLtMonth();
+      if (!m) return;
+      ltCache.selectedDay = Math.max(1, Math.min(m.numDays, day));
+      renderLtTodayCards(m);
+      renderLtTable(m);
+    }
+
+    function stepLtDay(delta) {
+      var m = getSelectedLtMonth();
+      if (!m) return;
+      var next = Math.max(1, Math.min(m.numDays, ltCache.selectedDay + delta));
+      if (next !== ltCache.selectedDay) {
+        selectLtDay(next);
+      }
+    }
+
+    function selectLtDayPreset(offsetDays) {
+      if (!ltCache.months.length) return;
+      var base = new Date();
+      var target = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offsetDays);
+      var targetKey = (target.getMonth() + 1) + "/" + target.getFullYear();
+      var idx = ltCache.months.findIndex(function (m) { return m.key === targetKey; });
+      if (idx === -1) {
+        showStatus("⚠️ Chưa có dữ liệu tháng " + targetKey + " trên tab LichTruc.", true);
+        return;
+      }
+      ltCache.selectedMonthIdx = idx;
+      ltCache.selectedDay = Math.min(ltCache.months[idx].numDays, target.getDate());
+      syncLtMonthPillUI();
+      renderLichTrucAll();
+    }
+
+    function shortCrewName(fullName) {
+      return String(fullName || "").trim().split(/\s+/).slice(-2).join(" ");
+    }
+
+    function renderLtTodayCards(m) {
+      var d = ltCache.selectedDay;
+      var dateLbl = document.getElementById("ltTodayDateLabel");
+      var now = new Date();
+      var tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var isToday = m.month === (now.getMonth() + 1) && m.year === now.getFullYear() && d === now.getDate();
+      var isTomorrow = m.month === (tom.getMonth() + 1) && m.year === tom.getFullYear() && d === tom.getDate();
+
+      if (dateLbl) {
+        dateLbl.textContent = "Ngày " + d + "/" + m.month + "/" + m.year + (isToday ? " (Hôm nay)" : (isTomorrow ? " (Ngày mai)" : ""));
+      }
+      var btnT = document.getElementById("btnLtPresetToday");
+      var btnM = document.getElementById("btnLtPresetTomorrow");
+      if (btnT) btnT.classList.toggle("active", isToday);
+      if (btnM) btnM.classList.toggle("active", isTomorrow);
+
+      var ntMain = [], ntSub = [], vpList = [], crList = [], offList = [];
+      m.rows.forEach(function (r) {
+        var v = r.days[d] !== undefined ? r.days[d] : "-";
+        var sName = shortCrewName(r.name);
+        if (v === "NT") ntMain.push({ full: r.name, short: sName });
+        else if (v === "A") ntSub.push({ full: r.name, short: sName });
+        else if (v === "VP") vpList.push({ full: r.name, short: sName });
+        else if (v === "CR") crList.push({ full: r.name, short: sName, sub: false });
+        else if (v === "C") crList.push({ full: r.name, short: sName, sub: true });
+        else if (v !== "-") offList.push({ full: r.name, short: sName, code: v });
+      });
+
+      var ntHtml = ntMain.map(function (p) {
+        return '<span class="lt-chip chip-main" title="' + escapeHtml(p.full) + '">NT: ' + escapeHtml(p.short) + '</span>';
+      }).concat(ntSub.map(function (p) {
+        return '<span class="lt-chip" title="' + escapeHtml(p.full) + '">A: ' + escapeHtml(p.short) + '</span>';
+      })).join("") || '<span class="lt-empty-note">Chưa có dữ liệu</span>';
+
+      var vpHtml = vpList.map(function (p) {
+        return '<span class="lt-chip" title="' + escapeHtml(p.full) + '">' + escapeHtml(p.short) + '</span>';
+      }).join("") || '<span class="lt-empty-note">Trống</span>';
+
+      var crHtml = crList.map(function (p) {
+        var tag = p.sub ? "C (phụ): " : "CR: ";
+        var cls = p.sub ? "lt-chip" : "lt-chip chip-main";
+        return '<span class="' + cls + '" title="' + escapeHtml(p.full) + '">' + tag + escapeHtml(p.short) + '</span>';
+      }).join("") || '<span class="lt-empty-note">Trống</span>';
+
+      var offHtml = offList.map(function (p) {
+        var lbl = p.code === "A " ? "A dư" : p.code;
+        var cls = p.code === "NG" ? "lt-chip chip-off-ng" : (p.code === "A " ? "lt-chip chip-off-a" : "lt-chip");
+        return '<span class="' + cls + '" title="' + escapeHtml(p.full) + '">' + escapeHtml(lbl) + ': ' + escapeHtml(p.short) + '</span>';
+      }).join("") || '<span class="lt-empty-note">Đủ quân số trực</span>';
+
+      var grid = document.getElementById("ltTodayCards");
+      if (grid) {
+        grid.innerHTML =
+          '<div class="lt-today-card card-nt">' +
+            '<h3><span>🚤 Nha Trang (P08)</span><span>' + (ntMain.length + ntSub.length) + ' người</span></h3>' +
+            '<div class="lt-chip-list">' + ntHtml + '</div>' +
+          '</div>' +
+          '<div class="lt-today-card card-vp">' +
+            '<h3><span>🚤 Vân Phong (P07)</span><span>' + vpList.length + ' người</span></h3>' +
+            '<div class="lt-chip-list">' + vpHtml + '</div>' +
+          '</div>' +
+          '<div class="lt-today-card card-cr">' +
+            '<h3><span>🚤 Cam Ranh (P05)</span><span>' + crList.length + ' người</span></h3>' +
+            '<div class="lt-chip-list">' + crHtml + '</div>' +
+          '</div>' +
+          '<div class="lt-today-card card-off">' +
+            '<h3><span>🌙 Nghỉ / Khác</span><span>' + offList.length + ' người</span></h3>' +
+            '<div class="lt-chip-list">' + offHtml + '</div>' +
+          '</div>';
+      }
+    }
+
+    function renderLtTable(m) {
+      var container = document.getElementById("ltTableContainer");
+      if (!container) return;
+      container.style.padding = "0";
+
+      var now = new Date();
+      var isCurrentRealMonth = m.month === (now.getMonth() + 1) && m.year === now.getFullYear();
+      var realToday = now.getDate();
+      var focused = ltCache.focusCrew || "";
+
+      var nonWorkCodes = ["NG", "P", "CĐ", "B", "H", "A ", "-"];
+      var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
+      var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
+
+      var tblCls = ltCache.compactCols ? "lt-compact" : "";
+      var html = '<table class="' + tblCls + '"><thead><tr><th>Tên TV/Ngày Trực</th>';
+      for (var d = 1; d <= m.numDays; d++) {
+        var hCls = ["day-head", "lt-day-clickable"];
+        if (isWeekendDay(m.year, m.month, d)) hCls.push("weekend");
+        if (isCurrentRealMonth && d === realToday) hCls.push("lt-col-today-head");
+        if (d === ltCache.selectedDay) hCls.push("lt-col-sel-head");
+        html += '<th class="' + hCls.join(" ") + '" onclick="selectLtDay(' + d + ')" title="Bấm để xem phân công ngày ' + d + '/' + m.month + '">' + d + '</th>';
+      }
+      html += '<th class="col-stat col-total-border">T</th>' +
+        '<th class="col-stat">Ng</th>' +
+        '<th class="col-stat">NT</th>' +
+        '<th class="col-stat" title="Cộng gộp cả CR và C">CR</th>' +
+        '<th class="col-stat">VP</th>';
+      if (!ltCache.compactCols) {
+        html += '<th class="col-stat">SC</th>' +
+          '<th class="col-stat">CT</th>' +
+          '<th class="col-stat">P</th>' +
+          '<th class="col-stat">CĐ</th>' +
+          '<th class="col-stat">B</th>' +
+          '<th class="col-stat">A</th>';
+      }
+      html += '</tr></thead><tbody>';
+
+      m.rows.forEach(function (r) {
+        var workDays = 0;
+        var cntNG = 0, cntNT = 0, cntCR = 0, cntVP = 0, cntSC = 0, cntCT = 0, cntP = 0, cntCD = 0, cntB = 0, cntA = 0;
+
+        var rowCls = [];
+        if (focused && focused !== r.name) rowCls.push("row-dimmed");
+        if (focused && focused === r.name) rowCls.push("row-focused");
+
+        html += '<tr' + (rowCls.length ? ' class="' + rowCls.join(" ") + '"' : '') + '>' +
+          '<td data-crew="' + escapeHtml(r.name) + '" title="Bấm để lọc riêng ' + escapeHtml(r.name) + '">' + escapeHtml(r.name) + '</td>';
+
+        for (var d = 1; d <= m.numDays; d++) {
+          var val = r.days[d] !== undefined ? r.days[d] : "-";
+          if (nonWorkCodes.indexOf(val) === -1) workDays++;
+          if (val === "NG") cntNG++;
+          else if (val === "NT") cntNT++;
+          else if (val === "CR" || val === "C") cntCR++;
+          else if (val === "VP") cntVP++;
+          else if (val === "SC") cntSC++;
+          else if (val === "CT") cntCT++;
+          else if (val === "P") cntP++;
+          else if (val === "CĐ") cntCD++;
+          else if (val === "B") cntB++;
+          else if (val === "A") cntA++;
+
+          var label = val === "A " ? "A" : val;
+          var cCls = getCellClass(val) + ((isCurrentRealMonth && d === realToday) ? " lt-col-today-cell" : "");
+          var tip = val === "A " ? 'Nghỉ dư ("A ")' : (val === "C" ? "Trực phụ CR" : val);
+          html += '<td class="' + cCls + '" title="' + escapeHtml(r.name + " • Ngày " + d + ": " + tip) + '">' + escapeHtml(label) + '</td>';
+        }
+
+        html += '<td class="col-stat-bold col-total-border">' + workDays + '</td>' +
+          '<td class="col-stat-bold">' + cntNG + '</td>' +
+          '<td class="col-stat">' + cntNT + '</td>' +
+          '<td class="col-stat">' + cntCR + '</td>' +
+          '<td class="col-stat">' + cntVP + '</td>';
+        if (!ltCache.compactCols) {
+          html += '<td class="col-stat">' + cntSC + '</td>' +
+            '<td class="col-stat">' + cntCT + '</td>' +
+            '<td class="col-stat">' + cntP + '</td>' +
+            '<td class="col-stat">' + cntCD + '</td>' +
+            '<td class="col-stat">' + cntB + '</td>' +
+            '<td class="col-stat">' + cntA + '</td>';
+        }
+        html += '</tr>';
+      });
+
+      var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
+      var fullNtDays = 0, fullVpDays = 0, boostVpDays = 0;
+
+      for (var d = 1; d <= m.numDays; d++) {
+        var sNT = 0, sWorkNT = 0, sCaptNT = 0, sMtNT = 0, sVp = 0, sCaptVP = 0, sMtVP = 0;
+        m.rows.forEach(function (r) {
+          var v = r.days[d];
+          if (v === "NT") sNT++;
+          if (v === "NT" || v === "A") {
+            sWorkNT++;
+            if (allTT.indexOf(r.name) !== -1) sCaptNT++;
+            if (allMT.indexOf(r.name) !== -1) sMtNT++;
+          }
+          if (v === "VP") {
+            sVp++;
+            if (allTT.indexOf(r.name) !== -1) sCaptVP++;
+            if (allMT.indexOf(r.name) !== -1) sMtVP++;
+          }
+        });
+        c1.push(sNT);
+        c2.push(sWorkNT);
+        c3.push(sCaptNT);
+        c4.push(sMtNT);
+        c5.push(sCaptVP >= 1 ? "VP" : "!");
+        c6.push(sMtVP >= 1 ? "VP" : "!");
+        c7.push(sVp);
+
+        if (sWorkNT >= 3) fullNtDays++;
+        if (sVp >= 2) fullVpDays++;
+        if (sVp >= 3) boostVpDays++;
+      }
+
+      var summaryDefs = [
+        { label: "Trực CANO NT", arr: c1, total: "", badCheck: function (v) { return v !== 1; } },
+        { label: "Trực Làm NT", arr: c2, total: fullNtDays, badCheck: function (v) { return v < 3; } },
+        { label: "Capt làm NT", arr: c3, total: "", badCheck: function (v) { return v < 1; } },
+        { label: "Máy Trưởng làm NT", arr: c4, total: "", badCheck: function (v) { return v < 1; } },
+        { label: "Capt trực VP", arr: c5, total: fullVpDays, vpRed: true, badCheck: function (v) { return v !== "VP"; } },
+        { label: "Máy trực VP", arr: c6, total: fullVpDays, vpRed: true, badCheck: function (v) { return v !== "VP"; } },
+        { label: "Số người trực VP", arr: c7, total: boostVpDays, badCheck: function (v) { return v !== 2; } }
+      ];
+      var emptySpan = ltCache.compactCols ? 4 : 10;
+
+      summaryDefs.forEach(function (def, sIdx) {
+        var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "");
+        html += '<tr class="' + rCls + '"><td>' + def.label + '</td>';
+        def.arr.forEach(function (val, idx) {
+          var clsArr = [];
+          if (def.badCheck && def.badCheck(val)) clsArr.push("alert-bad");
+          else if (def.vpRed) clsArr.push("cell-VP");
+          if (isCurrentRealMonth && (idx + 1) === realToday) clsArr.push("lt-col-today-cell");
+          html += '<td' + (clsArr.length ? ' class="' + clsArr.join(" ") + '"' : '') + '>' + val + '</td>';
+        });
+        html += '<td class="col-stat-bold col-total-border">' + def.total + '</td>' +
+          '<td colspan="' + emptySpan + '" style="border: none; background: transparent;"></td>' +
+          '</tr>';
+      });
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+
+      container.querySelectorAll("tbody td:first-child[data-crew]").forEach(function (td) {
+        td.addEventListener("click", function () {
+          selectLtCrew(td.getAttribute("data-crew"));
+        });
+      });
+    }
+
+    function buildLtReportText(m) {
+      var TT_NT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh"];
+      var MT_NT = ["Trương Quốc Đại Lộc", "Hoàng Mạnh Cường"];
+      var allTT = TT_NT.concat(["Phan Duy Lâm"]);
+      var allMT = MT_NT.concat(["Trần Văn Nghĩa", "Bùi Chí Trung"]);
+      var warnings = [];
+
+      var schedMap = {};
+      m.rows.forEach(function (r) { schedMap[r.name] = r.days; });
+
+      for (var d = 1; d <= m.numDays; d++) {
+        var vpPeople = Object.keys(schedMap).filter(function (n) { return schedMap[n][d] === "VP"; });
+        if (!allTT.some(function (t) { return vpPeople.indexOf(t) !== -1; }) || !allMT.some(function (mt) { return vpPeople.indexOf(mt) !== -1; })) {
+          warnings.push("[?] Ngày " + d + " (Vân Phong - VP): Thiếu định biên (hiện có: " + (vpPeople.map(shortCrewName).join(", ") || "trống") + ").");
+        }
+
+        var crPeople = Object.keys(schedMap).filter(function (n) { return schedMap[n][d] === "CR" || schedMap[n][d] === "C"; });
+        var crHasTT = allTT.some(function (t) { return crPeople.indexOf(t) !== -1; });
+        var crHasMT = allMT.some(function (mt) { return crPeople.indexOf(mt) !== -1; });
+        var crCombo = crPeople.indexOf("Phan Duy Lâm") !== -1 && crPeople.indexOf("Lê Nguyễn Tiến Anh") !== -1;
+        if (!((crHasTT && crHasMT) || crCombo)) {
+          warnings.push("[?] Ngày " + d + " (Cam Ranh - CR): Thiếu định biên (hiện có: " + (crPeople.map(shortCrewName).join(", ") || "trống") + ").");
+        }
+
+        var ntMainList = Object.keys(schedMap).filter(function (n) { return schedMap[n][d] === "NT"; });
+        if (ntMainList.length !== 1) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Sai số lượng trực chính (" + ntMainList.length + " người).");
+        }
+        var ntPeople = Object.keys(schedMap).filter(function (n) { return schedMap[n][d] === "NT" || schedMap[n][d] === "A"; });
+        if (!allTT.some(function (t) { return ntPeople.indexOf(t) !== -1; }) || !allMT.some(function (mt) { return ntPeople.indexOf(mt) !== -1; })) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Thiếu TT hoặc MT trực.");
+        }
+        if (ntPeople.length < 3) {
+          warnings.push("[?] Ngày " + d + " (Nha Trang - NT): Quân số dưới 3 người (" + ntPeople.length + " người).");
+        }
+      }
+
+      var warningText = warnings.length
+        ? warnings.map(function (w) { return "  + " + w; }).join("\n")
+        : "- Cả 3 tuyến VP, CR (gộp C), NT đạt chuẩn định biên an toàn toàn tháng.";
+
+      var statLines = m.rows.map(function (r) {
+        var nt = 0, ng = 0, aSpace = 0, cr = 0, vp = 0;
+        for (var d = 1; d <= m.numDays; d++) {
+          var v = r.days[d];
+          if (v === "NT") nt++;
+          else if (v === "NG") ng++;
+          else if (v === "A ") aSpace++;
+          else if (v === "CR" || v === "C") cr++;
+          else if (v === "VP") vp++;
+        }
+        return "- " + shortCrewName(r.name) + ": " + nt + " NT | " + ng + " NG | " + aSpace + ' "A " | ' + cr + " CR | " + vp + " VP";
+      });
+
+      var srcLabel = m.source === "live" ? "BẢNG HIỆN HÀNH" : "LƯU TRỮ";
+      return "📋 LỊCH TRỰC THÁNG " + m.key + " (" + srcLabel + " • " + m.numDays + " NGÀY)\n\n" +
+        "1. Kiểm tra chéo an toàn định biên:\n" +
+        warningText + "\n\n" +
+        "2. Thống kê công trực chính (NT), Nghỉ (NG), nghỉ dư (\"A \"), CR (gộp C) & VP:\n" +
+        statLines.join("\n");
+    }
+
+    function renderLichTrucAll() {
+      var m = getSelectedLtMonth();
+      if (!m) return;
+
+      var badge = document.getElementById("ltSourceBadge");
+      if (badge) {
+        var isLive = m.source === "live";
+        badge.textContent = isLive ? "● Bảng hiện hành" : "📦 Lưu trữ";
+        badge.classList.toggle("archive", !isLive);
+      }
+      var title = document.getElementById("ltHeadingTitle");
+      if (title) {
+        title.textContent = "LỊCH TRỰC CANO VP - NT - CR — THÁNG " + m.key + (m.source === "live" ? "" : " (LƯU TRỮ)");
+      }
+      renderLtTodayCards(m);
+      renderLtTable(m);
+      var reportBox = document.getElementById("ltReportBox");
+      if (reportBox) {
+        reportBox.innerHTML = formatScheduleReport(buildLtReportText(m));
+      }
+    }
+
+    function copyLtTomorrowMessage() {
+      if (!ltCache.months.length) {
+        showStatus("⚠️ Chưa có dữ liệu lịch trực để copy.", true);
+        return;
+      }
+      var now = new Date();
+      var tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      var tomKey = (tom.getMonth() + 1) + "/" + tom.getFullYear();
+      var targetMonth = ltCache.months.find(function (m) { return m.key === tomKey; });
+      var targetDay = tom.getDate();
+
+      if (!targetMonth || targetDay > targetMonth.numDays) {
+        targetMonth = getSelectedLtMonth();
+        targetDay = ltCache.selectedDay;
+      }
+      if (!targetMonth) return;
+
+      var ntMain = [], ntSub = [], vpList = [], crList = [], offList = [];
+      targetMonth.rows.forEach(function (r) {
+        var v = r.days[targetDay] !== undefined ? r.days[targetDay] : "-";
+        var sName = shortCrewName(r.name);
+        if (v === "NT") ntMain.push(sName);
+        else if (v === "A") ntSub.push(sName);
+        else if (v === "VP") vpList.push(sName);
+        else if (v === "CR") crList.push(sName + " (CR)");
+        else if (v === "C") crList.push(sName + " (C)");
+        else if (v !== "-") offList.push(sName + " (" + (v === "A " ? "A dư" : v) + ")");
+      });
+
+      var lines = [
+        "📅 LỊCH TRỰC NGÀY " + targetDay + "/" + targetMonth.month + "/" + targetMonth.year,
+        "• NT (P08): " + (ntMain.length ? ("NT " + ntMain.join(", ")) : "-") + (ntSub.length ? (" | Phụ A: " + ntSub.join(", ")) : ""),
+        "• VP (P07): " + (vpList.join(", ") || "-"),
+        "• CR (P05): " + (crList.join(", ") || "-")
+      ];
+      if (offList.length) lines.push("• Nghỉ/Khác: " + offList.join(", "));
+      var text = lines.join("\n");
+      var doneMsg = "📋 Đã copy lịch trực ngày " + targetDay + "/" + targetMonth.month + "/" + targetMonth.year + " — Dán vào Zalo ngay!";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showStatus(doneMsg, false);
+        }).catch(function () {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showStatus(doneMsg, false);
+        });
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showStatus(doneMsg, false);
+      }
+    }
     initBrushToolbar();
     initQuickShiftPopover();
     initBlankScData();
