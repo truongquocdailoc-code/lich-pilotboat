@@ -2220,16 +2220,31 @@
     #ltTableContainer table.lt-compact {
       min-width: 1080px;
     }
+    @media screen and (min-width: 769px) {
+      #ltTableContainer table.lt-compact {
+        min-width: 0;
+        width: 100%;
+      }
+      #ltTableContainer table.lt-compact th:first-child,
+      #ltTableContainer table.lt-compact td:first-child {
+        min-width: 152px;
+        padding-left: 7px;
+        padding-right: 7px;
+      }
+      #ltTableContainer table.lt-compact th.day-head,
+      #ltTableContainer table.lt-compact tbody td:not(:first-child) {
+        min-width: 24px;
+        padding: 4px 1px;
+        font-size: 11.5px;
+      }
+    }
     #ltTableContainer th.day-head.lt-day-clickable {
       cursor: pointer;
     }
     #ltTableContainer th.day-head.lt-col-today-head {
       background: #dbeafe;
       color: #1e3a8a;
-      box-shadow: inset 0 -3px 0 #0f4c81;
-    }
-    #ltTableContainer td.lt-col-today-cell {
-      box-shadow: inset 2px 0 0 #0f4c81, inset -2px 0 0 #0f4c81;
+      box-shadow: inset 0 -2px 0 #0f4c81;
     }
     #ltTableContainer th.day-head.lt-col-sel-head {
       background: #fef08a;
@@ -2308,10 +2323,7 @@
     html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-today-head {
       background: #1e3a8a;
       color: #f8fafc;
-      box-shadow: inset 0 -3px 0 #38bdf8;
-    }
-    html[data-theme="dark"] #ltTableContainer td.lt-col-today-cell {
-      box-shadow: inset 2px 0 0 #38bdf8, inset -2px 0 0 #38bdf8;
+      box-shadow: inset 0 -2px 0 #38bdf8;
     }
     html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-sel-head {
       background: #78350f;
@@ -2337,6 +2349,7 @@
 
     @media print {
       .lt-subtabs-bar,
+      #ltTableContainer th.day-head.lt-col-today-head,
       #ltTableContainer th.day-head.lt-col-sel-head {
         box-shadow: none !important;
       }
@@ -2533,7 +2546,6 @@
               <div class="lt-meta-sub" id="ltStatusText">Đang kết nối tab LichTruc trên Google Sheets...</div>
             </div>
             <div class="toolbar">
-              <button type="button" class="lt-step-btn" onclick="stepLtMonth(-1)" title="Tháng sau/mới hơn">◀</button>
               <div class="pill-dropdown" id="ltMonthPillDropdown">
                 <div class="pill-tooltip">Chọn tháng lịch trực</div>
                 <button type="button" class="pill-trigger" onclick="togglePillDropdown('ltMonthPillDropdown', event)">
@@ -2542,7 +2554,6 @@
                 </button>
                 <div class="pill-menu" id="ltMonthPillMenu" style="min-width: 215px;"></div>
               </div>
-              <button type="button" class="lt-step-btn" onclick="stepLtMonth(1)" title="Tháng trước/cũ hơn">▶</button>
 
               <div class="pill-dropdown align-right" id="ltCrewPillDropdown">
                 <div class="pill-tooltip">Lọc nổi bật thuyền viên</div>
@@ -2554,8 +2565,7 @@
               </div>
 
               <button type="button" class="teal" id="btnRefreshLt" onclick="loadLichTrucFromApi(true)">🔄 Làm mới</button>
-              <button type="button" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">📋 Copy lịch mai</button>
-              <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
+              <button type="button" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">📋 Copy lịch</button>
             </div>
           </div>
 
@@ -2567,7 +2577,6 @@
               <span id="ltTodayDateLabel" class="lt-today-date-label">--/--/----</span>
               <button type="button" class="lt-step-btn" onclick="stepLtDay(1)" title="Tiến 1 ngày">▶</button>
               <button type="button" id="btnLtPresetToday" class="lt-btn-soft" onclick="selectLtDayPreset(0)">Hôm nay</button>
-              <button type="button" id="btnLtPresetTomorrow" class="lt-btn-soft" onclick="selectLtDayPreset(1)">Ngày mai</button>
             </div>
             <span class="lt-meta-sub" style="margin:0;">Bấm vào số ngày trên bảng bên dưới để đổi nhanh ngày xem</span>
           </div>
@@ -2598,9 +2607,12 @@
             <div class="lt-meta-sub" style="margin:0;">
               💡 Bấm vào <strong>tên thuyền viên</strong> để làm nổi bật riêng dòng đó • Bấm <strong>số ngày</strong> trên đầu cột để xem chi tiết ở Tầng 2.
             </div>
-            <button type="button" id="btnToggleLtCols" class="lt-btn-soft" onclick="toggleLtStatCols()">
-              ↔ Hiện đủ 11 cột thống kê (T → A)
-            </button>
+            <div class="toolbar">
+              <button type="button" id="btnToggleLtCols" class="lt-btn-soft" onclick="toggleLtStatCols()">
+                ↔ Hiện đủ 11 cột thống kê &amp; 7 dòng định biên
+              </button>
+              <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
+            </div>
           </div>
 
           <div id="ltHeadingTitle" class="banner-title">LỊCH TRỰC CANO VP - NT - CR</div>
@@ -6233,15 +6245,8 @@ function loadGioHdFromSheet(isRetryFallback) {
       closeAllPillDropdowns();
       syncLtMonthPillUI();
       renderLichTrucAll();
-    }
-
-    function stepLtMonth(delta) {
-      if (!ltCache.months.length) return;
-      var next = ltCache.selectedMonthIdx + delta;
-      if (next < 0) next = 0;
-      if (next >= ltCache.months.length) next = ltCache.months.length - 1;
-      if (next === ltCache.selectedMonthIdx) return;
-      selectLtMonth(next);
+      var ltWrap = document.querySelector("#ltViewLichTruc .table-wrap");
+      if (ltWrap) ltWrap.scrollLeft = 0;
     }
 
     function populateLtCrewPill() {
@@ -6306,12 +6311,16 @@ function loadGioHdFromSheet(isRetryFallback) {
       var btn = document.getElementById("btnToggleLtCols");
       if (btn) {
         btn.textContent = ltCache.compactCols
-          ? "↔ Hiện đủ 11 cột thống kê (T → A)"
-          : "⇥ Thu gọn còn 5 cột (T, Ng, NT, CR, VP)";
+          ? "↔ Hiện đủ 11 cột thống kê & 7 dòng định biên"
+          : "⇥ Thu gọn bảng lịch trực";
         btn.classList.toggle("active", !ltCache.compactCols);
       }
       var m = getSelectedLtMonth();
       if (m) renderLtTable(m);
+      if (ltCache.compactCols) {
+        var ltWrap = document.querySelector("#ltViewLichTruc .table-wrap");
+        if (ltWrap) ltWrap.scrollLeft = 0;
+      }
     }
 
     function selectLtDay(day) {
@@ -6355,17 +6364,17 @@ function loadGioHdFromSheet(isRetryFallback) {
       var d = ltCache.selectedDay;
       var dateLbl = document.getElementById("ltTodayDateLabel");
       var now = new Date();
-      var tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       var isToday = m.month === (now.getMonth() + 1) && m.year === now.getFullYear() && d === now.getDate();
-      var isTomorrow = m.month === (tom.getMonth() + 1) && m.year === tom.getFullYear() && d === tom.getDate();
 
       if (dateLbl) {
-        dateLbl.textContent = "Ngày " + d + "/" + m.month + "/" + m.year + (isToday ? " (Hôm nay)" : (isTomorrow ? " (Ngày mai)" : ""));
+        dateLbl.textContent = "Ngày " + d + "/" + m.month + "/" + m.year + (isToday ? " (Hôm nay)" : "");
+      }
+      var btnCopy = document.getElementById("btnCopyTomorrowLt");
+      if (btnCopy) {
+        btnCopy.textContent = "📋 Copy lịch " + d + "/" + m.month;
       }
       var btnT = document.getElementById("btnLtPresetToday");
-      var btnM = document.getElementById("btnLtPresetTomorrow");
       if (btnT) btnT.classList.toggle("active", isToday);
-      if (btnM) btnM.classList.toggle("active", isTomorrow);
 
       var ntMain = [], ntSub = [], vpList = [], crList = [], offList = [];
       m.rows.forEach(function (r) {
@@ -6446,13 +6455,13 @@ function loadGioHdFromSheet(isRetryFallback) {
         if (d === ltCache.selectedDay) hCls.push("lt-col-sel-head");
         html += '<th class="' + hCls.join(" ") + '" onclick="selectLtDay(' + d + ')" title="Bấm để xem phân công ngày ' + d + '/' + m.month + '">' + d + '</th>';
       }
-      html += '<th class="col-stat col-total-border">T</th>' +
-        '<th class="col-stat">Ng</th>' +
-        '<th class="col-stat">NT</th>' +
-        '<th class="col-stat" title="Cộng gộp cả CR và C">CR</th>' +
-        '<th class="col-stat">VP</th>';
       if (!ltCache.compactCols) {
-        html += '<th class="col-stat">SC</th>' +
+        html += '<th class="col-stat col-total-border">T</th>' +
+          '<th class="col-stat">Ng</th>' +
+          '<th class="col-stat">NT</th>' +
+          '<th class="col-stat" title="Cộng gộp cả CR và C">CR</th>' +
+          '<th class="col-stat">VP</th>' +
+          '<th class="col-stat">SC</th>' +
           '<th class="col-stat">CT</th>' +
           '<th class="col-stat">P</th>' +
           '<th class="col-stat">CĐ</th>' +
@@ -6487,18 +6496,18 @@ function loadGioHdFromSheet(isRetryFallback) {
           else if (val === "A") cntA++;
 
           var label = val === "A " ? "A" : val;
-          var cCls = getCellClass(val) + ((isCurrentRealMonth && d === realToday) ? " lt-col-today-cell" : "");
+          var cCls = getCellClass(val);
           var tip = val === "A " ? 'Nghỉ dư ("A ")' : (val === "C" ? "Trực phụ CR" : val);
           html += '<td class="' + cCls + '" title="' + escapeHtml(r.name + " • Ngày " + d + ": " + tip) + '">' + escapeHtml(label) + '</td>';
         }
 
-        html += '<td class="col-stat-bold col-total-border">' + workDays + '</td>' +
-          '<td class="col-stat-bold">' + cntNG + '</td>' +
-          '<td class="col-stat">' + cntNT + '</td>' +
-          '<td class="col-stat">' + cntCR + '</td>' +
-          '<td class="col-stat">' + cntVP + '</td>';
         if (!ltCache.compactCols) {
-          html += '<td class="col-stat">' + cntSC + '</td>' +
+          html += '<td class="col-stat-bold col-total-border">' + workDays + '</td>' +
+            '<td class="col-stat-bold">' + cntNG + '</td>' +
+            '<td class="col-stat">' + cntNT + '</td>' +
+            '<td class="col-stat">' + cntCR + '</td>' +
+            '<td class="col-stat">' + cntVP + '</td>' +
+            '<td class="col-stat">' + cntSC + '</td>' +
             '<td class="col-stat">' + cntCT + '</td>' +
             '<td class="col-stat">' + cntP + '</td>' +
             '<td class="col-stat">' + cntCD + '</td>' +
@@ -6508,6 +6517,7 @@ function loadGioHdFromSheet(isRetryFallback) {
         html += '</tr>';
       });
 
+      if (!ltCache.compactCols) {
       var c1 = [], c2 = [], c3 = [], c4 = [], c5 = [], c6 = [], c7 = [];
       var fullNtDays = 0, fullVpDays = 0, boostVpDays = 0;
 
@@ -6549,7 +6559,7 @@ function loadGioHdFromSheet(isRetryFallback) {
         { label: "Máy trực VP", arr: c6, total: fullVpDays, vpRed: true, badCheck: function (v) { return v !== "VP"; } },
         { label: "Số người trực VP", arr: c7, total: boostVpDays, badCheck: function (v) { return v !== 2; } }
       ];
-      var emptySpan = ltCache.compactCols ? 4 : 10;
+      var emptySpan = 10;
 
       summaryDefs.forEach(function (def, sIdx) {
         var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "");
@@ -6558,13 +6568,13 @@ function loadGioHdFromSheet(isRetryFallback) {
           var clsArr = [];
           if (def.badCheck && def.badCheck(val)) clsArr.push("alert-bad");
           else if (def.vpRed) clsArr.push("cell-VP");
-          if (isCurrentRealMonth && (idx + 1) === realToday) clsArr.push("lt-col-today-cell");
           html += '<td' + (clsArr.length ? ' class="' + clsArr.join(" ") + '"' : '') + '>' + val + '</td>';
         });
         html += '<td class="col-stat-bold col-total-border">' + def.total + '</td>' +
           '<td colspan="' + emptySpan + '" style="border: none; background: transparent;"></td>' +
           '</tr>';
       });
+      }
 
       html += '</tbody></table>';
       container.innerHTML = html;
@@ -6665,17 +6675,9 @@ function loadGioHdFromSheet(isRetryFallback) {
         showStatus("⚠️ Chưa có dữ liệu lịch trực để copy.", true);
         return;
       }
-      var now = new Date();
-      var tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      var tomKey = (tom.getMonth() + 1) + "/" + tom.getFullYear();
-      var targetMonth = ltCache.months.find(function (m) { return m.key === tomKey; });
-      var targetDay = tom.getDate();
-
-      if (!targetMonth || targetDay > targetMonth.numDays) {
-        targetMonth = getSelectedLtMonth();
-        targetDay = ltCache.selectedDay;
-      }
-      if (!targetMonth) return;
+      var targetMonth = getSelectedLtMonth();
+      var targetDay = ltCache.selectedDay;
+      if (!targetMonth || targetDay < 1 || targetDay > targetMonth.numDays) return;
 
       var ntMain = [], ntSub = [], vpList = [], crList = [], offList = [];
       targetMonth.rows.forEach(function (r) {
