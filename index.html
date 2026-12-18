@@ -2555,14 +2555,6 @@
                 <div class="pill-menu" id="ltMonthPillMenu" style="min-width: 215px;"></div>
               </div>
 
-              <div class="pill-dropdown align-right" id="ltCrewPillDropdown">
-                <div class="pill-tooltip">Lọc nổi bật thuyền viên</div>
-                <button type="button" class="pill-trigger" onclick="togglePillDropdown('ltCrewPillDropdown', event)">
-                  <span id="ltCrewPillLabel">Tất cả 9 thuyền viên</span>
-                  <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="pill-menu" id="ltCrewPillMenu" style="min-width: 240px;"></div>
-              </div>
 
               <button type="button" class="teal" id="btnRefreshLt" onclick="loadLichTrucFromApi(true)">🔄 Làm mới</button>
               <button type="button" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">📋 Copy lịch</button>
@@ -2573,9 +2565,9 @@
           <div class="lt-today-bar">
             <div class="lt-today-left">
               <strong style="color: var(--navy); font-size: 13.5px;">📅 Xem phân công ngày:</strong>
-              <button type="button" class="lt-step-btn" onclick="stepLtDay(-1)" title="Lùi 1 ngày">◀</button>
+              <button type="button" class="lt-step-btn" onclick="stepLtDay(-1)" title="Lùi 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4"/><path d="M16 12H8"/></svg></button>
               <span id="ltTodayDateLabel" class="lt-today-date-label">--/--/----</span>
-              <button type="button" class="lt-step-btn" onclick="stepLtDay(1)" title="Tiến 1 ngày">▶</button>
+              <button type="button" class="lt-step-btn" onclick="stepLtDay(1)" title="Tiến 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg></button>
               <button type="button" id="btnLtPresetToday" class="lt-btn-soft" onclick="selectLtDayPreset(0)">Hôm nay</button>
             </div>
             <span class="lt-meta-sub" style="margin:0;">Bấm vào số ngày trên bảng bên dưới để đổi nhanh ngày xem</span>
@@ -6107,7 +6099,6 @@ function loadGioHdFromSheet(isRetryFallback) {
       }
 
       populateLtMonthPill();
-      populateLtCrewPill();
       renderLichTrucAll();
 
       var statusEl = document.getElementById("ltStatusText");
@@ -6249,59 +6240,8 @@ function loadGioHdFromSheet(isRetryFallback) {
       if (ltWrap) ltWrap.scrollLeft = 0;
     }
 
-    function populateLtCrewPill() {
-      var menu = document.getElementById("ltCrewPillMenu");
-      if (!menu) return;
-      menu.innerHTML = "";
-      var allBtn = document.createElement("button");
-      allBtn.type = "button";
-      allBtn.className = "pill-item";
-      allBtn.setAttribute("data-val", "");
-      allBtn.innerHTML =
-        '<span class="pill-check"></span>' +
-        '<span class="pill-item-text">' +
-          '<span class="pill-item-title">Tất cả 9 thuyền viên</span>' +
-          '<span class="pill-item-sub">Hiển thị toàn bộ đội tàu</span>' +
-        '</span>';
-      allBtn.onclick = function () { selectLtCrew(""); };
-      menu.appendChild(allBtn);
-
-      CREW_ORDER.forEach(function (name) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pill-item";
-        btn.setAttribute("data-val", name);
-        btn.innerHTML =
-          '<span class="pill-check"></span>' +
-          '<span class="pill-item-text">' +
-            '<span class="pill-item-title">' + escapeHtml(name) + '</span>' +
-            '<span class="pill-item-sub">' + escapeHtml(CREW_ROLES[name] || "Thuyền viên") + '</span>' +
-          '</span>';
-        btn.onclick = function () { selectLtCrew(name); };
-        menu.appendChild(btn);
-      });
-      syncLtCrewPillUI();
-    }
-
-    function syncLtCrewPillUI() {
-      var cVal = ltCache.focusCrew || "";
-      var lbl = document.getElementById("ltCrewPillLabel");
-      if (lbl) lbl.textContent = cVal ? cVal : "Tất cả 9 thuyền viên";
-      var menu = document.getElementById("ltCrewPillMenu");
-      if (menu) {
-        menu.querySelectorAll(".pill-item").forEach(function (btn) {
-          var isSel = btn.getAttribute("data-val") === cVal;
-          btn.classList.toggle("active", isSel);
-          var chk = btn.querySelector(".pill-check");
-          if (chk) chk.textContent = isSel ? "✓" : "";
-        });
-      }
-    }
-
     function selectLtCrew(name) {
       ltCache.focusCrew = (ltCache.focusCrew === name && name !== "") ? "" : name;
-      closeAllPillDropdowns();
-      syncLtCrewPillUI();
       var m = getSelectedLtMonth();
       if (m) renderLtTable(m);
     }
@@ -6363,18 +6303,14 @@ function loadGioHdFromSheet(isRetryFallback) {
     function renderLtTodayCards(m) {
       var d = ltCache.selectedDay;
       var dateLbl = document.getElementById("ltTodayDateLabel");
-      var now = new Date();
-      var isToday = m.month === (now.getMonth() + 1) && m.year === now.getFullYear() && d === now.getDate();
 
       if (dateLbl) {
-        dateLbl.textContent = "Ngày " + d + "/" + m.month + "/" + m.year + (isToday ? " (Hôm nay)" : "");
+        dateLbl.textContent = "Ngày " + d + "/" + m.month + "/" + m.year;
       }
       var btnCopy = document.getElementById("btnCopyTomorrowLt");
       if (btnCopy) {
         btnCopy.textContent = "📋 Copy lịch " + d + "/" + m.month;
       }
-      var btnT = document.getElementById("btnLtPresetToday");
-      if (btnT) btnT.classList.toggle("active", isToday);
 
       var ntMain = [], ntSub = [], vpList = [], crList = [], offList = [];
       m.rows.forEach(function (r) {
@@ -6399,7 +6335,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       }).join("") || '<span class="lt-empty-note">Trống</span>';
 
       var crHtml = crList.map(function (p) {
-        var tag = p.sub ? "C (phụ): " : "CR: ";
+        var tag = p.sub ? "C: " : "CR: ";
         var cls = p.sub ? "lt-chip" : "lt-chip chip-main";
         return '<span class="' + cls + '" title="' + escapeHtml(p.full) + '">' + tag + escapeHtml(p.short) + '</span>';
       }).join("") || '<span class="lt-empty-note">Trống</span>';
