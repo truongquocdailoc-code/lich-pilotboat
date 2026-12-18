@@ -2186,21 +2186,65 @@
       color: #0f172a;
       border: 1px solid #cbd5e1;
     }
-    .lt-chip.chip-main {
-      background: #dbeafe;
-      border-color: #60a5fa;
-      color: #1e3a8a;
+    .lt-chip.chip-main,
+    .lt-chip.chip-main-nt {
+      background: #0f4c81;
+      border-color: #0a365c;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .lt-chip.chip-main-vp {
+      background: #b91c1c;
+      border-color: #991b1b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .lt-chip.chip-main-cr {
+      background: #b45309;
+      border-color: #92400e;
+      color: #ffffff;
       font-weight: 700;
     }
     .lt-chip.chip-off-ng {
       background: #9fc5e8;
       border-color: #6fa8dc;
-      color: #0f172a;
+      color: #000000;
     }
-    .lt-chip.chip-off-a {
+    .lt-chip.chip-off-a,
+    .lt-chip.chip-off-v {
       background: #f6b26b;
       border-color: #e69138;
-      color: #0f172a;
+      color: #000000;
+    }
+    .lt-chip.chip-off-sc {
+      background: #fce5cd;
+      border-color: #e0b386;
+      color: #b45309;
+    }
+    .lt-chip.chip-off-ct {
+      background: #d0e0e3;
+      border-color: #92b4ba;
+      color: #0c5460;
+    }
+    .lt-chip.chip-off-p {
+      background: #d9d2e9;
+      border-color: #b4a7d6;
+      color: #000000;
+    }
+    .lt-chip.chip-off-cd {
+      background: #ead1dc;
+      border-color: #cfa7b9;
+      color: #000000;
+    }
+    .lt-chip.chip-off-b {
+      background: #f4cccc;
+      border-color: #de9999;
+      color: #990000;
+    }
+    .lt-chip.chip-off-h {
+      background: #b6d7a8;
+      border-color: #8fbc7b;
+      color: #000000;
     }
     .lt-empty-note {
       font-size: 12.5px;
@@ -2307,18 +2351,62 @@
       color: #e2e8f0;
       border-color: #475569;
     }
-    html[data-theme="dark"] .lt-chip.chip-main {
-      background: #1e3a8a;
+    html[data-theme="dark"] .lt-chip.chip-main,
+    html[data-theme="dark"] .lt-chip.chip-main-nt {
+      background: #0369a1;
       border-color: #38bdf8;
-      color: #f0f9ff;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .lt-chip.chip-main-vp {
+      background: #b91c1c;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .lt-chip.chip-main-cr {
+      background: #b45309;
+      border-color: #fbbf24;
+      color: #ffffff;
     }
     html[data-theme="dark"] .lt-chip.chip-off-ng {
       background: #9fc5e8;
-      color: #0f172a;
+      border-color: #6fa8dc;
+      color: #000000;
     }
-    html[data-theme="dark"] .lt-chip.chip-off-a {
+    html[data-theme="dark"] .lt-chip.chip-off-a,
+    html[data-theme="dark"] .lt-chip.chip-off-v {
       background: #f6b26b;
-      color: #0f172a;
+      border-color: #e69138;
+      color: #000000;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-sc {
+      background: #fce5cd;
+      border-color: #e0b386;
+      color: #b45309;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-ct {
+      background: #d0e0e3;
+      border-color: #92b4ba;
+      color: #0c5460;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-p {
+      background: #d9d2e9;
+      border-color: #b4a7d6;
+      color: #000000;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-cd {
+      background: #ead1dc;
+      border-color: #cfa7b9;
+      color: #000000;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-b {
+      background: #f4cccc;
+      border-color: #de9999;
+      color: #990000;
+    }
+    html[data-theme="dark"] .lt-chip.chip-off-h {
+      background: #b6d7a8;
+      border-color: #8fbc7b;
+      color: #000000;
     }
     html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-today-head {
       background: #1e3a8a;
@@ -6325,25 +6413,40 @@ function loadGioHdFromSheet(isRetryFallback) {
       });
 
       var ntHtml = ntMain.map(function (p) {
-        return '<span class="lt-chip chip-main" title="' + escapeHtml(p.full) + '">NT: ' + escapeHtml(p.short) + '</span>';
+        return '<span class="lt-chip chip-main chip-main-nt" title="' + escapeHtml(p.full + " — Trực chính Nha Trang (NT)") + '">NT: ' + escapeHtml(p.short) + '</span>';
       }).concat(ntSub.map(function (p) {
-        return '<span class="lt-chip" title="' + escapeHtml(p.full) + '">A: ' + escapeHtml(p.short) + '</span>';
+        return '<span class="lt-chip" title="' + escapeHtml(p.full + " — Trực phụ Nha Trang (A)") + '">A: ' + escapeHtml(p.short) + '</span>';
       })).join("") || '<span class="lt-empty-note">Chưa có dữ liệu</span>';
 
       var vpHtml = vpList.map(function (p) {
-        return '<span class="lt-chip" title="' + escapeHtml(p.full) + '">' + escapeHtml(p.short) + '</span>';
+        return '<span class="lt-chip chip-main chip-main-vp" title="' + escapeHtml(p.full + " — Trực chính Vân Phong (VP)") + '">VP: ' + escapeHtml(p.short) + '</span>';
       }).join("") || '<span class="lt-empty-note">Trống</span>';
 
       var crHtml = crList.map(function (p) {
         var tag = p.sub ? "C: " : "CR: ";
-        var cls = p.sub ? "lt-chip" : "lt-chip chip-main";
-        return '<span class="' + cls + '" title="' + escapeHtml(p.full) + '">' + tag + escapeHtml(p.short) + '</span>';
+        var cls = p.sub ? "lt-chip" : "lt-chip chip-main chip-main-cr";
+        var note = p.sub ? " — Trực phụ Cam Ranh (C)" : " — Trực chính Cam Ranh (CR)";
+        return '<span class="' + cls + '" title="' + escapeHtml(p.full + note) + '">' + tag + escapeHtml(p.short) + '</span>';
       }).join("") || '<span class="lt-empty-note">Trống</span>';
 
+      var OFF_CHIP_MAP = {
+        "NG": { lbl: "NG",   cls: "chip-off-ng", desc: "Nghỉ ca" },
+        "A ": { lbl: "A dư", cls: "chip-off-a",  desc: "Nghỉ dư (\"A \")" },
+        "V":  { lbl: "V",    cls: "chip-off-v",  desc: "Nghỉ tạm" },
+        "SC": { lbl: "SC",   cls: "chip-off-sc", desc: "Sửa chữa" },
+        "CT": { lbl: "CT",   cls: "chip-off-ct", desc: "Công tác" },
+        "P":  { lbl: "P",    cls: "chip-off-p",  desc: "Phép" },
+        "CĐ": { lbl: "CĐ",   cls: "chip-off-cd", desc: "Chế độ" },
+        "B":  { lbl: "B",    cls: "chip-off-b",  desc: "Bệnh" },
+        "H":  { lbl: "H",    cls: "chip-off-h",  desc: "Học/Họp" }
+      };
+
       var offHtml = offList.map(function (p) {
-        var lbl = p.code === "A " ? "A dư" : p.code;
-        var cls = p.code === "NG" ? "lt-chip chip-off-ng" : (p.code === "A " ? "lt-chip chip-off-a" : "lt-chip");
-        return '<span class="' + cls + '" title="' + escapeHtml(p.full) + '">' + escapeHtml(lbl) + ': ' + escapeHtml(p.short) + '</span>';
+        var meta = OFF_CHIP_MAP[p.code];
+        var lbl = meta ? meta.lbl : p.code;
+        var cls = meta ? ("lt-chip " + meta.cls) : "lt-chip";
+        var tip = meta ? (p.full + " — " + meta.lbl + ": " + meta.desc) : (p.full + " — " + p.code);
+        return '<span class="' + cls + '" title="' + escapeHtml(tip) + '">' + escapeHtml(lbl) + ': ' + escapeHtml(p.short) + '</span>';
       }).join("") || '<span class="lt-empty-note">Đủ quân số trực</span>';
 
       var grid = document.getElementById("ltTodayCards");
