@@ -2723,7 +2723,7 @@
             </div>
             <div class="toolbar">
               <button type="button" id="btnToggleLtCols" class="lt-btn-soft" onclick="toggleLtStatCols()">
-                ↔ Hiện đủ 
+                ↔ Hiện đủ bảng lịch trực
               </button>
               <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
             </div>
@@ -6373,7 +6373,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       var btn = document.getElementById("btnToggleLtCols");
       if (btn) {
         btn.textContent = ltCache.compactCols
-          ? "↔ Hiện đủ 11 cột thống kê & 7 dòng định biên"
+          ? "↔ Hiện đủ bảng lịch trực"
           : "⇥ Thu gọn bảng lịch trực";
         btn.classList.toggle("active", !ltCache.compactCols);
       }
