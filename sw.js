@@ -1,16 +1,19 @@
-const CACHE_NAME = "pilotboat-v61";
-const ASSETS = [
+const CACHE_NAME = "pilotboat-v62";
+const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./tra-cuu.html",
   "./manifest.json",
-  "./data.json",
   "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
 ];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(STATIC_ASSETS).then(() => cache.add("./data.json").catch(() => {}))
+    )
+  );
 });
 
 self.addEventListener("activate", (e) => {
@@ -29,6 +32,41 @@ self.addEventListener("fetch", (e) => {
   const isSameOrigin = url.origin === self.location.origin;
   const isAllowedCdn = url.hostname === "cdn.jsdelivr.net";
   if (!isSameOrigin && !isAllowedCdn) return;
+
+  const isBypassCache = url.searchParams.has("_nocache") || url.searchParams.has("_t");
+
+  if (isSameOrigin && url.pathname.endsWith("/data.json")) {
+    const cleanDataUrl = url.origin + url.pathname;
+    e.respondWith(
+      fetch(e.request.url, { cache: "no-store" })
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cleanDataUrl, copy));
+          }
+          return res;
+        })
+        .catch(() => {
+          if (isBypassCache) {
+            return new Response('{"error":"offline"}', {
+              status: 503,
+              headers: { "Content-Type": "application/json" }
+            });
+          }
+          return caches.match(cleanDataUrl).then(
+            (cached) =>
+              cached ||
+              new Response('{"error":"offline"}', {
+                status: 503,
+                headers: { "Content-Type": "application/json" }
+              })
+          );
+        })
+    );
+    return;
+  }
+
+  if (isBypassCache) return;
 
   e.respondWith(
     fetch(e.request)

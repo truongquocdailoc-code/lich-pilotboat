@@ -3148,7 +3148,7 @@
         }
       } catch (e) {}
     }
-var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan" };
+var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan", updatedAt: "" };
 var gioHdIsLoading = false;
 
 function togglePillDropdown(dropdownId, e) {
@@ -3311,13 +3311,52 @@ function selectDatePill(idx) {
   }
 }
 
-    var syncCountdownTimer = null;
+    function parseGioHdJsonPayload(payload) {
+  var rawList = Array.isArray(payload)
+    ? payload
+    : (payload && Array.isArray(payload.rows) ? payload.rows : []);
+  if (!rawList.length) throw new Error("Tệp data.json chưa có dữ liệu.");
+
+  var parsedRows = rawList.map(function (item) {
+    var dateLabel = String(item.date || item.ngay || "").trim();
+    if (!dateLabel) return null;
+    var hdObj = item.hd || {};
+    var checkObj = item.check || {};
+    return {
+      date: dateLabel,
+      hd: {
+        "P07": String(item.p07_me ?? hdObj["P07-ME"] ?? hdObj["P07"] ?? item["P07"] ?? "0:00").trim() || "0:00",
+        "P08": String(item.p08_me ?? hdObj["P08-ME"] ?? hdObj["P08"] ?? item["P08"] ?? "0:00").trim() || "0:00",
+        "P08-MĐ": String(item.p08_ge ?? hdObj["P08-GE"] ?? hdObj["P08-MĐ"] ?? item["P08-MĐ"] ?? "0:00").trim() || "0:00",
+        "P05": String(item.p05_cr ?? hdObj["P05-CR"] ?? hdObj["P05"] ?? item["P05"] ?? "0:00").trim() || "0:00",
+        "P05-TC": String(item.p05_tc ?? hdObj["P05-TC"] ?? item["P05-TC"] ?? "0:00").trim() || "0:00"
+      },
+      check: {
+        "P07": String(item.sum_p07_me ?? checkObj["P07-ME"] ?? checkObj["P07"] ?? item.check_P07 ?? "0:00").trim() || "0:00",
+        "P08": String(item.sum_p08_me ?? checkObj["P08-ME"] ?? checkObj["P08"] ?? item.check_P08 ?? "0:00").trim() || "0:00",
+        "P08-MĐ": String(item.sum_p08_ge ?? checkObj["P08-GE"] ?? checkObj["P08-MĐ"] ?? item.check_P08_MD ?? "0:00").trim() || "0:00",
+        "P05": String(item.sum_p05_cr ?? checkObj["P05-CR"] ?? checkObj["P05"] ?? item.check_P05 ?? "0:00").trim() || "0:00",
+        "P05-TC": String(item.sum_p05_tc ?? checkObj["P05-TC"] ?? item.check_P05_TC ?? "0:00").trim() || "0:00"
+      }
+    };
+  }).filter(Boolean);
+
+  var updatedStr = payload && (payload.updated_at || payload.updatedAt)
+    ? String(payload.updated_at || payload.updatedAt).trim()
+    : "";
+  return { parsedRows: parsedRows, updatedAt: updatedStr };
+}
+
+var syncCountdownTimer = null;
 
 function triggerGitHubSyncAction() {
   var btn = document.getElementById("btnTriggerSync");
   var btnLabel = document.getElementById("btnTriggerSyncLabel");
   var statusEl = document.getElementById("gioHdStatusText");
   var webAppUrl = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
+  var repoApiBase = "https://api.github.com/repos/truongquocdailoc-code/lich-pilotboat";
+  var runsApi = repoApiBase + "/actions/workflows/sync.yml/runs?per_page=1";
+  var contentsApi = repoApiBase + "/contents/data.json";
 
   if (btn && btn.disabled) return;
   if (btn) {
@@ -3328,90 +3367,219 @@ function triggerGitHubSyncAction() {
   if (btnLabel) btnLabel.textContent = "Đang gửi lệnh...";
   if (statusEl) statusEl.textContent = "⏳ Đang gửi lệnh Gọi OneDrive...";
 
-  // Lưu lại mốc giờ cũ trước khi đồng bộ để đối chiếu
-  var oldUpdatedAt = "";
-  fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { if (d && d.updated_at) oldUpdatedAt = d.updated_at; })
-    .catch(function () {})
-    .finally(function () {
-      fetch(webAppUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "sync_github" })
-      })
-        .then(function () {
-          var elapsed = 0;
-          var triggerTime = Date.now() - 5000;
-          var actionDone = false;
-          var runsApi = "https://api.github.com/repos/truongquocdailoc-code/lich-pilotboat/actions/workflows/sync.yml/runs?per_page=1";
+  var oldUpdatedAt = gioHdCache.updatedAt || "";
+  var prevRunId = 0;
+  var apiRateLimited = false;
+  var syncFinished = false;
 
-          function finishSyncUI() {
-            if (syncCountdownTimer) {
-              clearInterval(syncCountdownTimer);
-              syncCountdownTimer = null;
+  function resetSyncBtn() {
+    syncFinished = true;
+    if (syncCountdownTimer) {
+      clearInterval(syncCountdownTimer);
+      syncCountdownTimer = null;
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.style.cursor = "pointer";
+    }
+    if (btnLabel) btnLabel.textContent = "Gọi OneDrive";
+  }
+
+  function decodeGitHubFileJson(fileData) {
+    if (!fileData || !fileData.content) {
+      throw new Error("Phản hồi GitHub API không có nội dung data.json.");
+    }
+    var cleanB64 = String(fileData.content).replace(/\s+/g, "");
+    var binStr = atob(cleanB64);
+    var bytes = new Uint8Array(binStr.length);
+    for (var i = 0; i < binStr.length; i++) {
+      bytes[i] = binStr.charCodeAt(i);
+    }
+    var decoded = new TextDecoder("utf-8").decode(bytes);
+    return JSON.parse(decoded);
+  }
+
+  function applyFreshPayload(payload, labelPrefix) {
+    if (syncFinished) return;
+    var parsed = parseGioHdJsonPayload(payload);
+    gioHdCache.updatedAt = parsed.updatedAt;
+    if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
+    gioHdIsLoading = false;
+    var note = labelPrefix + (parsed.updatedAt ? " • " + parsed.updatedAt : "");
+    finalizeGioHdRows(parsed.parsedRows, note);
+    resetSyncBtn();
+    if (typeof showStatus === "function") {
+      showStatus("🚩 " + note, false);
+    }
+  }
+
+  function fetchDataJsonDirectly(attempt) {
+    return fetch(contentsApi + "?_t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 403 || r.status === 429) {
+          apiRateLimited = true;
+          throw new Error("RATE_LIMIT");
+        }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (fileData) {
+        var payload = decodeGitHubFileJson(fileData);
+        var newUpdatedAt = String((payload && (payload.updated_at || payload.updatedAt)) || "").trim();
+        if (oldUpdatedAt && newUpdatedAt === oldUpdatedAt && attempt < 2) {
+          return null;
+        }
+        return payload;
+      });
+  }
+
+  var prepareTasks = [
+    fetch(runsApi + "&_t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 403 || r.status === 429) {
+          apiRateLimited = true;
+          return null;
+        }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        var run = data && data.workflow_runs && data.workflow_runs[0];
+        if (run && run.id) prevRunId = run.id;
+      })
+      .catch(function () {})
+  ];
+
+  if (!oldUpdatedAt) {
+    prepareTasks.push(
+      fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (d && (d.updated_at || d.updatedAt)) {
+            oldUpdatedAt = String(d.updated_at || d.updatedAt).trim();
+          }
+        })
+        .catch(function () {})
+    );
+  }
+
+  Promise.all(prepareTasks).finally(function () {
+    fetch(webAppUrl, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "sync_github" })
+    })
+      .then(function () {
+        var elapsed = 0;
+        var triggerTime = Date.now() - 10000;
+        var checkingRun = false;
+        var fetchingContent = false;
+        var actionSucceeded = false;
+        var contentAttempts = 0;
+
+        if (btnLabel) btnLabel.textContent = "Đang đồng bộ (0s)...";
+        if (statusEl) statusEl.textContent = "⏳ Đang chờ GitHub Actions khởi chạy (0s)...";
+
+        if (syncCountdownTimer) clearInterval(syncCountdownTimer);
+        syncCountdownTimer = setInterval(function () {
+          if (syncFinished) return;
+          elapsed++;
+
+          if (actionSucceeded) {
+            if (btnLabel) btnLabel.textContent = "Đang nạp số mới (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "⏳ Đang đọc thẳng commit mới từ GitHub (" + elapsed + "s)...";
+          } else if (apiRateLimited) {
+            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "⏳ Chạm giới hạn GitHub API — đang canh data.json (" + elapsed + "s)...";
+          } else {
+            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu OneDrive (" + elapsed + "s)...";
+          }
+
+          if (!actionSucceeded && !apiRateLimited && !checkingRun && elapsed >= 10 && (elapsed - 10) % 4 === 0) {
+            checkingRun = true;
+            fetch(runsApi + "&_t=" + Date.now(), { cache: "no-store" })
+              .then(function (r) {
+                if (r.status === 403 || r.status === 429) {
+                  apiRateLimited = true;
+                  return null;
+                }
+                return r.ok ? r.json() : null;
+              })
+              .then(function (data) {
+                if (syncFinished) return;
+                var run = data && data.workflow_runs && data.workflow_runs[0];
+                if (!run) return;
+                var isNewRun = prevRunId > 0
+                  ? run.id > prevRunId
+                  : (new Date(run.created_at).getTime() >= triggerTime);
+                if (!isNewRun) return;
+
+                if (run.status === "completed") {
+                  if (run.conclusion === "success") {
+                    actionSucceeded = true;
+                  } else {
+                    resetSyncBtn();
+                    var failMsg = "❌ Lỗi chạy sync.yml (" + (run.conclusion || "failed") + "). Hãy kiểm tra tab Actions.";
+                    if (statusEl) statusEl.textContent = failMsg;
+                    if (typeof showStatus === "function") showStatus(failMsg, true);
+                  }
+                }
+              })
+              .catch(function () {})
+              .finally(function () { checkingRun = false; });
+          }
+
+          if (actionSucceeded && !fetchingContent) {
+            fetchingContent = true;
+            contentAttempts++;
+            fetchDataJsonDirectly(contentAttempts)
+              .then(function (payload) {
+                if (payload && !syncFinished) {
+                  applyFreshPayload(payload, "Đã đồng bộ mới từ OneDrive");
+                }
+              })
+              .catch(function () {
+                if (!syncFinished && contentAttempts >= 2) {
+                  resetSyncBtn();
+                  if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
+                  loadGioHdFromSheet();
+                }
+              })
+              .finally(function () { fetchingContent = false; });
+          }
+
+          if (apiRateLimited && !actionSucceeded && elapsed >= 15 && elapsed % 4 === 0) {
+            fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+              .then(function (r) { return r.ok ? r.json() : null; })
+              .then(function (d) {
+                if (syncFinished) return;
+                var newTs = d && (d.updated_at || d.updatedAt) ? String(d.updated_at || d.updatedAt).trim() : "";
+                if (newTs && newTs !== oldUpdatedAt) {
+                  applyFreshPayload(d, "Đã đồng bộ từ OneDrive");
+                }
+              })
+              .catch(function () {});
+          }
+
+          if (elapsed >= 75 && !syncFinished) {
+            resetSyncBtn();
+            if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ (75s) — đang tải lại bản mới nhất hiện có.";
+            if (typeof showStatus === "function") {
+              showStatus("⚠️ Quá thời gian chờ (75s). Kiểm tra tab Actions trên GitHub nếu số chưa đổi.", true);
             }
-            if (btn) {
-              btn.disabled = false;
-              btn.style.opacity = "1";
-              btn.style.cursor = "pointer";
-            }
-            if (btnLabel) btnLabel.textContent = "Gọi OneDrive";
+            if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
             loadGioHdFromSheet();
           }
-
-          if (btnLabel) btnLabel.textContent = "Đang đồng bộ (0s)...";
-          if (statusEl) statusEl.textContent = "⏳ Đang chạy đồng bộ (0s)...";
-
-          if (syncCountdownTimer) clearInterval(syncCountdownTimer);
-          syncCountdownTimer = setInterval(function () {
-            elapsed++;
-            var phaseText = actionDone ? "Đang xuất bản web" : "Đang kéo OneDrive";
-            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
-            if (statusEl) statusEl.textContent = "⏳ " + phaseText + " (" + elapsed + "s)...";
-
-            // Giai đoạn 1: Kiểm tra GitHub Actions chạy xong chưa (từ giây thứ 6)
-            if (!actionDone && elapsed >= 6 && elapsed % 3 === 0) {
-              fetch(runsApi + "&_t=" + Date.now(), { cache: "no-store" })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                  var run = data && data.workflow_runs && data.workflow_runs[0];
-                  if (run && new Date(run.created_at).getTime() >= triggerTime && run.status === "completed") {
-                    actionDone = true;
-                  }
-                })
-                .catch(function () {});
-            }
-
-            // Giai đoạn 2: Khi Action xong, kiểm tra data.json đã đổi sang giờ mới chưa
-            if (actionDone && elapsed % 2 === 0) {
-              fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (d) {
-                  if (d && d.updated_at && d.updated_at !== oldUpdatedAt) {
-                    finishSyncUI();
-                  }
-                })
-                .catch(function () {});
-            }
-
-            // Chốt an toàn tối đa 75 giây
-            if (elapsed >= 75) {
-              finishSyncUI();
-            }
-          }, 1000);
-        })
-        .catch(function (err) {
-          if (btn) {
-            btn.disabled = false;
-            btn.style.opacity = "1";
-            btn.style.cursor = "pointer";
-          }
-          if (btnLabel) btnLabel.textContent = "Gọi OneDrive";
-          if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
-        });
-    });
+        }, 1000);
+      })
+      .catch(function (err) {
+        resetSyncBtn();
+        if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
+        if (typeof showStatus === "function") showStatus("❌ Lỗi kết nối: " + err.message, true);
+      });
+  });
 }
 var BTN_SPINNER_SVG = '<svg class="btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 var BTN_CHECK_SVG = '<svg class="btn-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -3472,39 +3640,11 @@ function loadGioHdFromSheet(isRetryFallback) {
         return res.json();
       })
       .then(function (payload) {
-        var rawList = Array.isArray(payload)
-          ? payload
-          : (payload && Array.isArray(payload.rows) ? payload.rows : []);
-        if (!rawList.length) throw new Error("Tệp data.json chưa có dữ liệu.");
-
-        var parsedRows = rawList.map(function (item) {
-          var dateLabel = String(item.date || item.ngay || "").trim();
-          if (!dateLabel) return null;
-          var hdObj = item.hd || {};
-          var checkObj = item.check || {};
-          return {
-            date: dateLabel,
-            hd: {
-              "P07": String(item.p07_me ?? hdObj["P07-ME"] ?? hdObj["P07"] ?? item["P07"] ?? "0:00").trim() || "0:00",
-              "P08": String(item.p08_me ?? hdObj["P08-ME"] ?? hdObj["P08"] ?? item["P08"] ?? "0:00").trim() || "0:00",
-              "P08-MĐ": String(item.p08_ge ?? hdObj["P08-GE"] ?? hdObj["P08-MĐ"] ?? item["P08-MĐ"] ?? "0:00").trim() || "0:00",
-              "P05": String(item.p05_cr ?? hdObj["P05-CR"] ?? hdObj["P05"] ?? item["P05"] ?? "0:00").trim() || "0:00",
-              "P05-TC": String(item.p05_tc ?? hdObj["P05-TC"] ?? item["P05-TC"] ?? "0:00").trim() || "0:00"
-            },
-            check: {
-              "P07": String(item.sum_p07_me ?? checkObj["P07-ME"] ?? checkObj["P07"] ?? item.check_P07 ?? "0:00").trim() || "0:00",
-              "P08": String(item.sum_p08_me ?? checkObj["P08-ME"] ?? checkObj["P08"] ?? item.check_P08 ?? "0:00").trim() || "0:00",
-              "P08-MĐ": String(item.sum_p08_ge ?? checkObj["P08-GE"] ?? checkObj["P08-MĐ"] ?? item.check_P08_MD ?? "0:00").trim() || "0:00",
-              "P05": String(item.sum_p05_cr ?? checkObj["P05-CR"] ?? checkObj["P05"] ?? item.check_P05 ?? "0:00").trim() || "0:00",
-              "P05-TC": String(item.sum_p05_tc ?? checkObj["P05-TC"] ?? item.check_P05_TC ?? "0:00").trim() || "0:00"
-            }
-          };
-        }).filter(Boolean);
-
-        var updatedStr = payload && (payload.updated_at || payload.updatedAt);
-        var note = "Đã tải từ data.json" + (updatedStr ? " • " + updatedStr : "");
+        var parsed = parseGioHdJsonPayload(payload);
+        gioHdCache.updatedAt = parsed.updatedAt;
+        var note = "Đã tải từ data.json" + (parsed.updatedAt ? " • " + parsed.updatedAt : "");
         gioHdIsLoading = false;
-        finalizeGioHdRows(parsedRows, note);
+        finalizeGioHdRows(parsed.parsedRows, note);
       })
       .catch(function (err) {
         if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
