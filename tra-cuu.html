@@ -2150,7 +2150,13 @@ html[data-theme="dark"] tbody tr.group-hover td {
         <!-- Bảng 4: Văn bản pháp luật & Quy chế nội bộ (VANBAN) -->
         <div class="section-block" id="blockVanban" data-default-order="4">
           <div class="section-header">
-            <!-- Khung xem trước 2 cột cho Văn bản / MTCV (ẩn sẵn, bấm nút Xem để mở) -->
+            <div class="section-title">
+              <span>📑 VĂN BẢN PHÁP LUẬT & QUY CHẾ NỘI BỘ (VANBAN)</span>
+              <span class="count-badge" id="countVanban">0</span>
+            </div>
+          </div>
+
+          <!-- Khung xem trước 2 cột cho Văn bản / MTCV (ẩn sẵn, bấm nút Xem để mở) -->
           <div class="fm-preview-panel" id="vanbanPreviewPanel">
             <div class="fm-preview-header">
               <div class="fm-preview-heading">
@@ -2175,11 +2181,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
               </div>
             </div>
           </div>
-            <div class="section-title">
-              <span>📑 VĂN BẢN PHÁP LUẬT & QUY CHẾ NỘI BỘ (VANBAN)</span>
-              <span class="count-badge" id="countVanban">0</span>
-            </div>
-          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -2759,7 +2761,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     // ============================================================
     // 3. ĐỌC DỮ LIỆU TỪ GOOGLE SHEETS (HOSO -> TÁCH 2 BẢNG, VATTU, VANBAN)
     // ============================================================
-    function fetchSheetGviz(sheetName, rangeA1) {
+    function fetchSheetGviz(sheetName, rangeA1, headerRows) {
       return new Promise(function (resolve) {
         var cbName = "cbSearch_" + sheetName.replace(/\W/g, "") + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
         var script = document.createElement("script");
@@ -2795,7 +2797,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
         var url = "https://docs.google.com/spreadsheets/d/" + SPREADSHEET_ID +
           "/gviz/tq?sheet=" + encodeURIComponent(sheetName) +
           (rangeA1 ? "&range=" + encodeURIComponent(rangeA1) : "") +
-          "&tqx=responseHandler:" + cbName;
+          (headerRows !== undefined && headerRows !== null ? "&headers=" + encodeURIComponent(headerRows) : "") +
+          "&tqx=responseHandler:" + cbName +
+          "&_nocache=" + Date.now();
         script.onerror = function () { cleanup(); resolve({ ok: false, rows: [] }); };
         script.src = url;
         document.body.appendChild(script);
@@ -2947,9 +2951,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
         var c2 = (r[2] || "").trim();
         var c3 = (r[3] || "").trim();
         var c4 = (r[4] || "").trim();
+        var c5 = (r[5] || "").trim();
 
         if (!c0 && !c1 && !c3) return;
         if (c0.toUpperCase() === "SỐ HIỆU" || c1.toUpperCase() === "TÊN VĂN BẢN") return;
+
+        var chosenLink = /^https?:\/\//i.test(c4) ? c4 : (/^https?:\/\//i.test(c5) ? c5 : c4);
 
         result.push({
           origIdx: result.length,
@@ -2957,7 +2964,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
           title: c1,
           category: c2,
           summary: c3,
-          link: c4
+          link: chosenLink
         });
       });
       return result;
@@ -3248,7 +3255,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       Promise.all([
         fetchSheetGviz("HOSO", "A1:H500"),
         fetchSheetGviz("VATTU", "A1:J500"),
-        fetchSheetGviz("VANBAN", "A1:E500"),
+        fetchSheetGviz("VANBAN", "A1:F500", 1),
         fetchSheetGviz("FILEMAU", "A1:F500")
       ]).then(function (resArr) {
         var hosoSplit = resArr[0].ok ? parseHosoSplit(resArr[0].rows) : { crew: [], ship: [] };
