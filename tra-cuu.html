@@ -2150,6 +2150,31 @@ html[data-theme="dark"] tbody tr.group-hover td {
         <!-- Bảng 4: Văn bản pháp luật & Quy chế nội bộ (VANBAN) -->
         <div class="section-block" id="blockVanban" data-default-order="4">
           <div class="section-header">
+            <!-- Khung xem trước 2 cột cho Văn bản / MTCV (ẩn sẵn, bấm nút Xem để mở) -->
+          <div class="fm-preview-panel" id="vanbanPreviewPanel">
+            <div class="fm-preview-header">
+              <div class="fm-preview-heading">
+                <span id="vbPreviewTitle">Xem trước văn bản</span>
+                <span class="badge badge-cat" id="vbPreviewCat" style="display:none;"></span>
+              </div>
+            </div>
+            <div class="fm-preview-grid">
+              <div class="fm-preview-left">
+                <iframe id="vbPreviewIframe" class="fm-preview-iframe" title="Xem trước văn bản Google Drive" allow="autoplay"></iframe>
+                <div class="fm-preview-fallback" id="vbPreviewFallback">
+                  Không nhúng xem trước trực tiếp được liên kết này.<br />
+                  Hãy bấm nút <b>Tải file gốc</b> ở cột bên phải để tải về xem chi tiết.
+                </div>
+              </div>
+              <div class="fm-preview-right">
+                <div class="fm-meta-row">
+                  <div><b>Số hiệu:</b> <span id="vbPreviewCode">—</span></div>
+                </div>
+                <a id="vbBtnDownload" class="fm-btn fm-right-action secondary-dl" href="#" target="_blank" rel="noopener">📥 Tải file gốc</a>
+                <button type="button" class="fm-btn fm-btn-preview fm-right-action" onclick="closeVanbanPreview()">✕ Đóng</button>
+              </div>
+            </div>
+          </div>
             <div class="section-title">
               <span>📑 VĂN BẢN PHÁP LUẬT & QUY CHẾ NỘI BỘ (VANBAN)</span>
               <span class="count-badge" id="countVanban">0</span>
@@ -2164,7 +2189,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
                   <th style="width: 240px;">Tên văn bản / Quy chế</th>
                   <th style="width: 170px;">Lĩnh vực</th>
                   <th style="min-width: 340px;">Nội dung tóm tắt / Điều khoản chính</th>
-                  <th style="width: 165px; text-align: center;">Nguồn lưu trữ</th>
+                  <th style="width: 185px; text-align: center;">Nguồn lưu trữ</th>
                 </tr>
               </thead>
               <tbody id="tbodyVanban">
@@ -2340,6 +2365,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
    vanban: [],
    filemau: [],
    activeFilemauIdx: -1,
+   activeVanbanIdx: -1,
    dictionary: [],
    currentSuggestions: [],
    lastSuggestQuery: "",
@@ -2450,6 +2476,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       setFilter("scope", "ALL", "Phạm vi: Tất cả (5 bảng)", true);
       closeFilemauPreview();
+      closeVanbanPreview();
    searchState.status = "ALL";
    highlightActiveKpiCard("");
    renderAllTables();
@@ -2925,6 +2952,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         if (c0.toUpperCase() === "SỐ HIỆU" || c1.toUpperCase() === "TÊN VĂN BẢN") return;
 
         result.push({
+          origIdx: result.length,
           code: c0,
           title: c1,
           category: c2,
@@ -3076,6 +3104,62 @@ html[data-theme="dark"] tbody tr.group-hover td {
       if (iframe) iframe.src = "about:blank";
       if (panel) panel.classList.remove("show");
     }
+    function openVanbanPreview(origIdx) {
+      var item = searchState.vanban[origIdx];
+      var panel = document.getElementById("vanbanPreviewPanel");
+      if (!item || !panel) return;
+
+      searchState.activeVanbanIdx = origIdx;
+      var vbUrls = getDriveFileUrls(item.link);
+
+      var titleEl = document.getElementById("vbPreviewTitle");
+      var catEl = document.getElementById("vbPreviewCat");
+      var codeEl = document.getElementById("vbPreviewCode");
+      if (titleEl) titleEl.textContent = item.title || item.code || "Xem trước văn bản";
+      if (catEl) {
+        catEl.textContent = item.category || "";
+        catEl.style.display = item.category ? "inline-flex" : "none";
+      }
+      if (codeEl) codeEl.textContent = item.code || "—";
+
+      var iframe = document.getElementById("vbPreviewIframe");
+      var fallback = document.getElementById("vbPreviewFallback");
+      if (iframe && fallback) {
+        if (vbUrls.previewUrl) {
+          iframe.style.display = "block";
+          iframe.src = vbUrls.previewUrl;
+          fallback.classList.remove("show");
+        } else {
+          iframe.src = "about:blank";
+          iframe.style.display = "none";
+          fallback.classList.add("show");
+        }
+      }
+
+      var btnDl = document.getElementById("vbBtnDownload");
+      if (btnDl) {
+        if (vbUrls.valid) {
+          btnDl.href = vbUrls.downloadUrl;
+          btnDl.style.display = "inline-flex";
+        } else {
+          btnDl.href = "#";
+          btnDl.style.display = "none";
+        }
+      }
+
+      panel.classList.add("show");
+      if (panel.scrollIntoView) {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function closeVanbanPreview() {
+      searchState.activeVanbanIdx = -1;
+      var panel = document.getElementById("vanbanPreviewPanel");
+      var iframe = document.getElementById("vbPreviewIframe");
+      if (iframe) iframe.src = "about:blank";
+      if (panel) panel.classList.remove("show");
+    }
 
     
 
@@ -3175,6 +3259,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
         searchState.filemau = resArr[3].ok ? parseFilemauRows(resArr[3].rows) : [];
         if (searchState.activeFilemauIdx >= searchState.filemau.length) {
           closeFilemauPreview();
+        }
+        if (searchState.activeVanbanIdx >= searchState.vanban.length) {
+          closeVanbanPreview();
         }
 
         buildSearchDictionary();
@@ -3568,7 +3655,13 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
        var linkHtml = "";
        if (!isSameLink) {
-         if (/^https?:\/\//i.test(rawLink)) {
+         var vbUrls = getDriveFileUrls(rawLink);
+         if (vbUrls.previewUrl) {
+           linkHtml = '<div class="fm-actions-wrap">' +
+             '<button type="button" class="fm-btn fm-btn-preview" onclick="openVanbanPreview(' + item.origIdx + ')">👁️ Xem</button>' +
+             '<a class="fm-btn fm-btn-download" href="' + escapeHtml(vbUrls.downloadUrl) + '" target="_blank" rel="noopener">📥 Tải gốc</a>' +
+           '</div>';
+         } else if (/^https?:\/\//i.test(rawLink)) {
            linkHtml = '<a class="doc-link-btn" href="' + escapeHtml(rawLink) + '" target="_blank" rel="noopener">📄 Mở văn bản</a>';
          } else if (rawLink) {
            linkHtml = '<span class="doc-ref-tag">📁 ' + escapeHtml(rawLink) + '</span>';
@@ -3646,6 +3739,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       if (scope !== "ALL" && scope !== "FILEMAU") {
         closeFilemauPreview();
+      }
+      if (scope !== "ALL" && scope !== "VANBAN") {
+        closeVanbanPreview();
       }
 
       var container = document.getElementById("tablesContainer");
