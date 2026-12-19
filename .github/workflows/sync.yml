@@ -10,6 +10,7 @@ permissions:
 jobs:
   sync-onedrive:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     concurrency:
       group: onedrive-token-sync
       cancel-in-progress: false
@@ -23,8 +24,16 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Luu dem thu vien pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-requests-openpyxl-pynacl
+          restore-keys: |
+            ${{ runner.os }}-pip-
+
       - name: Cai dat thu vien
-        run: pip install requests openpyxl pynacl
+        run: pip install --quiet requests openpyxl pynacl
 
       - name: Keo du lieu OneDrive va xuat data.json
         env:
@@ -39,7 +48,8 @@ jobs:
           git add data.json
           if ! git diff --staged --quiet; then
             git commit -m "Auto sync gio hoat dong cano tu OneDrive"
-            git push
+            git pull --rebase -X theirs origin "${{ github.ref_name }}"
+            git push origin "HEAD:${{ github.ref_name }}"
           else
             echo "Khong co thay doi moi."
           fi
