@@ -724,6 +724,120 @@
       font-size: 12px;
       font-weight: 700;
     }
+    /* === NÚT THU GỌN / MỞ RỘNG TỪNG BẢNG === */
+    .section-header {
+      cursor: pointer;
+      user-select: none;
+      border-radius: 8px;
+      padding: 6px 8px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .section-header:hover {
+      background: #f8fafc;
+    }
+    .section-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .section-block.is-collapsed {
+      margin-bottom: 12px;
+    }
+    .section-block.is-collapsed .section-header {
+      margin-bottom: 0;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .section-block.is-collapsed .section-header:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .section-block.is-collapsed .table-wrap,
+    .section-block.is-collapsed .fm-preview-panel {
+      display: none;
+    }
+    .section-toggle-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e3a8a;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .section-toggle-btn:hover {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .section-toggle-btn .toggle-chevron {
+      width: 14px;
+      height: 14px;
+      transform: rotate(180deg);
+      transition: transform 0.2s ease;
+    }
+    .section-block.is-collapsed .section-toggle-btn {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+    .section-block.is-collapsed .section-toggle-btn .toggle-chevron {
+      transform: rotate(0deg);
+    }
+
+    /* Thanh nút Thu gọn / Mở rộng tất cả */
+    .sections-collapse-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sections-collapse-bar .action-btn {
+      height: 30px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    /* Chế độ Tối (Dark Mode) cho thanh tiêu đề & nút thu gọn */
+    html[data-theme="dark"] .section-header {
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .section-header:hover {
+      background: #1e293b;
+    }
+    html[data-theme="dark"] .section-block.is-collapsed .section-header {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    html[data-theme="dark"] .section-block.is-collapsed .section-header:hover {
+      background: #0f172a;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .section-toggle-btn {
+      background: #1e293b;
+      border-color: #475569;
+      color: #7dd3fc;
+    }
+    html[data-theme="dark"] .section-toggle-btn:hover {
+      background: #334155;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .section-block.is-collapsed .section-toggle-btn {
+      background: #172554;
+      border-color: #2563eb;
+      color: #93c5fd;
+    }
 
     .table-wrap {
       width: 100%;
@@ -1071,10 +1185,20 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     @media print {
-      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .kpi-grid, #loginGate, #geminiKeyModal, .fm-preview-panel { display: none !important; }
+      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .kpi-grid, #loginGate, #geminiKeyModal, .fm-preview-panel, .section-toggle-btn, .sections-collapse-bar { display: none !important; }
       .page-card { border: none; box-shadow: none; }
       body { padding: 0; background: #fff; }
       .table-wrap { overflow: visible; max-height: none; border: none; }
+      .section-block.is-collapsed .table-wrap { display: block; }
+      .section-block.is-collapsed .section-header {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid #e2e8f0;
+        border-radius: 0;
+        padding: 0 0 6px;
+        margin-bottom: 10px;
+      }
+      .section-block.is-collapsed { margin-bottom: 24px; }
     }
 
     /* Modal cài Gemini API Key thân thiện trên Mobile / PWA */
@@ -2045,13 +2169,22 @@ html[data-theme="dark"] tbody tr.group-hover td {
           </button>
         </div>
 
+        <!-- Thanh nút Thu gọn / Mở rộng toàn bộ 5 bảng -->
+        <div class="sections-collapse-bar" id="sectionsCollapseBar">
+          <button type="button" class="action-btn" id="btnToggleAllSections" data-action="expand" onclick="toggleAllVisibleSections()">⊞ Mở rộng tất cả</button>
+        </div>
         <!-- Bảng 1: Hồ sơ & Bằng cấp thuyền viên (HOSO) -->
-        <div class="section-block" id="blockHosoCrew" data-default-order="1">
-          <div class="section-header">
+        <div class="section-block is-collapsed" id="blockHosoCrew" data-default-order="1">
+          <div class="section-header" onclick="toggleSectionBlock('blockHosoCrew')">
             <div class="section-title">
               <span>📋 HỒ SƠ & BẰNG CẤP THUYỀN VIÊN (HOSO)</span>
               <span class="count-badge" id="countHosoCrew">0</span>
             </div>
+            <button type="button" class="section-toggle-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleSectionBlock('blockHosoCrew')">
+              <span class="toggle-label">Mở rộng</span>
+              <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -2080,12 +2213,17 @@ html[data-theme="dark"] tbody tr.group-hover td {
         </div>
 
         <!-- Bảng 2: Hồ sơ phương tiện / Cano (HOSO) -->
-        <div class="section-block" id="blockHosoShip" data-default-order="2">
-          <div class="section-header">
+        <div class="section-block is-collapsed" id="blockHosoShip" data-default-order="2">
+          <div class="section-header" onclick="toggleSectionBlock('blockHosoShip')">
             <div class="section-title">
               <span>🚤 HỒ SƠ PHƯƠNG TIỆN & GIẤY TỜ CANO (HOSO)</span>
               <span class="count-badge" id="countHosoShip">0</span>
             </div>
+            <button type="button" class="section-toggle-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleSectionBlock('blockHosoShip')">
+              <span class="toggle-label">Mở rộng</span>
+              <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -2113,12 +2251,17 @@ html[data-theme="dark"] tbody tr.group-hover td {
         </div>
 
         <!-- Bảng 3: Vật tư & Trang thiết bị Cano (VATTU) -->
-        <div class="section-block" id="blockVattu" data-default-order="3">
-          <div class="section-header">
+        <div class="section-block is-collapsed" id="blockVattu" data-default-order="3">
+          <div class="section-header" onclick="toggleSectionBlock('blockVattu')">
             <div class="section-title">
               <span>🛠️ VẬT TƯ & TRANG THIẾT BỊ CANO (VATTU)</span>
               <span class="count-badge" id="countVattu">0</span>
             </div>
+            <button type="button" class="section-toggle-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleSectionBlock('blockVattu')">
+              <span class="toggle-label">Mở rộng</span>
+              <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
           </div>
           <div class="table-wrap">
             <table>
@@ -2148,12 +2291,17 @@ html[data-theme="dark"] tbody tr.group-hover td {
         </div>
 
         <!-- Bảng 4: Văn bản pháp luật & Quy chế nội bộ (VANBAN) -->
-        <div class="section-block" id="blockVanban" data-default-order="4">
-          <div class="section-header">
+        <div class="section-block is-collapsed" id="blockVanban" data-default-order="4">
+          <div class="section-header" onclick="toggleSectionBlock('blockVanban')">
             <div class="section-title">
               <span>📑 VĂN BẢN PHÁP LUẬT & QUY CHẾ NỘI BỘ (VANBAN)</span>
               <span class="count-badge" id="countVanban">0</span>
             </div>
+            <button type="button" class="section-toggle-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleSectionBlock('blockVanban')">
+              <span class="toggle-label">Mở rộng</span>
+              <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
           </div>
 
           <!-- Khung xem trước 2 cột cho Văn bản / MTCV (ẩn sẵn, bấm nút Xem để mở) -->
@@ -2205,12 +2353,17 @@ html[data-theme="dark"] tbody tr.group-hover td {
           </div>
         </div>
         <!-- Bảng 5: Biểu mẫu & Tài liệu chuẩn (FILEMAU) -->
-        <div class="section-block" id="blockFilemau" data-default-order="5">
-          <div class="section-header">
+        <div class="section-block is-collapsed" id="blockFilemau" data-default-order="5">
+          <div class="section-header" onclick="toggleSectionBlock('blockFilemau')">
             <div class="section-title">
               <span>📂 BIỂU MẪU & TÀI LIỆU CHUẨN (FILEMAU)</span>
               <span class="count-badge" id="countFilemau">0</span>
             </div>
+            <button type="button" class="section-toggle-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleSectionBlock('blockFilemau')">
+              <span class="toggle-label">Mở rộng</span>
+              <svg class="toggle-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
           </div>
 
           <!-- Khung xem trước 2 cột (ẩn sẵn, bấm tên file hoặc nút Xem để mở) -->
@@ -3543,7 +3696,75 @@ html[data-theme="dark"] tbody tr.group-hover td {
      });
    }
  }
-    function renderAllTables() {
+ // Trạng thái thu gọn / mở rộng mặc định của 5 bảng (true = đang thu gọn, false = đang mở)
+    var sectionCollapsed = {
+      blockHosoCrew: true,
+      blockHosoShip: true,
+      blockVattu: true,
+      blockVanban: true,
+      blockFilemau: true
+    };
+
+    function syncSectionCollapseUI(blockId, isCollapsed) {
+      var el = document.getElementById(blockId);
+      if (!el) return;
+      el.classList.toggle("is-collapsed", Boolean(isCollapsed));
+      var btn = el.querySelector(".section-toggle-btn");
+      if (btn) {
+        btn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        var lbl = btn.querySelector(".toggle-label");
+        if (lbl) lbl.textContent = isCollapsed ? "Mở rộng" : "Thu gọn";
+      }
+      if (isCollapsed) {
+        if (blockId === "blockFilemau" && typeof closeFilemauPreview === "function") {
+          closeFilemauPreview();
+        }
+        if (blockId === "blockVanban" && typeof closeVanbanPreview === "function") {
+          closeVanbanPreview();
+        }
+      }
+    }
+
+    function toggleSectionBlock(blockId) {
+      var el = document.getElementById(blockId);
+      if (!el) return;
+      var willCollapse = !el.classList.contains("is-collapsed");
+      sectionCollapsed[blockId] = willCollapse;
+      syncSectionCollapseUI(blockId, willCollapse);
+      updateCollapseAllBtnState();
+    }
+
+    function updateCollapseAllBtnState() {
+      var barBtn = document.getElementById("btnToggleAllSections");
+      if (!barBtn) return;
+      var visibleBlocks = Object.keys(sectionCollapsed).map(function (id) {
+        return document.getElementById(id);
+      }).filter(function (el) {
+        return el && el.style.display !== "none";
+      });
+      var anyExpanded = visibleBlocks.some(function (el) {
+        return !el.classList.contains("is-collapsed");
+      });
+      barBtn.textContent = anyExpanded ? "⊟ Thu gọn tất cả" : "⊞ Mở rộng tất cả";
+      barBtn.setAttribute("data-action", anyExpanded ? "collapse" : "expand");
+    }
+
+    function toggleAllVisibleSections() {
+      var btn = document.getElementById("btnToggleAllSections");
+      var shouldCollapse = btn && btn.getAttribute("data-action") === "collapse";
+      var hasFilter = Boolean(normalizeVi(searchState.keyword)) || searchState.scope !== "ALL" || searchState.status !== "ALL";
+      Object.keys(sectionCollapsed).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (hasFilter && el.style.display === "none") return;
+        if (!hasFilter) {
+          sectionCollapsed[id] = shouldCollapse;
+        }
+        syncSectionCollapseUI(id, shouldCollapse);
+      });
+      updateCollapseAllBtnState();
+    }   
+ function renderAllTables() {
       var rawKw = searchState.keyword;
       var normKw = normalizeVi(rawKw);
       var scope = searchState.scope;
@@ -3782,8 +4003,22 @@ html[data-theme="dark"] tbody tr.group-hover td {
         }
 
         el.style.display = visible ? "block" : "none";
+        if (visible) {
+          var shouldCollapse = hasAnyResettableState ? false : Boolean(sectionCollapsed[sec.id]);
+          syncSectionCollapseUI(sec.id, shouldCollapse);
+        }
         if (container) container.appendChild(el);
       });
+
+      var collapseBar = document.getElementById("sectionsCollapseBar");
+      if (collapseBar) {
+        var visibleCount = sections.filter(function (sec) {
+          var blockEl = document.getElementById(sec.id);
+          return blockEl && blockEl.style.display !== "none";
+        }).length;
+        collapseBar.style.display = visibleCount > 0 ? "flex" : "none";
+      }
+      updateCollapseAllBtnState();
 
       // Áp dụng tô màu theo nhóm, đường kẻ chốt nhóm & sáng nhóm khi rê chuột cho cả 5 bảng
       applyTableGroupStyling("tbodyHosoCrew", filteredCrew.map(function (item) { return normalizeVi(item.name); }));
