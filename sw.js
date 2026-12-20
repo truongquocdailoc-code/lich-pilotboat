@@ -1,9 +1,10 @@
-const CACHE_NAME = "pilotboat-v66";
+const CACHE_NAME = "pilotboat-v67";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./tra-cuu.html",
   "./manifest.json",
+  "./logo-pilotboat.svg",
   "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
 ];
 

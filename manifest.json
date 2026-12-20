@@ -5,5 +5,13 @@
   "display": "standalone",
   "background_color": "#1b365d",
   "theme_color": "#1b365d",
-  "orientation": "any"
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./logo-pilotboat.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

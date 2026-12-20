@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Tra Cứu Tổng Hợp — Đội Tàu Pilotboat</title>
   <link rel="manifest" href="./manifest.json" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231b365d'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%E2%9A%93%3C/text%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="./logo-pilotboat.svg" />
 <meta name="theme-color" content="#1b365d" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -1668,6 +1668,11 @@ html[data-theme="dark"] tbody tr.group-hover td {
       color: #ffffff;
       font-size: 21px;
     }
+    .sidebar-avatar svg {
+      width: 32px;
+      height: 32px;
+      display: block;
+    }
 
     .sidebar-user-meta {
       min-width: 0;
@@ -1952,7 +1957,21 @@ html[data-theme="dark"] tbody tr.group-hover td {
     <!-- Thanh Menu 3 Trang đồng bộ Trang 1 & 2 -->
     <aside class="top-nav-shell sidebar no-print">
       <div class="sidebar-user-box">
-        <span class="sidebar-avatar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-anchor preview-icon"><path d="M12 6v16"/><path d="m19 13 2-1a9 9 0 0 1-18 0l2 1"/><path d="M9 11h6"/><circle cx="12" cy="4" r="2"/></svg></span>
+        <span class="sidebar-avatar" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="60" cy="24" r="5" fill="#fbbf24" stroke="#122644" stroke-width="1.5"/>
+            <path d="M56,28 L64,28 L66,35 L54,35 Z" fill="#f8fafc"/>
+            <path d="M38,48 L46,34 L74,34 L82,48 Z" fill="#f8fafc" stroke="#122644" stroke-width="2"/>
+            <path d="M43,46 L48,37 L72,37 L77,46 Z" fill="#0d9488"/>
+            <path d="M48,37 L58,37 L52,46 L43,46 Z" fill="#f8fafc" opacity="0.35"/>
+            <path d="M26,56 L60,46 L94,56 L82,92 L60,104 L38,92 Z" fill="#1b365d" stroke="#f59e0b" stroke-width="2.6"/>
+            <path d="M60,46 L60,104" stroke="#fbbf24" stroke-width="2"/>
+            <path d="M32,62 L60,54 L88,62" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+            <path class="a-wave" d="M12,92 Q34,82 54,96" fill="none" stroke="#f8fafc" stroke-width="3.6" stroke-linecap="round"/>
+            <path class="a-wave" d="M108,92 Q86,82 66,96" fill="none" stroke="#f8fafc" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M18,104 Q60,92 102,104" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </span>
         <div class="sidebar-user-meta">
           <span class="sidebar-user-label">Đang đăng nhập</span>
           <strong id="currentUserDisplay">admin</strong>
