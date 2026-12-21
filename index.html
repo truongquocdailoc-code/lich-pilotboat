@@ -5348,6 +5348,8 @@ function loadGioHdFromSheet(isRetryFallback) {
             cntWorkNT++;
             if (allTT.indexOf(name) !== -1) captNT++;
             if (allMT.indexOf(name) !== -1) mtNT++;
+          } else if (v === "A ") {
+            cntWorkNT++;
           }
           if (v === "VP") {
             vpCount++;
@@ -5762,10 +5764,12 @@ function loadGioHdFromSheet(isRetryFallback) {
             var v = r[String(d)];
             if (v === "NT") cntNT++;
             if (v === "NT" || v === "A") {
-              cntWorkNT++;
-              if (allTT.indexOf(name) !== -1) captNT++;
-              if (allMT.indexOf(name) !== -1) mtNT++;
-            }
+            cntWorkNT++;
+            if (allTT.indexOf(name) !== -1) captNT++;
+            if (allMT.indexOf(name) !== -1) mtNT++;
+          } else if (v === "A ") {
+            cntWorkNT++;
+          }
             if (v === "VP") {
               vpCount++;
               if (allTT.indexOf(name) !== -1) captVP++;
