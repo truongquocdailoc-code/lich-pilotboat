@@ -1059,6 +1059,11 @@
       gap: 8px;
       flex-shrink: 0;
     }
+    @media screen and (min-width: 769px) {
+      .exec-banner-top {
+        min-height: 86px;
+      }
+    }
     @keyframes pbVhfWave {
       0% { transform: scale(0.55); opacity: 0.95; }
       100% { transform: scale(1.22); opacity: 0; }
@@ -3470,9 +3475,7 @@
 
 <!-- TRANG 2: GIỜ HOẠT ĐỘNG CỦA CANO -->
  <div id="pageGioHD" class="app-page-view">
-   <!-- KHỐI 1: BẢNG ĐIỀU HÀNH HẾT NGÀY & COPY BÁO CÁO ZALO -->
-   <div class="card">
-    <div class="exec-banner collapsed" id="execBannerGioHd">
+  <div class="exec-banner collapsed no-print" id="execBannerGioHd">
        <div class="exec-banner-top">
          <div class="exec-banner-head-main">
            <div class="exec-banner-emblem" aria-hidden="true">
@@ -3529,9 +3532,11 @@
              </p>
            </div>
          </div>
-         <button type="button" class="exec-toggle-btn" id="btnToggleBannerGioHd" onclick="toggleExecBanner('execBannerGioHd', 'btnToggleBannerGioHd')">
-           Giới thiệu hệ thống ▼
-         </button>
+         <div class="exec-banner-actions">
+           <button type="button" class="exec-toggle-btn" id="btnToggleBannerGioHd" onclick="toggleExecBanner('execBannerGioHd', 'btnToggleBannerGioHd')">
+             Giới thiệu hệ thống ▼
+           </button>
+         </div>
        </div>
 
        <div class="exec-banner-body">
@@ -3557,6 +3562,9 @@
          </div>
        </div>
      </div>
+   <!-- KHỐI 1: BẢNG ĐIỀU HÀNH HẾT NGÀY & COPY BÁO CÁO ZALO -->
+   <div class="card">
+    
      <div class="header-bar">
        <div>
          <h1>⏱️ Báo Cáo Giờ Hoạt Động Đội Tàu Cano</h1>
