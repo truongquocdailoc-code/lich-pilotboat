@@ -2953,6 +2953,68 @@
         color: #ffffff !important;
       }
     }
+    /* === NÚT NỔI LÊN ĐẦU TRANG (TAB GIỜ HOẠT ĐỘNG CANO) === */
+    #btnScrollTop {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 46px;
+      height: 46px;
+      padding: 0;
+      gap: 0;
+      border-radius: 50%;
+      border: 1.5px solid #f59e0b;
+      background: #1b365d;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+      z-index: 950;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease, color 0.15s ease, visibility 0.2s ease;
+    }
+    #btnScrollTop.show {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    #btnScrollTop:hover {
+      background: #122644;
+      transform: translateY(-2px);
+    }
+    html[data-theme="dark"] #btnScrollTop {
+      background: #1e293b;
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] #btnScrollTop:hover {
+      background: #334155;
+      color: #f8fafc;
+    }
+    @media (max-width: 768px) {
+      #btnScrollTop {
+        right: 16px;
+        bottom: 18px;
+        width: 42px;
+        height: 42px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #btnScrollTop {
+        transition: none;
+      }
+    }
+    @media print {
+      #btnScrollTop {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -3047,6 +3109,9 @@
       document.getElementById("loginErrorMsg").style.display = "none";
       document.querySelector(".app-shell").style.display = "none";
       document.getElementById("loginGate").style.display = "flex";
+      if (typeof updateScrollTopVisibility === "function") {
+        updateScrollTopVisibility();
+      }
     }
 
     document.getElementById("pilotLoginForm").addEventListener("submit", function (e) {
@@ -3716,6 +3781,12 @@
        </table>
      </div>
    </div>
+   <button type="button" id="btnScrollTop" class="no-print" onclick="scrollToTopPilot()" title="Lên đầu trang" aria-label="Lên đầu trang">
+     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <path d="M12 19V5"></path>
+       <polyline points="5 12 12 5 19 12"></polyline>
+     </svg>
+   </button>
  </div>
  </main>
   </div>
@@ -3783,6 +3854,9 @@
         requestAnimationFrame(updateNavSlidingIndicator);
       }
       try {
+        if (typeof updateScrollTopVisibility === "function") {
+        updateScrollTopVisibility();
+      }
         sessionStorage.setItem(ACTIVE_PAGE_KEY, pageId);
         if (history.replaceState) {
           history.replaceState(null, "", pageId === "pageGioHD" ? "#gio-hd" : "#lich-truc");
@@ -7584,6 +7658,30 @@ function loadGioHdFromSheet(isRetryFallback) {
         showStatus(doneMsg, false);
       }
     }
+    function scrollToTopPilot() {
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({
+        top: 0,
+        behavior: reduceMotion ? "auto" : "smooth"
+      });
+    }
+
+    function updateScrollTopVisibility() {
+      var btn = document.getElementById("btnScrollTop");
+      var gioHdPage = document.getElementById("pageGioHD");
+      var appShell = document.querySelector(".app-shell");
+      if (!btn || !gioHdPage) return;
+      var isAppVisible = !appShell || window.getComputedStyle(appShell).display !== "none";
+      var isGioHdActive = gioHdPage.classList.contains("active") ||
+        document.documentElement.getAttribute("data-init-tab") === "gio-hd";
+      btn.classList.toggle("show", Boolean(isAppVisible && isGioHdActive && window.scrollY > 220));
+    }
+
+    (function initScrollTopBtn() {
+      window.addEventListener("scroll", updateScrollTopVisibility, { passive: true });
+      window.addEventListener("resize", updateScrollTopVisibility);
+      updateScrollTopVisibility();
+    })();
     initBrushToolbar();
     initQuickShiftPopover();
     initBlankScData();
