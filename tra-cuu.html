@@ -2199,20 +2199,32 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
   /* === BĂNG RÔN ĐIỀU HÀNH ĐẦU TRANG (MẶC ĐỊNH THU GỌN) === */
     .exec-banner {
-      background: linear-gradient(135deg, #1b365d 0%, #122644 100%);
-      color: #f8fafc;
+      background: linear-gradient(135deg, #1b365d 0%, #24487a 100%);
+      color: #ffffff;
       border-left: 6px solid #f59e0b;
-      border-radius: 14px;
-      padding: 14px 18px;
+      border-radius: 10px;
+      padding: 18px 22px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
     }
     .exec-banner-top {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    @media screen and (min-width: 769px) {
+      .exec-banner-top {
+        min-height: 86px;
+      }
+    }
+    .exec-banner-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .exec-banner-head-main {
       display: flex;
@@ -2271,58 +2283,80 @@ html[data-theme="dark"] tbody tr.group-hover td {
       animation: pbRadarBlip 2.4s ease-in-out infinite;
     }
     .exec-banner-title {
-      margin: 0;
-      font-size: 17px;
-      font-weight: 800;
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
       color: #ffffff;
-      line-height: 1.3;
     }
     .exec-banner-sub {
-      margin: 4px 0 0;
-      font-size: 12.8px;
-      color: #bfdbfe;
+      margin: 0;
+      font-size: 13.5px;
+      color: #dbeafe;
       line-height: 1.45;
     }
     .exec-toggle-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12.5px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s ease;
+      transition: background 0.2s;
     }
     .exec-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.28);
     }
     .exec-banner-body {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
     }
     .exec-banner.collapsed .exec-banner-body {
       display: none;
     }
+    .exec-rules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .exec-rules-grid:last-child {
+      margin-bottom: 0;
+    }
     .exec-rule-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      padding: 10px 13px;
       font-size: 12.5px;
-      line-height: 1.48;
-      color: #e2e8f0;
+      line-height: 1.45;
+      color: #f1f5f9;
     }
     .exec-rule-card strong {
       display: block;
       color: #fbbf24;
-      font-size: 12.5px;
-      margin-bottom: 3px;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .exec-credits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 31, 56, 0.45);
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .exec-credits b {
+      color: #ffffff;
     }
     html[data-theme="dark"] .exec-banner {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
@@ -2375,7 +2409,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
     @media (max-width: 768px) {
       .exec-banner {
         padding: 12px 14px;
-        margin-bottom: 10px;
       }
       .exec-banner-title {
         font-size: 15.5px;
@@ -2387,6 +2420,10 @@ html[data-theme="dark"] tbody tr.group-hover td {
         width: 54px;
         height: 54px;
         flex: 0 0 54px;
+      }
+      .exec-banner-actions {
+        width: 100%;
+        align-items: flex-end;
       }
       #btnScrollTop {
         right: 16px;
@@ -2639,24 +2676,28 @@ html[data-theme="dark"] tbody tr.group-hover td {
               <p class="exec-banner-sub">Tìm kiếm không dấu, hỏi đáp nhanh Gemini AI và quản lý tập trung 5 kho dữ liệu (Hồ sơ thuyền viên, Cano, Vật tư, Văn bản, Biểu mẫu).</p>
             </div>
           </div>
-          <button type="button" id="btnToggleBannerTraCuu" class="exec-toggle-btn" aria-expanded="false" onclick="toggleExecBanner('execBannerTraCuu', 'btnToggleBannerTraCuu')">Giới thiệu hệ thống ▼</button>
+          <div class="exec-banner-actions">
+            <button type="button" id="btnToggleBannerTraCuu" class="exec-toggle-btn" aria-expanded="false" onclick="toggleExecBanner('execBannerTraCuu', 'btnToggleBannerTraCuu')">Giới thiệu hệ thống ▼</button>
+          </div>
         </div>
         <div class="exec-banner-body">
-          <div class="exec-rule-card">
-            <strong>🔍 Tìm kiếm đa tầng &amp; Gợi ý</strong>
-            Gõ từ khóa không dấu hoặc rời nhau (ví dụ: <i>ac quy</i>, <i>pilot 05</i>), hệ thống tự đẩy bảng khớp kết quả lên trên cùng và tô vàng vị trí trùng.
-          </div>
-          <div class="exec-rule-card">
-            <strong>✨ Trợ lý AI Gemini</strong>
-            Đối chiếu trực tiếp cả 5 bảng dữ liệu nội bộ kết hợp kiến thức hàng hải; API Key chỉ lưu cục bộ trên trình duyệt máy đang dùng.
-          </div>
-          <div class="exec-rule-card">
-            <strong>📊 5 Kho dữ liệu &amp; Cảnh báo hạn</strong>
-            Đồng bộ từ Google Sheets (HOSO, VATTU, VANBAN, FILEMAU). Bấm thẻ KPI <i>Cảnh báo hết hạn</i> để lọc nhanh các mục sắp hết (≤ 90 ngày) hoặc đã hết hạn.
-          </div>
-          <div class="exec-rule-card">
-            <strong>📂 Xem trước &amp; Bảo vệ mẫu gốc</strong>
-            Văn bản và biểu mẫu hỗ trợ xem trước 2 cột, tải bản gốc hoặc mở link <i>/copy</i> tạo bản sao chỉnh sửa để giữ nguyên bố cục file gốc trên Drive.
+          <div class="exec-rules-grid">
+            <div class="exec-rule-card">
+              <strong>🔍 Tìm kiếm đa tầng &amp; Gợi ý</strong>
+              Gõ từ khóa không dấu hoặc rời nhau (ví dụ: <i>ac quy</i>, <i>pilot 05</i>), hệ thống tự đẩy bảng khớp kết quả lên trên cùng và tô vàng vị trí trùng.
+            </div>
+            <div class="exec-rule-card">
+              <strong>✨ Trợ lý AI Gemini</strong>
+              Đối chiếu trực tiếp cả 5 bảng dữ liệu nội bộ kết hợp kiến thức hàng hải; API Key chỉ lưu cục bộ trên trình duyệt máy đang dùng.
+            </div>
+            <div class="exec-rule-card">
+              <strong>📊 5 Kho dữ liệu &amp; Cảnh báo hạn</strong>
+              Đồng bộ từ Google Sheets (HOSO, VATTU, VANBAN, FILEMAU). Bấm thẻ KPI <i>Cảnh báo hết hạn</i> để lọc nhanh các mục sắp hết (≤ 90 ngày) hoặc đã hết hạn.
+            </div>
+            <div class="exec-rule-card">
+              <strong>📂 Xem trước &amp; Bảo vệ mẫu gốc</strong>
+              Văn bản và biểu mẫu hỗ trợ xem trước 2 cột, tải bản gốc hoặc mở link <i>/copy</i> tạo bản sao chỉnh sửa để giữ nguyên bố cục file gốc trên Drive.
+            </div>
           </div>
         </div>
       </section>
