@@ -38,12 +38,12 @@
       margin: 0;
       padding: 0;
       overflow-y: scroll;
-      background: #1b365d;
+      background: var(--shell-bg);:
     }
     * { box-sizing: border-box; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #1b365d;
+      background: var(--shell-bg);:
       color: #0f172a;
       margin: 0;
       padding: 0;
@@ -1517,7 +1517,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     html[data-theme="dark"] {
       --bg: #0b1120;
       --content-bg: #0f172a;
-      --shell-bg: #0f172a;
+      --shell-bg: #0b1120;
       --card: #111827;
       --border: #334155;
       --text: #f1f5f9;
@@ -1525,7 +1525,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       --navy: #38bdf8;
     }
     html[data-theme="dark"] body {
-      background: #1b365d;
+      background: var(--shell-bg);
       color: var(--text);
     }
     html[data-theme="dark"] .top-nav-shell {
@@ -1600,6 +1600,167 @@ html[data-theme="dark"] tbody tr.group-hover td {
       background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
       background-size: 200% 100%;
     }
+    /* Bổ sung Dark Mode: Login, Tìm kiếm, Gợi ý, Pill, Nút, AI, KPI & Nhãn bảng */
+    html[data-theme="dark"] .login-card {
+      background: #111827;
+      border: 1px solid #334155;
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] .login-card h2 {
+      color: #38bdf8;
+    }
+    html[data-theme="dark"] .login-card p {
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .login-field label {
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .login-field input,
+    html[data-theme="dark"] .ai-modal-input-row input {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    html[data-theme="dark"] .login-btn {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    html[data-theme="dark"] .login-btn:hover {
+      background: #0369a1;
+    }
+
+    html[data-theme="dark"] .search-box-wrap {
+      background: #1e293b;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .search-box-wrap:hover,
+    html[data-theme="dark"] .search-box-wrap.has-suggestions {
+      border-color: #64748b;
+    }
+    html[data-theme="dark"] .search-box-wrap:focus-within {
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .clear-search-btn {
+      background: #334155;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .clear-search-btn:hover {
+      background: #475569;
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .suggest-item.suggest-query-row {
+      background: #0f172a;
+    }
+    html[data-theme="dark"] .suggest-item.suggest-query-row:hover,
+    html[data-theme="dark"] .suggest-item.suggest-query-row.active-suggest,
+    html[data-theme="dark"] .suggest-item.active-suggest {
+      background: #334155;
+    }
+    html[data-theme="dark"] .suggest-text {
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .suggest-text b {
+      color: #f8fafc;
+    }
+    html[data-theme="dark"] .suggest-query-hint {
+      color: #94a3b8;
+    }
+    html[data-theme="dark"] .suggest-tag {
+      background: #0f172a;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+
+    html[data-theme="dark"] .pill-trigger:hover,
+    html[data-theme="dark"] .action-btn:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    html[data-theme="dark"] .pill-item.active {
+      background: #172554;
+      color: #93c5fd;
+    }
+    html[data-theme="dark"] .pill-check {
+      color: #7dd3fc;
+    }
+    html[data-theme="dark"] .action-btn.teal {
+      background: #0f766e;
+      color: #ffffff;
+      border-color: #0d9488;
+    }
+    html[data-theme="dark"] .action-btn.teal:hover {
+      background: #115e59;
+    }
+    html[data-theme="dark"] .action-btn.reset-btn {
+      background: #450a0a;
+      color: #fca5a5;
+      border-color: #991b1b;
+    }
+    html[data-theme="dark"] .action-btn.reset-btn:hover {
+      background: #7f1d1d;
+    }
+
+    html[data-theme="dark"] .ai-badge-title {
+      color: #7dd3fc;
+    }
+    html[data-theme="dark"] .ai-btn-key {
+      background: #1e293b;
+      color: #e2e8f0;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .ai-btn-key:hover {
+      background: #334155;
+    }
+    html[data-theme="dark"] .ai-answer-header {
+      color: #93c5fd;
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .ai-answer-close {
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] .ai-answer-close:hover {
+      background: #334155;
+    }
+
+    html[data-theme="dark"] .kpi-grid {
+      background: #111827;
+      border-bottom-color: #334155;
+    }
+    html[data-theme="dark"] .kpi-card.active-card {
+      background: #172554;
+      border-color: #38bdf8;
+    }
+    html[data-theme="dark"] .kpi-card.warn-card.active-card {
+      border-color: #fbbf24;
+    }
+    html[data-theme="dark"] .kpi-card.warn-card .kpi-main {
+      color: #fbbf24;
+    }
+    html[data-theme="dark"] .kpi-sub {
+      color: #cbd5e1;
+    }
+
+    html[data-theme="dark"] .count-badge {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    html[data-theme="dark"] .vb-clause-ref {
+      color: #7dd3fc;
+    }
+    html[data-theme="dark"] .doc-ref-tag {
+      background: #1e293b;
+      color: #cbd5e1;
+      border-color: #475569;
+    }
+    html[data-theme="dark"] .doc-link-btn {
+      background: #172554;
+      color: #93c5fd;
+      border-color: #1d4ed8;
+    }
+    html[data-theme="dark"] .doc-link-btn:hover {
+      background: #1e3a8a;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .nav-sliding-indicator,
@@ -1624,8 +1785,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       margin: 0;
       padding: 0;
       gap: 0;
-      background: #1b365d;
-    }
+      background: var(--shell-bg);
 
     .top-nav-shell.sidebar {
       z-index: 1000;
@@ -1844,7 +2004,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     html[data-theme="dark"] .top-nav-shell {
-      background: var(--shell-bg);
+      background: var(--content-bg);
       border: 0;
     }
     html[data-theme="dark"] .top-nav-shell .sidebar-user-box,
@@ -1953,6 +2113,23 @@ html[data-theme="dark"] tbody tr.group-hover td {
         width: auto;
         min-height: 38px;
         justify-content: center;
+      }
+      .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
+      .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
+        border-bottom-right-radius: 0;
+      }
+
+      .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn,
+      .top-nav-shell .main-menu-tabs:has(> .menu-tab-btn.active:last-of-type) + .sidebar-bottom-fill {
+        border-top-right-radius: 0;
+      }
+
+      .sidebar-user-box {
+        border-radius: 12px 12px 0 0;
+      }
+
+      .top-nav-shell .auth-user-box {
+        border-radius: 0 0 12px 12px;
       }
 
       .app-content {
@@ -2133,6 +2310,74 @@ html[data-theme="dark"] tbody tr.group-hover td {
       .exec-banner,
       #btnScrollTop {
         display: none;
+      }
+      html[data-theme="dark"] {
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --content-bg: #ffffff;
+        --shell-bg: #ffffff;
+      }
+      html,
+      body,
+      html[data-theme="dark"] body,
+      #mainAppContainer,
+      .app-content {
+        background: #ffffff;
+        color: #0f172a;
+      }
+      html[data-theme="dark"] .page-card,
+      html[data-theme="dark"] .section-block {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .section-block.is-collapsed .section-header {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid #e2e8f0;
+        border-radius: 0;
+        padding: 0 0 6px;
+        margin-bottom: 10px;
+      }
+      html[data-theme="dark"] .section-title {
+        color: #1b365d;
+      }
+      html[data-theme="dark"] .count-badge {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      html[data-theme="dark"] table th {
+        background: #1e3a8a;
+        color: #ffffff;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] table td,
+      html[data-theme="dark"] tbody tr.group-even td {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] tbody tr.group-odd td {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] tbody tr.group-end td {
+        border-bottom: 2.5px solid #1b365d !important;
+      }
+      html[data-theme="dark"] .vb-clause-ref {
+        color: #0f4c81;
+      }
+      html[data-theme="dark"] .doc-ref-tag {
+        background: #f8fafc;
+        color: #475569;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .doc-link-btn {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
       }
     }
   </style>
@@ -2642,7 +2887,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
                 <iframe id="fmPreviewIframe" class="fm-preview-iframe" title="Xem trước biểu mẫu Google Drive" allow="autoplay"></iframe>
                 <div class="fm-preview-fallback" id="fmPreviewFallback">
                   Không nhúng xem trước trực tiếp được liên kết này.<br />
-                  Hãy bấm nút <b>Mở toàn màn hình trên Drive</b> ở cột bên phải để xem chi tiết.
+                  Hãy bấm nút <b>Tải file mẫu gốc</b> ở cột bên phải để tải về xem chi tiết.
                 </div>
               </div>
               <div class="fm-preview-right">
