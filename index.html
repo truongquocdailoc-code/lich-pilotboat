@@ -1052,6 +1052,35 @@
     .exec-banner-emblem .a-piston-r .a-spark {
       animation-delay: -0.55s;
     }
+    .exec-banner-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @keyframes pbVhfWave {
+      0% { transform: scale(0.55); opacity: 0.95; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+    @keyframes pbRxBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .exec-banner-emblem .a-wave-1,
+    .exec-banner-emblem .a-wave-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .exec-banner-emblem .a-wave-1 {
+      animation: pbVhfWave 2.2s ease-out infinite;
+    }
+    .exec-banner-emblem .a-wave-2 {
+      animation: pbVhfWave 2.2s ease-out 0.95s infinite;
+    }
+    .exec-banner-emblem .a-blip {
+      animation: pbRxBlink 1.6s ease-in-out infinite;
+    }
     .exec-banner-body {
       margin-top: 14px;
       padding-top: 14px;
@@ -1309,6 +1338,11 @@
         width: 54px;
         height: 54px;
         flex: 0 0 54px;
+      }
+      .exec-banner-actions {
+        width: 100%;
+        align-items: stretch;
+        gap: 8px;
       }
       .toolbar {
         gap: 6px;
@@ -1943,7 +1977,10 @@
       .exec-banner-emblem .a-spin,
       .exec-banner-emblem .a-piston-l,
       .exec-banner-emblem .a-piston-r,
-      .exec-banner-emblem .a-spark {
+      .exec-banner-emblem .a-spark,
+      .exec-banner-emblem .a-wave-1,
+      .exec-banner-emblem .a-wave-2,
+      .exec-banner-emblem .a-blip {
         animation: none;
       }
     }
@@ -2379,7 +2416,7 @@
       padding: 4px;
       flex-shrink: 0;
     }
-    #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn {
+    #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn {
       flex: 0 0 auto;
       justify-content: center;
       min-height: 38px;
@@ -2393,12 +2430,12 @@
       color: #cbd5e1;
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     }
-    #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn:hover:not(.active) {
+    #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn:hover:not(.active) {
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.12);
     }
-    #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn.active {
+    #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn.active {
       background: var(--subtab-active-bg);
       color: var(--subtab-active-fg);
       border-color: var(--subtab-active-border);
@@ -2683,17 +2720,17 @@
     html[data-theme="dark"] .lt-today-card.card-vp { border-top-color: #14b8a6; }
     html[data-theme="dark"] .lt-today-card.card-cr { border-top-color: #8b7ab8; }
     html[data-theme="dark"] .lt-today-card.card-off { border-top-color: #64748b; }
-    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn {
+    html[data-theme="dark"] #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn {
       background: transparent;
       color: #cbd5e1;
       border-color: transparent;
     }
-    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn:hover:not(.active) {
+    html[data-theme="dark"] #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn:hover:not(.active) {
       background: rgba(255, 255, 255, 0.1);
       color: #f8fafc;
       border-color: rgba(255, 255, 255, 0.12);
     }
-    html[data-theme="dark"] #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn.active {
+    html[data-theme="dark"] #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn.active {
       background: var(--subtab-active-bg);
       color: var(--subtab-active-fg);
       border-color: var(--subtab-active-border);
@@ -2829,7 +2866,7 @@
         width: 100%;
         display: flex;
       }
-      #pageLichTruc .lt-subtabs-bar .lt-subtab-switch button.lt-subtab-btn {
+      #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn {
         flex: 1 1 0;
         font-size: 12.5px;
         padding: 8px 10px;
@@ -3105,36 +3142,100 @@
          TRANG 1: XẾP LỊCH TRỰC (TOÀN BỘ NỘI DUNG GỐC)
          ========================================================= -->
     <div id="pageLichTruc" class="app-page-view active">
-      <!-- === THANH CHUYỂN 2 TAB CON: LỊCH TRỰC (MẶC ĐỊNH) | XẾP LỊCH TRỰC === -->
-      <div class="lt-subtabs-bar no-print">
-        <div class="lt-brand-group">
-          <span class="lt-brand-logo" aria-hidden="true">
-            <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="60" cy="24" r="5" fill="#fbbf24" stroke="#122644" stroke-width="1.5"/>
-              <path d="M56,28 L64,28 L66,35 L54,35 Z" fill="#f8fafc"/>
-              <path d="M38,48 L46,34 L74,34 L82,48 Z" fill="#f8fafc" stroke="#122644" stroke-width="2"/>
-              <path d="M43,46 L48,37 L72,37 L77,46 Z" fill="#0d9488"/>
-              <path d="M48,37 L58,37 L52,46 L43,46 Z" fill="#f8fafc" opacity="0.35"/>
-              <path d="M26,56 L60,46 L94,56 L82,92 L60,104 L38,92 Z" fill="#1b365d" stroke="#f59e0b" stroke-width="2.6"/>
-              <path d="M60,46 L60,104" stroke="#fbbf24" stroke-width="2"/>
-              <path d="M32,62 L60,54 L88,62" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
-              <path class="a-wave" d="M12,92 Q34,82 54,96" fill="none" stroke="#f8fafc" stroke-width="3.6" stroke-linecap="round"/>
-              <path class="a-wave a-wave-delay" d="M108,92 Q86,82 66,96" fill="none" stroke="#f8fafc" stroke-width="3.6" stroke-linecap="round"/>
-              <path d="M18,104 Q60,92 102,104" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <div class="lt-brand-text">
-            <div class="lt-brand-title">Điều Phối Tàu Pilotboat</div>
-            <div class="lt-brand-sub">Lịch trực chính thức &amp; Xếp lịch tự động · Tuyến NT – VP – CR</div>
+      <!-- === THANH ĐẦU CHUNG: GIỚI THIỆU GỘP & CHUYỂN 2 TAB CON (LỊCH TRỰC | XẾP LỊCH TRỰC) === -->
+      <div class="exec-banner collapsed no-print" id="execBannerLichTruc">
+        <div class="exec-banner-top">
+          <div class="exec-banner-head-main">
+            <div class="exec-banner-emblem" aria-hidden="true">
+              <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <defs>
+                  <radialGradient id="m2Bg" cx="50%" cy="45%" r="60%">
+                    <stop offset="0%" stop-color="#0f4c81"/><stop offset="100%" stop-color="#0f1f38"/>
+                  </radialGradient>
+                  <linearGradient id="m2Body" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#1e293b"/><stop offset="45%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="106" fill="url(#m2Bg)" stroke="#f59e0b" stroke-width="3.5"/>
+                <circle cx="120" cy="120" r="97" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <!-- Sóng phát thanh đồng tâm từ đỉnh ăng-ten -->
+                <g transform="translate(138, 42)">
+                  <circle class="a-wave-1" cx="0" cy="0" r="22" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+                  <circle class="a-wave-2" cx="0" cy="0" r="34" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                </g>
+                <!-- Ăng-ten roi vươn nghiêng nhẹ -->
+                <path d="M 134 74 L 144 26" stroke="#0f172a" stroke-width="7.5" stroke-linecap="round"/>
+                <path d="M 134 74 L 144 26" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="144" cy="26" r="4" fill="#fbbf24"/>
+                <!-- 2 núm xoay trên đỉnh -->
+                <rect x="92" y="62" width="16" height="14" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+                <rect x="112" y="65" width="13" height="11" rx="2.5" fill="#0f172a" stroke="#64748b" stroke-width="1.2"/>
+                <!-- Nút PTT màu vàng cam bên hông trái -->
+                <rect x="75" y="96" width="9" height="32" rx="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5"/>
+                <!-- Thân máy ICOM VHF -->
+                <rect x="82" y="72" width="76" height="122" rx="13" fill="url(#m2Body)" stroke="#0f172a" stroke-width="3"/>
+                <!-- Cao su bảo vệ sườn -->
+                <rect x="82" y="114" width="6" height="58" rx="3" fill="#0f172a"/>
+                <rect x="152" y="114" width="6" height="58" rx="3" fill="#0f172a"/>
+                <!-- Màn hình LCD xanh ngọc -->
+                <rect x="94" y="85" width="52" height="32" rx="4" fill="#0c4a6e" stroke="#94a3b8" stroke-width="1.5"/>
+                <text x="120" y="102" fill="#e0f2fe" font-size="13.5" font-weight="900" font-family="ui-monospace, monospace" text-anchor="middle">CH 16</text>
+                <text x="120" y="113" fill="#38bdf8" font-size="8.2" font-weight="800" font-family="ui-monospace, monospace" text-anchor="middle">156.8 MHz</text>
+                <!-- Lưới loa khe ngang -->
+                <line x1="97" y1="126" x2="143" y2="126" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><line x1="97" y1="132" x2="143" y2="132" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><line x1="97" y1="138" x2="143" y2="138" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><line x1="97" y1="144" x2="143" y2="144" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/><line x1="97" y1="150" x2="143" y2="150" stroke="#0f172a" stroke-width="2.6" stroke-linecap="round"/>
+                <!-- Bàn phím nhỏ -->
+                <rect x="96" y="158" width="13" height="8" rx="2" fill="#475569"/><rect x="113" y="158" width="13" height="8" rx="2" fill="#475569"/><rect x="130" y="158" width="13" height="8" rx="2" fill="#475569"/>
+                <rect x="96" y="170" width="13" height="8" rx="2" fill="#475569"/><rect x="113" y="170" width="13" height="8" rx="2" fill="#ef4444"/><rect x="130" y="170" width="13" height="8" rx="2" fill="#475569"/>
+                <!-- Đèn tín hiệu RX -->
+                <circle class="a-blip" cx="98" cy="79" r="2.6" fill="#10b981"/>
+                <!-- Dải ký hiệu -->
+                <rect x="66" y="198" width="108" height="20" rx="10" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>
+                <text x="120" y="211.5" fill="#0f172a" font-size="10.5" font-weight="900" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.8">VHF • PILOT</text>
+              </svg>
+            </div>
+            <div class="exec-banner-heading">
+              <h1 class="exec-banner-title">Hệ Thống Theo Dõi &amp; Xếp Lịch Trực Đội Tàu Pilotboat</h1>
+              <p class="exec-banner-sub">
+                Tra cứu lịch trực chính thức (đồng bộ tab <b>LichTruc</b>) và tự động lập lịch trực 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đảm bảo định biên an toàn và cân bằng ca trực.
+              </p>
+            </div>
+          </div>
+          <div class="exec-banner-actions">
+            <button type="button" class="exec-toggle-btn" id="btnToggleBannerLichTruc" onclick="toggleExecBanner('execBannerLichTruc', 'btnToggleBannerLichTruc')">
+              Giới thiệu hệ thống ▼
+            </button>
+            <div class="lt-subtab-switch" role="tablist" aria-label="Chế độ xem và xếp lịch trực">
+              <button type="button" id="subtabBtnLichTruc" class="lt-subtab-btn active" role="tab" aria-selected="true" onclick="switchLichTrucSubtab('view')">
+                📋 Lịch trực
+              </button>
+              <button type="button" id="subtabBtnXepLich" class="lt-subtab-btn" role="tab" aria-selected="false" onclick="switchLichTrucSubtab('edit')">
+                🛠️ Xếp lịch trực
+              </button>
+            </div>
           </div>
         </div>
-        <div class="lt-subtab-switch" role="tablist" aria-label="Chế độ xem và xếp lịch trực">
-          <button type="button" id="subtabBtnLichTruc" class="lt-subtab-btn active" role="tab" aria-selected="true" onclick="switchLichTrucSubtab('view')">
-            📋 Lịch trực
-          </button>
-          <button type="button" id="subtabBtnXepLich" class="lt-subtab-btn" role="tab" aria-selected="false" onclick="switchLichTrucSubtab('edit')">
-            🛠️ Xếp lịch trực
-          </button>
+
+        <div class="exec-banner-body">
+          <div class="exec-rules-grid">
+            <div class="exec-rule-card">
+              <strong>1. Lịch trực &amp; Tra cứu nhanh theo ngày</strong>
+              Đồng bộ bảng hiện hành và các tháng lưu trữ từ tab <b>LichTruc</b> (hỗ trợ lưu tạm ngoại tuyến, giữ nguyên ký hiệu nghỉ dư <code>"A "</code>). Bấm số ngày để xem 4 thẻ phân công (NT, VP, CR, Nghỉ/Khác), lọc riêng từng thuyền viên và copy nhanh tin nhắn báo lịch Zalo.
+            </div>
+            <div class="exec-rule-card">
+              <strong>2. Xếp lịch tự động &amp; An toàn định biên</strong>
+              Bảo toàn 100% sườn cứng cố định (VP, CR, NG, V, P), xoay vòng cuốn chiếu trạm xa và tự động phân bổ khóa cứng định biên (1 TT + 1 MT tại VP &amp; CR; 1 NT + 2 A tại NT, bọc lót đúng bằng cấp).
+            </div>
+            <div class="exec-rule-card">
+              <strong>3. Cân bằng sức khỏe &amp; Kiểm tra chéo</strong>
+              Tự chia đủ 4 ngày nghỉ (NG)/tháng, rải đều nghỉ dư <code>"A "</code>, tránh trực chính NT 2 ngày liên tiếp hoặc ngay sau ca VP. Tự động tính 11 cột thống kê (T → A, gộp C vào CR) và 7 dòng kiểm tra định biên an toàn.
+            </div>
+          </div>
+
+          <div class="exec-credits">
+            <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Trương Quốc Đại Lộc</b></span>
+            <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
+            <span>🔒 Chế độ: <b>PWA Độc lập (Hỗ trợ Offline &amp; Đồng bộ Google Sheets)</b></span>
+          </div>
         </div>
       </div>
 
@@ -3144,44 +3245,6 @@
       <div id="ltViewLichTruc" class="lt-subview active">
         <!-- TẦNG 1 & TẦNG 2: BỘ ĐIỀU KHIỂN THÁNG + PHÂN CÔNG TRỰC HÔM NAY / NGÀY MAI -->
         <div class="card no-print">
-          <div class="exec-banner collapsed" id="execBannerLt">
-            <div class="exec-banner-top">
-              <div>
-                <h1 class="exec-banner-title">
-                  <span>Hệ Thống Theo Dõi &amp; Tra Cứu Lịch Trực Đội Tàu Pilotboat</span>
-                </h1>
-                <p class="exec-banner-sub">
-                  Bảng hiển thị lịch trực chính thức 3 tuyến <b>Nha Trang (P08) – Vân Phong (P07) – Cam Ranh (P05)</b>, đồng bộ trực tiếp từ Google Sheets (tab LichTruc) và tự động kiểm tra định biên.
-                </p>
-              </div>
-              <button type="button" class="exec-toggle-btn" id="btnToggleBannerLt" onclick="toggleExecBanner('execBannerLt', 'btnToggleBannerLt')">
-                Giới thiệu hệ thống ▼
-              </button>
-            </div>
-
-            <div class="exec-banner-body">
-              <div class="exec-rules-grid">
-                <div class="exec-rule-card">
-                  <strong>1. Đồng bộ lịch trực &amp; Kho lưu trữ</strong>
-                  Tự động nạp bảng hiện hành và các tháng lưu trữ từ tab LichTruc trên Google Sheets, hỗ trợ lưu tạm ngoại tuyến và giữ nguyên ký hiệu nghỉ dư ("A ").
-                </div>
-                <div class="exec-rule-card">
-                  <strong>2. Xem nhanh theo ngày &amp; Tuyến tàu</strong>
-                  Bấm số ngày trên bảng hoặc nút lùi/tiến để cập nhật ngay 4 thẻ phân công (NT, VP, CR, Nghỉ/Khác) và sao chép nhanh tin nhắn báo lịch Zalo.
-                </div>
-                <div class="exec-rule-card">
-                  <strong>3. Theo dõi công &amp; Kiểm tra định biên</strong>
-                  Bấm tên thuyền viên để làm nổi bật riêng lịch tháng; mở rộng đủ 11 cột thống kê (T → A, gộp mã C vào CR) và 7 dòng kiểm tra định biên an toàn.
-                </div>
-              </div>
-
-              <div class="exec-credits">
-                <span>💡 Ý tưởng nghiệp vụ &amp; Quy tắc điều phối: <b>Trương Quốc Đại Lộc</b></span>
-                <span>🤖 Phát triển kỹ thuật &amp; Thuật toán: <b>Ứng dụng AI (Google Gemini) hỗ trợ lập trình</b></span>
-                <span>🔒 Chế độ: <b>PWA Độc lập (Hỗ trợ Offline &amp; Đồng bộ Google Sheets)</b></span>
-              </div>
-            </div>
-          </div>
           <div class="header-bar">
             <div>
               <div class="lt-title-row">
@@ -3290,10 +3353,6 @@
       <div id="ltViewXepLich" class="lt-subview">
       <!-- KHU VỰC 1: SƯỜN CỨNG DẠNG LƯỚI CHIA Ô RÕ RÀNG -->
       <div class="card no-print">
-          <div class="exec-banner collapsed" id="execBanner">
-            <div class="exec-banner-top">
-              <div>
-                <h1 class="exec-banner-title">
         <span>Hệ Thống Hỗ Trợ Điều Phối &amp; Xếp Lịch Trực Đội Tàu Pilotboat</span>
       </h1>
                 <p class="exec-banner-sub">
