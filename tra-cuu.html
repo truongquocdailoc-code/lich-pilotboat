@@ -2214,9 +2214,61 @@ html[data-theme="dark"] tbody tr.group-hover td {
       justify-content: space-between;
       gap: 10px;
     }
-    .exec-banner-text {
-      flex: 1 1 260px;
+    .exec-banner-head-main {
+      display: flex;
+      align-items: center;
+      gap: 14px;
       min-width: 0;
+      flex: 1 1 300px;
+    }
+    .exec-banner-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .exec-banner-emblem {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
+    }
+    .exec-banner-emblem svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    @keyframes pbRadarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes pbVhfWave {
+      0% { transform: scale(0.68); opacity: 0.95; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    @keyframes pbRadarBlip {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .exec-banner-emblem .a-radar {
+      transform-box: view-box;
+      transform-origin: 120px 120px;
+      animation: pbRadarSweep 4.2s linear infinite;
+    }
+    .exec-banner-emblem .a-wave-1,
+    .exec-banner-emblem .a-wave-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .exec-banner-emblem .a-wave-1 {
+      animation: pbVhfWave 2.2s ease-out infinite;
+    }
+    .exec-banner-emblem .a-wave-2 {
+      animation: pbVhfWave 2.2s ease-out 1.1s infinite;
+    }
+    .exec-banner-emblem .a-blip {
+      animation: pbRadarBlip 2.4s ease-in-out infinite;
     }
     .exec-banner-title {
       margin: 0;
@@ -2328,6 +2380,14 @@ html[data-theme="dark"] tbody tr.group-hover td {
       .exec-banner-title {
         font-size: 15.5px;
       }
+      .exec-banner-head-main {
+        gap: 10px;
+      }
+      .exec-banner-emblem {
+        width: 54px;
+        height: 54px;
+        flex: 0 0 54px;
+      }
       #btnScrollTop {
         right: 16px;
         bottom: 18px;
@@ -2339,6 +2399,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
       #btnScrollTop,
       .exec-toggle-btn {
         transition: none;
+      }
+      .exec-banner-emblem .a-radar,
+      .exec-banner-emblem .a-wave-1,
+      .exec-banner-emblem .a-wave-2,
+      .exec-banner-emblem .a-blip {
+        animation: none;
       }
     }
     @media print {
@@ -2532,9 +2598,46 @@ html[data-theme="dark"] tbody tr.group-hover td {
     <main class="app-content">
       <section class="exec-banner collapsed no-print" id="execBannerTraCuu">
         <div class="exec-banner-top">
-          <div class="exec-banner-text">
-            <h1 class="exec-banner-title">Hệ Thống Tra Cứu Tổng Hợp Đội Tàu Pilotboat</h1>
-            <p class="exec-banner-sub">Tìm kiếm không dấu, hỏi đáp nhanh Gemini AI và quản lý tập trung 5 kho dữ liệu (Hồ sơ thuyền viên, Cano, Vật tư, Văn bản, Biểu mẫu).</p>
+          <div class="exec-banner-head-main">
+            <div class="exec-banner-emblem" aria-hidden="true">
+              <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" focusable="false">
+                <defs>
+                  <radialGradient id="m6Screen" cx="50%" cy="50%" r="55%">
+                    <stop offset="0%" stop-color="#064e3b"/>
+                    <stop offset="65%" stop-color="#1b365d"/>
+                    <stop offset="100%" stop-color="#0f1f38"/>
+                  </radialGradient>
+                  <linearGradient id="m6Sweep" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="120" cy="120" r="106" fill="url(#m6Screen)" stroke="#e2e8f0" stroke-width="4.5"/>
+                <circle cx="120" cy="120" r="82" fill="none" stroke="rgba(56,189,248,0.32)" stroke-width="1.2"/>
+                <circle cx="120" cy="120" r="56" fill="none" stroke="rgba(56,189,248,0.32)" stroke-width="1.2"/>
+                <circle cx="120" cy="120" r="30" fill="none" stroke="rgba(56,189,248,0.32)" stroke-width="1.2"/>
+                <line x1="22" y1="120" x2="218" y2="120" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+                <line x1="120" y1="22" x2="120" y2="218" stroke="rgba(56,189,248,0.28)" stroke-width="1.2"/>
+                <g class="a-radar">
+                  <path d="M120,120 L120,24 A96,96 0 0,0 52,52 Z" fill="url(#m6Sweep)"/>
+                  <line x1="120" y1="120" x2="120" y2="24" stroke="#38bdf8" stroke-width="2.5"/>
+                </g>
+                <polygon points="120,16 128,32 112,32" fill="#fbbf24" stroke="#0f172a" stroke-width="1.2"/>
+                <circle class="a-wave-1" cx="120" cy="86" r="18" fill="none" stroke="#fbbf24" stroke-width="2"/>
+                <circle class="a-wave-2" cx="120" cy="86" r="28" fill="none" stroke="#f59e0b" stroke-width="1.6"/>
+                <path d="M108,144 L120,86 L132,144 M112,126 L128,126 M115,110 L125,110" fill="none" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="120" cy="84" r="4.5" fill="#fbbf24"/>
+                <g class="a-blip">
+                  <circle cx="162" cy="78" r="5" fill="#10b981"/><text x="170" y="75" fill="#d1fae5" font-size="9" font-weight="800" font-family="ui-monospace, monospace">P07</text>
+                  <circle cx="72" cy="148" r="5" fill="#fbbf24"/><text x="50" y="162" fill="#fbbf24" font-size="9" font-weight="800" font-family="ui-monospace, monospace">P05</text>
+                  <circle cx="158" cy="166" r="5" fill="#38bdf8"/><text x="166" y="176" fill="#e0f2fe" font-size="9" font-weight="800" font-family="ui-monospace, monospace">P08</text>
+                </g>
+              </svg>
+            </div>
+            <div class="exec-banner-text">
+              <h1 class="exec-banner-title">Hệ Thống Tra Cứu Tổng Hợp Đội Tàu Pilotboat</h1>
+              <p class="exec-banner-sub">Tìm kiếm không dấu, hỏi đáp nhanh Gemini AI và quản lý tập trung 5 kho dữ liệu (Hồ sơ thuyền viên, Cano, Vật tư, Văn bản, Biểu mẫu).</p>
+            </div>
           </div>
           <button type="button" id="btnToggleBannerTraCuu" class="exec-toggle-btn" aria-expanded="false" onclick="toggleExecBanner('execBannerTraCuu', 'btnToggleBannerTraCuu')">Giới thiệu hệ thống ▼</button>
         </div>
