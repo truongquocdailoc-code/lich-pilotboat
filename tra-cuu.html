@@ -615,10 +615,10 @@
    font-size: 12px;
    cursor: pointer;
  }
-    /* Khu vực 5 Thẻ KPI Cards */
+    /* Khu vực 6 Thẻ KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       padding: 14px 18px;
       background: #fff;
@@ -1302,7 +1302,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       .ai-ask-input { flex: 1 1 100%; }
       .ai-btn-send, .ai-btn-key { flex: 1 1 auto; justify-content: center; }
       .kpi-grid {
-        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
       .pill-menu { max-width: calc(100vw - 24px); }
@@ -2673,7 +2673,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
        <div id="geminiAnswerBody"></div>
      </div>
    </div>
-      <!-- Khu vực 2: 5 Thẻ Thống Kê Nhanh (KPI Cards) -->
+      <!-- Khu vực 2: 6 Thẻ Thống Kê Nhanh (KPI Cards) -->
       <div class="kpi-grid">
         <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL', 'kpiCardCrew')">
           <div class="kpi-title">
@@ -2727,7 +2727,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       <!-- Khu vực 3: Kết quả tra cứu 5 bảng tách biệt (Tự động ưu tiên bảng khớp từ khóa lên trên cùng) -->
       <div class="content-body" id="tablesContainer">
-        <!-- Thông báo khi không tìm thấy ở cả 4 bảng -->
+        <!-- Thông báo khi không tìm thấy ở cả 5 bảng -->
         <div class="empty-global-box" id="emptyGlobalBox">
           <div class="empty-state-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/></svg>
@@ -2882,6 +2882,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
                 <span id="vbPreviewTitle">Xem trước văn bản</span>
                 <span class="badge badge-cat" id="vbPreviewCat" style="display:none;"></span>
               </div>
+              <button type="button" class="action-btn" style="height:30px; padding:0 11px; font-size:12px;" onclick="closeVanbanPreview()">✕ Đóng xem trước</button>
             </div>
             <div class="fm-preview-grid">
               <div class="fm-preview-left">
@@ -2896,7 +2897,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
                   <div><b>Số hiệu:</b> <span id="vbPreviewCode">—</span></div>
                 </div>
                 <a id="vbBtnDownload" class="fm-btn fm-right-action secondary-dl" href="#" target="_blank" rel="noopener">📥 Tải file gốc</a>
-                <button type="button" class="fm-btn fm-btn-preview fm-right-action" onclick="closeVanbanPreview()">✕ Đóng</button>
               </div>
             </div>
           </div>
@@ -3073,9 +3073,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       document.getElementById("mainAppContainer").style.display = "flex";
       var userLabel = document.getElementById("currentUserDisplay");
       if (userLabel && userId) userLabel.textContent = userId;
-      if (typeof updateNavSlidingIndicator === "function") {
-        requestAnimationFrame(updateNavSlidingIndicator);
-      }
       loadAllSearchData();
     }
 
@@ -3189,11 +3186,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         VATTU: "Phạm vi: Vật tư cano",
         VANBAN: "Phạm vi: Văn bản & Quy định",
         FILEMAU: "Phạm vi: File mẫu & Biểu mẫu"
-      };
-      var statusLabels = {
-        ALL: "Hạn dùng: Tất cả",
-        ALERT: "Hạn dùng: Hết hạn / Sắp hết",
-        OK: "Hạn dùng: Còn hạn"
       };
       setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (5 bảng)", true);
    searchState.status = statusVal || "ALL";
@@ -3753,7 +3745,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     function getDriveFileUrls(rawUrl) {
       var url = String(rawUrl || "").trim();
       if (!/^https?:\/\//i.test(url)) {
-        return { valid: false, previewUrl: "", downloadUrl: "", openUrl: "" };
+        return { valid: false, previewUrl: "", downloadUrl: "" };
       }
       var mFile = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
       if (mFile) {
@@ -3761,8 +3753,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         return {
           valid: true,
           previewUrl: "https://drive.google.com/file/d/" + fid + "/preview",
-          downloadUrl: "https://drive.google.com/uc?export=download&id=" + fid,
-          openUrl: url
+          downloadUrl: "https://drive.google.com/uc?export=download&id=" + fid
         };
       }
       var mParam = url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
@@ -3771,8 +3762,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         return {
           valid: true,
           previewUrl: "https://drive.google.com/file/d/" + pid + "/preview",
-          downloadUrl: "https://drive.google.com/uc?export=download&id=" + pid,
-          openUrl: url
+          downloadUrl: "https://drive.google.com/uc?export=download&id=" + pid
         };
       }
       var mDocs = url.match(/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([a-zA-Z0-9_-]+)/i);
@@ -3783,11 +3773,10 @@ html[data-theme="dark"] tbody tr.group-hover td {
         return {
           valid: true,
           previewUrl: "https://docs.google.com/" + docType + "/d/" + did + "/preview",
-          downloadUrl: "https://docs.google.com/" + docType + "/d/" + did + "/export?format=" + exportFmt,
-          openUrl: url
+          downloadUrl: "https://docs.google.com/" + docType + "/d/" + did + "/export?format=" + exportFmt
         };
       }
-      return { valid: true, previewUrl: "", downloadUrl: url, openUrl: url };
+      return { valid: true, previewUrl: "", downloadUrl: url };
     }
 
     function openFilemauPreview(origIdx) {
@@ -4158,12 +4147,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         .replace(/"/g, "&quot;");
     }
 
-    function escapeJsStr(str) {
-      return String(str || "")
-        .replace(/\\/g, "\\\\")
-        .replace(/'/g, "\\'")
-        .replace(/\r?\n/g, " ");
-    }
 
     // Cách 1: Tìm vị trí khớp trong chuỗi gốc kể cả khi người dùng gõ không dấu (ví dụ: "ac quy" -> "Ắc quy")
     function findAccentInsensitiveRanges(text, rawKw) {
@@ -4811,9 +4794,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
    var aiSucceeded = false;
    try {
      var result = await callGeminiModel("gemini-3.5-flash-lite");
-     if (result.resp.status === 404) {
-       result = await callGeminiModel("gemini-2.5-flash");
-     }
 
      if (!result.resp.ok) {
        var errMsg = (result.data && result.data.error && result.data.error.message) ? result.data.error.message : ("HTTP " + result.resp.status);
@@ -4869,20 +4849,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
    applyPilotTheme(saved);
  })();
 
- function updateNavSlidingIndicator() {
-   var tabs = document.getElementById("mainMenuTabs");
-   var ind = document.getElementById("navSlidingIndicator");
-   if (!tabs || !ind) return;
-   var activeBtn = tabs.querySelector(".menu-tab-btn.active");
-   if (!activeBtn || activeBtn.offsetWidth === 0) return;
-   tabs.classList.add("has-indicator");
-   ind.style.width = activeBtn.offsetWidth + "px";
-   ind.style.height = activeBtn.offsetHeight + "px";
-   ind.style.transform = "translate(" + activeBtn.offsetLeft + "px, " + activeBtn.offsetTop + "px)";
-   ind.style.opacity = "1";
- }
- window.addEventListener("resize", updateNavSlidingIndicator);
- window.addEventListener("load", function () { setTimeout(updateNavSlidingIndicator, 60); });
 
  if ("serviceWorker" in navigator) {
    window.addEventListener("load", function () {
