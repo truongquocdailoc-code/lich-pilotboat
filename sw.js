@@ -1,18 +1,24 @@
-const CACHE_NAME = "pilotboat-v75";
+const CACHE_NAME = "pilotboat-v76";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./tra-cuu.html",
   "./manifest.json",
   "./logo-pilotboat.svg",
-  "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
+  "./data.json"
 ];
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(STATIC_ASSETS).then(() => cache.add("./data.json").catch(() => {}))
+      Promise.all(
+        STATIC_ASSETS.map((asset) =>
+          cache.add(asset).catch(() => {
+            return null;
+          })
+        )
+      )
     )
   );
 });
@@ -44,8 +50,9 @@ self.addEventListener("fetch", (e) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(cleanDataUrl, copy));
+            return res;
           }
-          return res;
+          return caches.match(cleanDataUrl).then((cached) => cached || res);
         })
         .catch(() => {
           if (isBypassCache) {
@@ -75,8 +82,9 @@ self.addEventListener("fetch", (e) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+          return res;
         }
-        return res;
+        return caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || res);
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
