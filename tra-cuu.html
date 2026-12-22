@@ -13,6 +13,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lịch Pilotboat" />
   <link rel="prefetch" href="./index.html" />
+  <script>
+    try {
+      if (localStorage.getItem("pilotboat_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
   <style>
     @view-transition { navigation: auto; }
     ::view-transition-old(root),
@@ -1149,10 +1156,19 @@ html[data-theme="dark"] tbody tr.group-hover td {
       color: #93c5fd;
       border-color: #1d4ed8;
     }
+    html[data-theme="dark"] .fm-btn-download:hover {
+      background: #1e3a8a;
+    }
     html[data-theme="dark"] .fm-btn-copy {
       background: #042f2e;
       color: #5eead4;
       border-color: #0f766e;
+    }
+    html[data-theme="dark"] .fm-btn-copy:hover {
+      background: #115e59;
+    }
+    html[data-theme="dark"] .fm-no-copy-note {
+      color: #94a3b8;
     }
     html[data-theme="dark"] .fm-preview-panel {
       background: #111827;
@@ -1544,6 +1560,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-color: #334155;
       color: var(--text);
     }
+    html[data-theme="dark"] .ai-answer-panel {
+      border-left-color: #38bdf8;
+    }
     html[data-theme="dark"] .kpi-card {
       background: #1e293b;
     }
@@ -1611,6 +1630,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
     html[data-theme="dark"] .login-card p {
       color: #94a3b8;
+    }
+    html[data-theme="dark"] .login-err {
+      color: #fca5a5;
     }
     html[data-theme="dark"] .login-field label {
       color: #e2e8f0;
@@ -2065,11 +2087,15 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       .top-nav-shell .main-menu-tabs {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
         width: 100%;
         margin: 0;
-        padding: 0 8px;
+        padding: 0;
+        background: #1b365d;
+      }
+      html[data-theme="dark"] .top-nav-shell .main-menu-tabs {
+        background: var(--shell-bg);
       }
 
       .top-nav-shell .menu-tab-btn {
@@ -2077,10 +2103,14 @@ html[data-theme="dark"] tbody tr.group-hover td {
         min-width: 0;
         min-height: 44px;
         margin: 0;
-        justify-content: flex-start;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         border: none;
         border-radius: 0;
-        padding: 8px 10px;
+        padding: 8px 6px;
+        text-align: center;
+        font-size: 12px;
       }
 
       .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
@@ -2094,7 +2124,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         background: var(--content-bg);
         color: #1b365d;
         box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
-        padding: 8px 10px;
+        padding: 8px 6px;
       }
 
       .top-nav-shell .auth-user-box {
@@ -2150,8 +2180,13 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
 
       #mainAppContainer {
+        display: block !important;
+        min-height: 0 !important;
         max-width: none !important;
         margin: 0 !important;
+      }
+      th {
+        position: static;
       }
 
       .app-content {
@@ -2365,6 +2400,34 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
       html[data-theme="dark"] tbody tr.group-end td {
         border-bottom: 2.5px solid #1b365d !important;
+      }
+      html[data-theme="dark"] .section-header {
+        border-bottom-color: #e2e8f0;
+      }
+      html[data-theme="dark"] .section-header:hover {
+        background: transparent;
+      }
+      html[data-theme="dark"] tbody tr.group-hover td {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      html[data-theme="dark"] .fm-name-btn {
+        color: #0f4c81;
+      }
+      html[data-theme="dark"] .fm-btn-preview {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .fm-btn-download {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      html[data-theme="dark"] .fm-btn-copy {
+        background: #f0fdfa;
+        color: #0f766e;
+        border-color: #99f6e4;
       }
       html[data-theme="dark"] .vb-clause-ref {
         color: #0f4c81;
@@ -2945,7 +3008,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         <button type="button" class="action-btn" id="btnToggleGeminiKeyVis" onclick="toggleGeminiKeyVisibility()">👁️</button>
       </div>
       <div class="ai-modal-actions">
-        <button type="button" class="action-btn" style="color:#b91c1c; border-color:#fecaca; background:#fef2f2;" onclick="clearGeminiKeyModal()">Xóa Key</button>
+        <button type="button" class="action-btn reset-btn show" onclick="clearGeminiKeyModal()">Xóa Key</button>
         <button type="button" class="action-btn" onclick="closeGeminiKeyModal()">Hủy</button>
         <button type="button" class="action-btn teal" onclick="saveGeminiKeyModal()">Lưu Key</button>
       </div>
@@ -2987,10 +3050,12 @@ html[data-theme="dark"] tbody tr.group-hover td {
       var u = document.getElementById("loginUser").value.trim();
       var p = document.getElementById("loginPass").value;
       if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
-          userId: u,
-          expiresAt: Date.now() + AUTH_DURATION_MS
-        }));
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
+            userId: u,
+            expiresAt: Date.now() + AUTH_DURATION_MS
+          }));
+        } catch (err) {}
         unlockApp(u);
       } else {
         document.getElementById("loginErr").style.display = "block";
@@ -2998,8 +3063,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     function logoutPilotApp() {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
       location.reload();
     }
 
@@ -3085,10 +3150,13 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
     function setFilter(type, val, labelText, keepKpi) {
       searchState[type] = val;
-      if (!keepKpi) highlightActiveKpiCard("");
+      if (!keepKpi) {
+        searchState.status = "ALL";
+        highlightActiveKpiCard("");
+      }
       var map = {
-     scope: { label: "scopePillLabel", menu: "scopePillMenu" }
-   };
+        scope: { label: "scopePillLabel", menu: "scopePillMenu" }
+      };
       var cfg = map[type];
       if (cfg) {
         var lbl = document.getElementById(cfg.label);
@@ -3120,7 +3188,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
         HOSO_SHIP: "Phạm vi: Hồ sơ tàu / cano",
         VATTU: "Phạm vi: Vật tư cano",
         VANBAN: "Phạm vi: Văn bản & Quy định",
-        FILEMAU: "Phạm vi: Biểu mẫu & File mẫu"
+        FILEMAU: "Phạm vi: File mẫu & Biểu mẫu"
       };
       var statusLabels = {
         ALL: "Hạn dùng: Tất cả",
@@ -3473,9 +3541,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
     function classifyStatus(statusText, expiryText) {
       var st = (statusText || "").toUpperCase();
-      if (st.indexOf("HẾT HẠN") !== -1 && st.indexOf("SẮP") === -1 && st.indexOf("CÒN") === -1) return "EXPIRED";
-      if (st.indexOf("SẮP") !== -1) return "SOON";
-
       var m = String(expiryText || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
       if (m) {
         var expDate = new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
@@ -3485,7 +3550,21 @@ html[data-theme="dark"] tbody tr.group-hover td {
         if (diffDays < 0) return "EXPIRED";
         if (diffDays <= 90) return "SOON";
       }
+      if (st.indexOf("HẾT HẠN") !== -1 && st.indexOf("SẮP") === -1 && st.indexOf("CÒN") === -1) return "EXPIRED";
+      if (st.indexOf("SẮP") !== -1) return "SOON";
       return "OK";
+    }
+
+    function syncStatusText(level, rawText) {
+      var txt = String(rawText || "").trim();
+      var up = txt.toUpperCase();
+      if (level === "EXPIRED" && (!txt || up.indexOf("CÒN") !== -1 || up.indexOf("SẮP") !== -1)) {
+        return "🔴 ĐÃ HẾT HẠN";
+      }
+      if (level === "SOON" && (!txt || up.indexOf("CÒN") !== -1)) {
+        return "🟡 Sắp hết hạn";
+      }
+      return txt;
     }
 
     // Cách 3: Tách sheet HOSO (A1:H500) chuẩn xác thành 2 bảng: crew (Thuyền viên) & ship (Cano / Phương tiện)
@@ -3554,8 +3633,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
             techTitle: col4,
             detail: col5,
             expiry: col6,
-            statusRaw: col7 || defaultStatus,
-            statusLevel: col6 || col7 ? stLevel : "OK"
+            statusRaw: (col6 || col7) ? syncStatusText(stLevel, col7 || defaultStatus) : "",
+            statusLevel: (col6 || col7) ? stLevel : "OK"
           });
         } else {
           crew.push({
@@ -3566,7 +3645,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
             certCode: col4,
             docNo: col5,
             expiry: col6,
-            statusRaw: col7 || defaultStatus || "✅ Còn hạn",
+            statusRaw: (col6 || col7) ? syncStatusText(stLevel, col7 || defaultStatus) : "✅ Còn hạn",
             statusLevel: stLevel
           });
         }
@@ -3592,7 +3671,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
         var upperC0 = c0.toUpperCase();
         var upperC2 = c2.toUpperCase();
-        if (upperC0 === "CANO" || upperC2 === "TÊN TÀI SẢN" || upperC0.indexOf("DANH MỤC") !== -1) return;
+        if (upperC0 === "CANO" || upperC2.indexOf("TÊN TÀI SẢN") !== -1 || upperC0.indexOf("DANH MỤC") !== -1) return;
 
         if (c0 && upperC0.indexOf("PILOT") !== -1) {
           lastCano = c0.toUpperCase();
@@ -3610,7 +3689,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
           qty: c6,
           note: c7,
           expiry: c8,
-          statusRaw: c9 || (c8 ? (stLevel === "EXPIRED" ? "🔴 Hết hạn" : "✅ Còn hạn") : "Đang sử dụng"),
+          statusRaw: (c8 || c9) ? syncStatusText(stLevel, c9 || (stLevel === "EXPIRED" ? "🔴 ĐÃ HẾT HẠN" : "✅ Còn hạn")) : "Đang sử dụng",
           statusLevel: stLevel
         });
       });
@@ -3932,12 +4011,14 @@ html[data-theme="dark"] tbody tr.group-hover td {
         fetchSheetGviz("VANBAN", "A1:F500", 1),
         fetchSheetGviz("FILEMAU", "A1:F500")
       ]).then(function (resArr) {
-        var hosoSplit = resArr[0].ok ? parseHosoSplit(resArr[0].rows) : { crew: [], ship: [] };
-        searchState.hosoCrew = hosoSplit.crew;
-        searchState.hosoShip = hosoSplit.ship;
-        searchState.vattu = resArr[1].ok ? parseVattuRows(resArr[1].rows) : [];
-        searchState.vanban = resArr[2].ok ? parseVanbanRows(resArr[2].rows) : [];
-        searchState.filemau = resArr[3].ok ? parseFilemauRows(resArr[3].rows) : [];
+        if (resArr[0].ok) {
+          var hosoSplit = parseHosoSplit(resArr[0].rows);
+          searchState.hosoCrew = hosoSplit.crew;
+          searchState.hosoShip = hosoSplit.ship;
+        }
+        if (resArr[1].ok) searchState.vattu = parseVattuRows(resArr[1].rows);
+        if (resArr[2].ok) searchState.vanban = parseVanbanRows(resArr[2].rows);
+        if (resArr[3].ok) searchState.filemau = parseFilemauRows(resArr[3].rows);
         if (searchState.activeFilemauIdx >= searchState.filemau.length) {
           closeFilemauPreview();
         }
@@ -3977,7 +4058,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
             if (!resArr[3].ok) failedTabs.push("FILEMAU");
             if (failedTabs.length) {
               statusEl.style.color = "#b45309";
-              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
+              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
             } else {
               statusEl.style.color = "var(--teal)";
               statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
@@ -4499,7 +4580,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       var emptyBox = document.getElementById("emptyGlobalBox");
       if (emptyBox) {
-        emptyBox.classList.toggle("show", dataLoaded && hasAnyResettableState && totalMatches === 0);
+        emptyBox.classList.toggle("show", dataLoaded && hasAnyResettableState && totalMatches === 0 && scope === "ALL");
       }
 
       var orderedSections = sections.slice().sort(function (a, b) {
@@ -4527,6 +4608,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
         if (visible) {
           var shouldCollapse = hasAnyResettableState ? false : Boolean(sectionCollapsed[sec.id]);
           syncSectionCollapseUI(sec.id, shouldCollapse);
+        } else {
+          if (sec.id === "blockFilemau") closeFilemauPreview();
+          if (sec.id === "blockVanban") closeVanbanPreview();
         }
         if (container) container.appendChild(el);
       });
@@ -4643,8 +4727,11 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
  function formatAiMarkdownToHtml(text) {
    var safe = escapeHtml(text || "");
+   safe = safe.replace(/^#{1,3}\s+(.+)$/gm, "<b>$1</b>");
    safe = safe.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-   safe = safe.replace(/^\*\s+(.+)$/gm, "• $1");
+   safe = safe.replace(/^\s*[-*]\s+(.+)$/gm, "• $1");
+   safe = safe.replace(/\*([^*\s][^*\n]*?[^*\s]|[^*\s])\*/g, "<i>$1</i>");
+   safe = safe.replace(/`([^`\n]+?)`/g, "<code>$1</code>");
    safe = safe.replace(/\n/g, "<br>");
    return safe;
  }
