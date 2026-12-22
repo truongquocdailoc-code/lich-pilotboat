@@ -253,7 +253,7 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:hover:not(.active):not(.brush-btn):not(.menu-tab-btn) {
+    button:where(:hover:not(:disabled):not(.active):not(.brush-btn):not(.menu-tab-btn):not(.slide-thumb)) {
       background: var(--primary-hover);
     }
 
@@ -583,8 +583,8 @@
     }
 
     tr.summary-row td.cell-VP {
-      background: #ffffff !important;
-      color: #000000 !important;
+      background: var(--card) !important;
+      color: var(--text) !important;
       font-weight: 400 !important;
     }
 
@@ -1805,6 +1805,10 @@
       background: var(--surface-1);
       color: var(--navy);
     }
+    html[data-theme="dark"] .app-content .pill-dropdown .pill-menu button.pill-item.active .pill-item-title,
+    html[data-theme="dark"] .app-content .pill-dropdown .pill-menu button.pill-item.active .pill-check {
+      color: var(--navy);
+    }
     html[data-theme="dark"] #quickShiftPopover {
       background: var(--card);
       border-color: var(--navy);
@@ -1878,7 +1882,6 @@
 
     .app-shell {
       display: none;
-      display: flex;
       min-height: 100vh;
       width: 100%;
       max-width: none;
@@ -2821,10 +2824,23 @@
       filter: brightness(1.1);
     }
     @media print {
+      .app-shell {
+        display: block !important;
+        min-height: 0 !important;
+      }
       html[data-theme="dark"],
-      html[data-theme="dark"] body {
-        background: #ffffff;
-        color: #000000;
+      html[data-theme="dark"] body,
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] table th,
+      html[data-theme="dark"] table td,
+      html[data-theme="dark"] tr.summary-row td {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-color: #8c8c8c !important;
+      }
+      html[data-theme="dark"] .banner-title {
+        background: #1b365d !important;
+        color: #ffffff !important;
       }
     }
   </style>
@@ -2894,7 +2910,7 @@
         var hash = window.location.hash;
         if (hash === "#lich-truc") {
           switchMainPage("pageLichTruc");
-        } else if (hash === "#gio-hd" || sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD") {
+        } else if (hash === "#gio-hd" || (typeof ACTIVE_PAGE_KEY !== "undefined" && sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD")) {
           switchMainPage("pageGioHD");
         } else {
           switchMainPage("pageLichTruc");
@@ -3006,7 +3022,8 @@
     <script>
       (function () {
         var h = window.location.hash;
-        var saved = sessionStorage.getItem("pilotboat_active_page_v1");
+        var saved = "";
+        try { saved = sessionStorage.getItem("pilotboat_active_page_v1") || ""; } catch (e) {}
         if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
           document.querySelectorAll(".menu-tab-btn").forEach(function (b) {
             b.classList.toggle("active", b.getAttribute("data-target") === "pageGioHD");
@@ -6451,7 +6468,7 @@ function loadGioHdFromSheet(isRetryFallback) {
     document.getElementById("btnPushSheets").addEventListener("click", function() {
       openSlideConfirm({
         title: "🚀 Đẩy kết quả vào Google Sheets (SC)",
-        desc: "Thao tác này sẽ ghi đè lịch trực mới lên vùng A12:AF20 của sheet SC. Trượt sang phải để xác nhận đẩy dữ liệu.",
+        desc: "Thao tác này sẽ ghi đè lịch trực mới lên vùng SC!A53:AF62 (tiêu đề ô F51). Trượt sang phải để xác nhận đẩy dữ liệu.",
         label: "Trượt để đẩy vào Google Sheets →",
         danger: false,
         onConfirm: pushResultToGoogleSheets
@@ -7188,6 +7205,8 @@ function loadGioHdFromSheet(isRetryFallback) {
             sWorkNT++;
             if (allTT.indexOf(r.name) !== -1) sCaptNT++;
             if (allMT.indexOf(r.name) !== -1) sMtNT++;
+          } else if (v === "A ") {
+            sWorkNT++;
           }
           if (v === "VP") {
             sVp++;
