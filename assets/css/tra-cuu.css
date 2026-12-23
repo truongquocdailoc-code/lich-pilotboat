@@ -918,8 +918,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
       color: #94a3b8;
     }
     html[data-theme="dark"] .fm-preview-panel {
-      background: #111827;
-      border-color: #334155;
+      background: var(--card);
+      border-color: var(--card-border);
     }
     html[data-theme="dark"] .fm-preview-header {
       background: #1e293b;
@@ -1187,8 +1187,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
     html[data-theme="dark"] .ai-answer-panel,
     html[data-theme="dark"] .empty-global-box,
     html[data-theme="dark"] .ai-modal-card {
-      background: #111827;
-      border-color: #334155;
+      background: var(--card);
+      border-color: var(--card-border);
       color: var(--text);
     }
     html[data-theme="dark"] .ai-answer-panel {
@@ -1352,8 +1352,8 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     html[data-theme="dark"] .kpi-grid {
-      background: #111827;
-      border-bottom-color: #334155;
+      background: var(--card);
+      border-bottom-color: var(--card-border);
     }
     html[data-theme="dark"] .kpi-card.active-card {
       background: #172554;
