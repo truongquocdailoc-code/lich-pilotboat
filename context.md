@@ -2,7 +2,7 @@
 
 ## 1. Cấu trúc hiện tại
 - Gốc: `index.html`, `tra-cuu.html`, `data.json`, `sync.py`, `sw.js`, `manifest.json`, `logo-pilotboat.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`.
-- CSS: `assets/css/index.css`, `assets/css/tra-cuu.css`.
+- CSS: `assets/css/common.css` (dùng chung), `assets/css/index.css`, `assets/css/tra-cuu.css`.
 - JS: `assets/js/index.js`, `assets/js/tra-cuu.js`.
 
 ## 2. Quy tắc bắt buộc cho AI Agent

@@ -1,59 +1,4 @@
-    @view-transition { navigation: auto; }
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation-duration: 0.18s;
-      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    :root {
-      --navy: #1b365d;
-      --navy-dark: #122644;
-      --primary: #1a3a8a;
-      --teal: #0f766e;
-      --accent: #f59e0b;
-      --bg: #eef3f9;
-      --content-bg: #eef3f9;
-      --shell-bg: #1b365d;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-    }
-    html {
-      margin: 0;
-      padding: 0;
-      overflow-y: scroll;
-      background: var(--shell-bg);
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--shell-bg);
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      line-height: 1.45;
-    }
-
-    /* Cổng đăng nhập dùng chung 12h */
-    #loginGate {
-      position: fixed;
-      inset: 0;
-      background: linear-gradient(135deg, #0f172a 0%, #1b365d 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-      overflow-y: auto;
-    }
-    .login-card {
-      background: #fff;
-      width: 100%;
-      max-width: 380px;
-      border-radius: 14px;
-      padding: 26px 24px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-    }
+    /* Base reset, :root tokens, html/body & #loginGate base moved to assets/css/common.css */
     .login-card h2 {
       margin: 0 0 6px;
       color: var(--navy);
@@ -65,20 +10,6 @@
       color: var(--muted);
       font-size: 12.5px;
       text-align: center;
-    }
-    .login-field { margin-bottom: 12px; }
-    .login-field label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 5px;
-      font-size: 12.5px;
-    }
-    .login-field input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
     }
     .login-btn {
       width: 100%;
@@ -100,86 +31,6 @@
       text-align: center;
       font-weight: 600;
       display: none;
-    }
-
-    /* Khung chính & Thanh Menu 3 trang đồng bộ Trang 1, 2 */
-    #mainAppContainer {
-      max-width: 1580px;
-      margin: 0 auto;
-    }
-
-    .top-nav-shell.sidebar {
-      view-transition-name: pilot-top-nav;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: #1b365d;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 14px;
-      box-shadow: 0 3px 10px rgba(27, 54, 93, 0.16);
-    }
-
-    .main-menu-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .menu-tab-btn {
-      padding: 9px 16px;
-      border-radius: 7px;
-      font-size: 13.5px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.1);
-      color: #e2e8f0;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .menu-tab-btn:hover:not(.active) {
-      background: rgba(255, 255, 255, 0.22);
-      color: #ffffff;
-    }
-
-    .menu-tab-btn.active {
-      background: #f59e0b;
-      color: #0f172a;
-      border-color: #fbbf24;
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
-    }
-
-    .auth-user-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      color: #f1f5f9;
-    }
-
-    #btnLogout {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 6px;
-      padding: 5px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    #btnLogout:hover {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #ffffff;
     }
 
     /* Khung thẻ nội dung chính bên dưới thanh menu */
@@ -374,88 +225,7 @@
       width: 100%;
     }
 
-    /* Pill Dropdowns & Tooltip đen nổi rõ ràng */
-    .pill-dropdown { position: relative; display: inline-block; }
-    .pill-tooltip {
-      position: absolute;
-      bottom: calc(100% + 8px);
-      left: 50%;
-      transform: translateX(-50%) translateY(4px);
-      background: #0f172a;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: 7px;
-      white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.15s ease, transform 0.15s ease;
-      z-index: 1001;
-    }
-    .pill-dropdown:not(.open):hover .pill-tooltip {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-    .pill-trigger {
-      height: 35px;
-      padding: 0 13px;
-      border-radius: 999px;
-      border: 1px solid #cbd5e1;
-      background: #fff;
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: all 0.15s ease;
-    }
-    .pill-trigger:hover {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-    }
-    .pill-chevron { transition: transform 0.2s ease; }
-    .pill-dropdown.open .pill-chevron { transform: rotate(180deg); }
-    .pill-menu {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      min-width: 245px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
-      padding: 6px;
-      display: none;
-      z-index: 1000;
-      max-height: 340px;
-      overflow-y: auto;
-    }
-    .pill-dropdown.align-right .pill-menu { left: auto; right: 0; }
-    .pill-dropdown.open .pill-menu { display: block; }
-    .pill-item {
-      width: 100%;
-      text-align: left;
-      border: none;
-      background: transparent;
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      color: var(--text);
-      font-size: 13px;
-    }
-    .pill-item:hover { background: #f1f5f9; }
-    .pill-item.active { background: #eff6ff; color: var(--primary); font-weight: 700; }
-    .pill-check { width: 15px; font-weight: 800; color: var(--primary); flex-shrink: 0; }
-    .pill-item-text { display: flex; flex-direction: column; }
-    .pill-item-title { font-weight: 600; line-height: 1.3; }
-    .pill-item-sub { font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    /* Pill Dropdowns moved to assets/css/common.css */
 
     .action-btn {
       height: 35px;
@@ -1254,25 +1024,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     /* Tối ưu giao diện Mobile & cảm ứng */
-    @media (hover: none) {
-      .pill-tooltip { display: none !important; }
-    }
     @media (max-width: 768px) {
-      body { padding: 0; }
-      .top-nav-shell { padding: 10px; gap: 8px; }
-      .main-menu-tabs { width: 100%; gap: 6px; }
-      .menu-tab-btn {
-        flex: 1 1 auto;
-        text-align: center;
-        padding: 8px 10px;
-        font-size: 12.5px;
-      }
-      .auth-user-box {
-        width: 100%;
-        justify-content: space-between;
-        padding-top: 4px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-      }
       .search-toolbar, .ai-assistant-bar, .kpi-grid, .content-body { padding: 12px; }
       .search-input, .ai-ask-input, .login-field input, .ai-modal-input-row input { font-size: 16px; }
       .search-suggest-panel { max-height: 45vh; }
@@ -1282,7 +1034,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
-      .pill-menu { max-width: calc(100vw - 24px); }
       .search-filters-actions {
         margin-left: 0;
         width: 100%;
@@ -1291,46 +1042,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       #loginGate { align-items: flex-start; padding-top: 28px; }
     }
 
-    /* === LUCIAN UX/UI UPGRADES: NAV INDICATOR, AI PROMPT CHIPS, THINKING STEPS, SKELETON & DARK MODE === */
-    .main-menu-tabs { position: relative; }
-    .nav-sliding-indicator {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 0;
-      width: 0;
-      border-radius: 7px;
-      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.38);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-    }
-    .menu-tab-btn { position: relative; z-index: 1; }
-    .main-menu-tabs.has-indicator .menu-tab-btn.active {
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-      color: #0f172a;
-    }
-
-    .theme-toggle-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background 0.16s ease;
-    }
-    .theme-toggle-btn:hover { background: rgba(255, 255, 255, 0.22); }
-
+    /* === LUCIAN UX/UI UPGRADES: AI PROMPT CHIPS, THINKING STEPS, EMPTY STATE === */
     /* AI Prompt Box + Quick Chips */
     .ai-ask-input:focus {
       outline: none;
@@ -1419,47 +1131,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       to { background-position: 200% center; }
     }
 
-    /* Skeleton Shimmer & Empty State */
-    .skeleton-line {
-      display: inline-block;
-      height: 13px;
-      width: 78%;
-      border-radius: 6px;
-      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-      background-size: 200% 100%;
-      animation: skeletonShimmer 1.3s infinite linear;
-      vertical-align: middle;
-    }
-    .skeleton-line.w-xs { width: 26px; }
-    .skeleton-line.w-sm { width: 46%; }
-    .skeleton-line.w-md { width: 70%; }
-    .skeleton-line.w-lg { width: 92%; }
-    @keyframes skeletonShimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    /* Loading-to-Done Button (#438) */
-    @keyframes btnSpin {
-      to { transform: rotate(360deg); }
-    }
-    @keyframes btnCheckPop {
-      0% { transform: scale(0.55); opacity: 0; }
-      70% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .btn-spinner {
-      width: 14px;
-      height: 14px;
-      flex-shrink: 0;
-      animation: btnSpin 0.75s linear infinite;
-    }
-    .btn-check-icon {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-      animation: btnCheckPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    /* Skeleton Shimmer & Loading-to-Done icons moved to assets/css/common.css */
     .action-btn.is-done {
       background: #059669 !important;
       border-color: #059669 !important;
@@ -1506,25 +1178,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       max-width: 420px;
     }
 
-    /* === DARK MODE (CHẾ ĐỘ TRỰC ĐÊM) === */
-    html[data-theme="dark"] {
-      --bg: #131f35;
-      --content-bg: #192844;
-      --shell-bg: #131f35;
-      --card: #111827;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --navy: #38bdf8;
-    }
-    html[data-theme="dark"] body {
-      background: var(--shell-bg);
-      color: var(--text);
-    }
-    html[data-theme="dark"] .top-nav-shell {
-      background: #0f172a;
-      border: 1px solid #1e293b;
-    }
+    /* === DARK MODE RIÊNG CHO TRA-CUU.HTML (biến :root/dark ở common.css) === */
     html[data-theme="dark"] .page-card,
     html[data-theme="dark"] .search-toolbar,
     html[data-theme="dark"] .ai-assistant-bar,
@@ -1549,19 +1203,15 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
     html[data-theme="dark"] .search-input,
     html[data-theme="dark"] .ai-ask-input,
-    html[data-theme="dark"] .pill-trigger,
-    html[data-theme="dark"] .pill-menu,
     html[data-theme="dark"] .search-suggest-panel,
     html[data-theme="dark"] .action-btn {
       background: #1e293b;
       color: #f1f5f9;
       border-color: #475569;
     }
-    html[data-theme="dark"] .pill-item,
     html[data-theme="dark"] .suggest-item {
       color: #e2e8f0;
     }
-    html[data-theme="dark"] .pill-item:hover,
     html[data-theme="dark"] .suggest-item:hover {
       background: #334155;
     }
@@ -1592,16 +1242,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       background: #1e293b;
       color: #38bdf8;
     }
-    html[data-theme="dark"] .skeleton-line {
-      background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
-      background-size: 200% 100%;
-    }
-    /* Bổ sung Dark Mode: Login, Tìm kiếm, Gợi ý, Pill, Nút, AI, KPI & Nhãn bảng */
-    html[data-theme="dark"] .login-card {
-      background: #111827;
-      border: 1px solid #334155;
-      color: #f1f5f9;
-    }
+    /* Bổ sung Dark Mode: Login, Tìm kiếm, Gợi ý, Nút, AI, KPI & Nhãn bảng */
     html[data-theme="dark"] .login-card h2 {
       color: #38bdf8;
     }
@@ -1611,10 +1252,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
     html[data-theme="dark"] .login-err {
       color: #fca5a5;
     }
-    html[data-theme="dark"] .login-field label {
-      color: #e2e8f0;
-    }
-    html[data-theme="dark"] .login-field input,
     html[data-theme="dark"] .ai-modal-input-row input {
       background: #1e293b;
       border-color: #475569;
@@ -1670,17 +1307,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-color: #475569;
     }
 
-    html[data-theme="dark"] .pill-trigger:hover,
     html[data-theme="dark"] .action-btn:hover {
       background: #334155;
       border-color: #64748b;
-    }
-    html[data-theme="dark"] .pill-item.active {
-      background: #172554;
-      color: #93c5fd;
-    }
-    html[data-theme="dark"] .pill-check {
-      color: #7dd3fc;
     }
     html[data-theme="dark"] .action-btn.teal {
       background: #0f766e;
@@ -1762,17 +1391,10 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .nav-sliding-indicator,
       .ai-step-dot,
-      .ai-thinking-shimmer,
-      .skeleton-line,
-      .btn-spinner,
-      .btn-check-icon {
+      .ai-thinking-shimmer {
         transition: none !important;
         animation: none !important;
-      }
-      .a-wave {
-        animation: none;
       }
     }
 
@@ -1786,341 +1408,18 @@ html[data-theme="dark"] tbody tr.group-hover td {
       gap: 0;
       background: var(--shell-bg);
     }
-    .top-nav-shell.sidebar {
-      z-index: 1000;
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: 0;
-      flex: 0 0 240px;
-      width: 240px;
-      min-height: 100vh;
-      margin: 0;
-      padding: 0;
-      border: none;
-      border-radius: 0;
-      background: var(--content-bg);
-      box-shadow: none;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
-    .sidebar-user-box {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin: 0;
-      padding: 20px 18px;
-      border: none;
-      background: #1b365d;
-    }
-
-    .sidebar-avatar {
-      display: grid;
-      flex: 0 0 56px;
-      width: 56px;
-      height: 56px;
-      place-items: center;
-      border: 2px solid #f59e0b;
-      border-radius: 15px;
-      background: #122644;
-      color: #ffffff;
-      font-size: 21px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32);
-    }
-    .sidebar-avatar svg {
-      width: 46px;
-      height: 46px;
-      display: block;
-    }
-
-    @keyframes pilotboatWave {
-      0%, 100% {
-        transform: translateY(0);
-        opacity: 1;
-      }
-      50% {
-        transform: translateY(-2.2px);
-        opacity: 0.78;
-      }
-    }
-
-    .a-wave {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: pilotboatWave 2.4s ease-in-out infinite;
-    }
-
-    .a-wave-delay {
-      animation-delay: 0.45s;
-    }
-
-    .login-brand-badge {
-      width: 68px;
-      height: 68px;
-      margin: 0 auto 12px;
-      border-radius: 18px;
-      background: #1b365d;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 2px solid #f59e0b;
-      box-shadow: 0 6px 16px rgba(27, 54, 93, 0.25);
-    }
-
-    .login-brand-badge svg {
-      width: 56px;
-      height: 56px;
-      display: block;
-    }
-
-    .sidebar-user-meta {
-      min-width: 0;
-    }
-
-    .sidebar-user-label {
-      display: block;
-      margin-bottom: 2px;
-      color: #cbd5e1;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .sidebar-user-meta strong {
-      display: block;
-      overflow: hidden;
-      color: #ffffff;
-      font-size: 14px;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .top-nav-shell .main-menu-tabs {
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      gap: 0;
-      width: 100%;
-      margin: 0;
-      background: var(--content-bg);
-    }
-
-    .top-nav-shell .nav-sliding-indicator {
-      display: none !important;
-    }
-
-    .top-nav-shell .menu-tab-btn {
-      width: 100%;
-      min-height: 48px;
-      margin: 0;
-      justify-content: flex-start;
-      padding: 10px 12px;
-      border: none;
-      border-radius: 0;
-      background: #1b365d;
-      color: #e2e8f0;
-      line-height: 1.35;
-      text-align: left;
-      white-space: normal;
-    }
-
-    .top-nav-shell .menu-tab-btn:hover:not(.active) {
-  background: #264a7e;
-  color: #ffffff;
-}
-
-    .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
-    .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
-      z-index: 2;
-      width: 100%;
-      margin: 0;
-      margin-right: 0;
-      border-color: transparent;
-      border: none;
-      border-radius: 0;
-      background: var(--content-bg);
-      box-shadow: none;
-      color: #1b365d;
-      font-weight: 700;
-      padding: 13px 20px;
-    }
-
-    .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
-    .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
-      border-bottom-right-radius: 22px;
-    }
-
-    .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn,
-    .top-nav-shell .main-menu-tabs:has(> .menu-tab-btn.active:last-of-type) + .sidebar-bottom-fill {
-      border-top-right-radius: 22px;
-    }
-
-    .top-nav-shell .auth-user-box {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 8px;
-      width: 100%;
-      margin: 0;
-      padding: 16px 14px;
-      border: none;
-      background: #1b365d;
-    }
-
-    .top-nav-shell .sidebar-bottom-fill {
-      flex: 1;
-      justify-content: flex-end;
-    }
-
-    .top-nav-shell .theme-toggle-btn,
-    .top-nav-shell #btnLogout {
-      width: 100%;
-      min-height: 42px;
-      justify-content: flex-start;
-      border-radius: 8px;
-      padding: 9px 12px;
-    }
-
-    .app-content {
-      position: relative;
-      top: 0;
-      flex: 1;
-      min-width: 0;
-      min-height: 100vh;
-      margin: 0;
-      padding: 14px;
-      border: none;
-      border-radius: 24px 0 0 24px;
-      background: var(--content-bg);
-      box-shadow: none;
-    }
-
-    html[data-theme="dark"] .top-nav-shell {
-      background: var(--content-bg);
-      border: 0;
-    }
-    html[data-theme="dark"] .top-nav-shell .sidebar-user-box,
-    html[data-theme="dark"] .top-nav-shell .auth-user-box,
-    html[data-theme="dark"] .top-nav-shell .menu-tab-btn {
-      background: var(--shell-bg);
-    }
-    html[data-theme="dark"] .top-nav-shell .menu-tab-btn:not(.active) {
-      background: var(--shell-bg);
-    }
-    html[data-theme="dark"] .top-nav-shell .menu-tab-btn:hover:not(.active) {
-      background: rgba(255, 255, 255, 0.12);
-    }
-    html[data-theme="dark"] .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
-    html[data-theme="dark"] .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
-      color: #f8fafc;
-    }
 
     html[data-theme="dark"] .table-wrap {
       border-color: #334155;
     }
 
     @media (max-width: 900px) {
-      body {
-        padding: 0;
-      }
-
       #mainAppContainer {
         flex-direction: column;
         min-height: 0;
       }
 
-      .top-nav-shell.sidebar {
-        position: static;
-        width: 100%;
-        min-height: 0;
-        height: auto;
-        flex-basis: auto;
-        margin: 0;
-        border-radius: 12px;
-        overflow: visible;
-      }
-
-      .sidebar-user-box {
-        padding: 12px 14px;
-      }
-      .sidebar-avatar {
-        flex: 0 0 48px;
-        width: 48px;
-        height: 48px;
-        border-radius: 13px;
-      }
-
-      .sidebar-avatar svg {
-        width: 40px;
-        height: 40px;
-      }
-
-      .top-nav-shell .main-menu-tabs {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
-        background: #1b365d;
-      }
-      html[data-theme="dark"] .top-nav-shell .main-menu-tabs {
-        background: var(--shell-bg);
-      }
-
-      .top-nav-shell .menu-tab-btn {
-        width: 100%;
-        min-width: 0;
-        min-height: 44px;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        border-radius: 0;
-        padding: 8px 6px;
-        text-align: center;
-        font-size: 12px;
-      }
-
-      .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
-      .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
-        width: 100%;
-        margin-left: 0;
-        margin-right: 0;
-        border-color: transparent;
-        border: none;
-        border-radius: 0;
-        background: var(--content-bg);
-        color: #1b365d;
-        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.28);
-        padding: 8px 6px;
-      }
-
-      .top-nav-shell .auth-user-box {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end;
-        width: auto;
-        flex: 0 0 auto;
-        margin: 0;
-        padding: 10px 12px;
-      }
-
-      .top-nav-shell .theme-toggle-btn,
-      .top-nav-shell #btnLogout {
-        width: auto;
-        min-height: 38px;
-        justify-content: center;
-      }
+      /* Giữ lại rule :has() reset bo góc riêng cho tra-cuu.css */
       .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
       .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
         border-bottom-right-radius: 0;
@@ -2137,13 +1436,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
       .top-nav-shell .auth-user-box {
         border-radius: 0 0 12px 12px;
-      }
-
-      .app-content {
-        flex: 1;
-        min-height: 0;
-        padding: 8px;
-        border-radius: 12px;
       }
     }
 
@@ -2174,59 +1466,10 @@ html[data-theme="dark"] tbody tr.group-hover td {
         box-shadow: none;
       }
     }
-  /* === BĂNG RÔN ĐIỀU HÀNH ĐẦU TRANG (MẶC ĐỊNH THU GỌN) === */
-    .exec-banner {
-      background: linear-gradient(135deg, #122644 0%, #1b365d 100%);
-      color: #ffffff;
-      border-left: 6px solid #f59e0b;
-      border-radius: 10px;
-      padding: 18px 22px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 12px rgba(27, 54, 93, 0.15);
-    }
-    .exec-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    @media screen and (min-width: 769px) {
-      .exec-banner-top {
-        min-height: 86px;
-      }
-    }
-    .exec-banner-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .exec-banner-head-main {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-      flex: 1 1 300px;
-    }
+    /* === PHẦN RIÊNG CHO BANNER & RADAR EMBLEM CỦA TRA-CUU.HTML === */
     .exec-banner-text {
       flex: 1;
       min-width: 0;
-    }
-    .exec-banner-emblem {
-      width: 68px;
-      height: 68px;
-      flex: 0 0 68px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
-    }
-    .exec-banner-emblem svg {
-      width: 100%;
-      height: 100%;
-      display: block;
     }
     @keyframes pbRadarSweep {
       from { transform: rotate(0deg); }
@@ -2245,11 +1488,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       transform-origin: 120px 120px;
       animation: pbRadarSweep 4.2s linear infinite;
     }
-    .exec-banner-emblem .a-wave-1,
-    .exec-banner-emblem .a-wave-2 {
-      transform-box: fill-box;
-      transform-origin: center;
-    }
     .exec-banner-emblem .a-wave-1 {
       animation: pbVhfWave 2.2s ease-out infinite;
     }
@@ -2259,165 +1497,20 @@ html[data-theme="dark"] tbody tr.group-hover td {
     .exec-banner-emblem .a-blip {
       animation: pbRadarBlip 2.4s ease-in-out infinite;
     }
-    .exec-banner-title {
-      margin: 0 0 6px 0;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-    .exec-banner-sub {
-      margin: 0;
-      font-size: 13.5px;
-      color: #dbeafe;
-      line-height: 1.45;
-    }
-    .exec-toggle-btn {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 6px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.2s;
-    }
-    .exec-toggle-btn:hover {
-      background: rgba(255, 255, 255, 0.28);
-    }
-    .exec-banner-body {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.18);
-    }
-    .exec-banner.collapsed .exec-banner-body {
-      display: none;
-    }
-    .exec-rules-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
     .exec-rules-grid:last-child {
       margin-bottom: 0;
     }
-    .exec-rule-card {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 8px;
-      padding: 10px 13px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      color: #f1f5f9;
-    }
-    .exec-rule-card strong {
-      display: block;
-      color: #fbbf24;
-      font-size: 13px;
-      margin-bottom: 4px;
-    }
-    .exec-credits {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      background: rgba(15, 31, 56, 0.45);
-      padding: 9px 14px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .exec-credits b {
-      color: #ffffff;
-    }
-    html[data-theme="dark"] .exec-banner {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid #334155;
-      border-left: 6px solid #f59e0b;
-    }
-
-    /* === NÚT NỔI LÊN ĐẦU TRANG === */
-    #btnScrollTop {
-      position: fixed;
-      right: 24px;
-      bottom: 24px;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 1.5px solid #f59e0b;
-      background: #1b365d;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
-      z-index: 950;
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transform: translateY(12px);
-      transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease, visibility 0.2s ease;
-    }
-    #btnScrollTop.show {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-      transform: translateY(0);
-    }
-    #btnScrollTop:hover {
-      background: #122644;
-      transform: translateY(-2px);
-    }
-    html[data-theme="dark"] #btnScrollTop {
-      background: #1e293b;
-      color: #38bdf8;
-      border-color: #38bdf8;
-    }
-    html[data-theme="dark"] #btnScrollTop:hover {
-      background: #334155;
-      color: #f8fafc;
-    }
     @media (max-width: 768px) {
-      .exec-banner {
-        padding: 12px 14px;
-      }
       .exec-banner-title {
         font-size: 15.5px;
-      }
-      .exec-banner-head-main {
-        gap: 10px;
-      }
-      .exec-banner-emblem {
-        width: 54px;
-        height: 54px;
-        flex: 0 0 54px;
       }
       .exec-banner-actions {
         width: 100%;
         align-items: flex-end;
       }
-      #btnScrollTop {
-        right: 16px;
-        bottom: 18px;
-        width: 42px;
-        height: 42px;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
-      #btnScrollTop,
-      .exec-toggle-btn {
-        transition: none;
-      }
-      .exec-banner-emblem .a-radar,
-      .exec-banner-emblem .a-wave-1,
-      .exec-banner-emblem .a-wave-2,
-      .exec-banner-emblem .a-blip {
+      .exec-banner-emblem .a-radar {
         animation: none;
       }
     }
