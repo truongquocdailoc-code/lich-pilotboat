@@ -16,9 +16,13 @@
 
       closeQuickShiftPopover();
 
-      if (pageId === "pageGioHD" && gioHdCache.rows.length === 0) {
-     loadGioHdFromSheet();
-   }
+      if (pageId === "pageGioHD") {
+        if (gioHdCache.rows.length === 0) {
+          loadGioHdFromSheet();
+        } else if (typeof positionGioHdBarLabels === "function") {
+          requestAnimationFrame(positionGioHdBarLabels);
+        }
+      }
    if (pageId === "pageLichTruc" && typeof ltCache !== "undefined" && ltCache.months.length === 0) {
         if (typeof loadLichTrucFromApi === "function") loadLichTrucFromApi(false);
       }
@@ -35,8 +39,175 @@
         }
       } catch (e) {}
     }
-var gioHdCache = { rows: [], selectedIdx: -1, activeTemplate: "ketoan", updatedAt: "", showAllRows: false };
+var GIOHD_LIMIT_STORAGE_KEY = "pilotboat_giohd_limit_hours_v1";
+
+function loadGioHdLimitFromStorage() {
+  try {
+    var saved = parseInt(localStorage.getItem(GIOHD_LIMIT_STORAGE_KEY), 10);
+    if (!isNaN(saved) && saved >= 20 && saved <= 500) return saved;
+  } catch (e) {}
+  return 140;
+}
+
+var gioHdCache = {
+  rows: [],
+  selectedIdx: -1,
+  activeTemplate: "ketoan",
+  updatedAt: "",
+  showAllRows: false,
+  limitHours: loadGioHdLimitFromStorage(),
+  drawerOpen: false
+};
 var gioHdIsLoading = false;
+var gioHdResizeTimer = null;
+
+var GIOHD_VESSEL_GROUPS = [
+  {
+    id: "P05",
+    name: "PILOT 05",
+    station: "Cam Ranh",
+    tag: "CR · TC",
+    colorVar: "var(--p05)",
+    textVar: "var(--p05-text)",
+    items: [
+      { key: "P05", code: "P05-CR", label: "Máy chính · Cam Ranh", barSub: "PILOT 05 · Cam Ranh" },
+      { key: "P05-TC", code: "P05-TC", label: "Máy chính Tân Cảng", barSub: "PILOT 05 · Tân Cảng" }
+    ]
+  },
+  {
+    id: "P07",
+    name: "PILOT 07",
+    station: "Vân Phong",
+    tag: "ME",
+    colorVar: "var(--p07)",
+    textVar: "var(--p07-text)",
+    items: [
+      { key: "P07", code: "P07-ME", label: "Máy chính (ME)", barSub: "PILOT 07 · Vân Phong" }
+    ]
+  },
+  {
+    id: "P08",
+    name: "PILOT 08",
+    station: "Nha Trang",
+    tag: "ME · GE",
+    colorVar: "var(--p08)",
+    textVar: "var(--p08-text)",
+    items: [
+      { key: "P08", code: "P08-ME", label: "Máy chính (ME)", barSub: "PILOT 08 · Nha Trang" },
+      { key: "P08-MĐ", code: "P08-GE", label: "Máy đèn (GE)", barSub: "PILOT 08 · Nha Trang" }
+    ]
+  }
+];
+
+function setGioHdMetaState(mode) {
+  var dot = document.getElementById("gioHdMetaDot");
+  if (!dot) return;
+  dot.classList.remove("is-loading", "is-error");
+  if (mode === "loading") dot.classList.add("is-loading");
+  else if (mode === "error") dot.classList.add("is-error");
+}
+
+function syncGioHdDrawerState() {
+  var box = document.getElementById("reportAccordion");
+  var btn = document.getElementById("reportToggleBtn");
+  if (box) {
+    box.classList.toggle("open", gioHdCache.drawerOpen);
+    box.setAttribute("aria-hidden", String(!gioHdCache.drawerOpen));
+  }
+  if (btn) {
+    btn.classList.toggle("is-open", gioHdCache.drawerOpen);
+    btn.setAttribute("aria-expanded", String(gioHdCache.drawerOpen));
+  }
+}
+
+function toggleGioHdReportDrawer() {
+  gioHdCache.drawerOpen = !gioHdCache.drawerOpen;
+  syncGioHdDrawerState();
+}
+
+function syncGioHdLimitUI() {
+  var input = document.getElementById("gioHdLimitInput");
+  if (input && document.activeElement !== input) {
+    input.value = String(gioHdCache.limitHours);
+  }
+  var chipsWrap = document.getElementById("gioHdPresetChips");
+  if (chipsWrap) {
+    chipsWrap.querySelectorAll(".preset-chip").forEach(function (chip) {
+      var val = parseInt(chip.getAttribute("data-limit"), 10);
+      chip.classList.toggle("active", val === gioHdCache.limitHours);
+    });
+  }
+}
+
+function setGioHdLimit(val) {
+  var parsed = parseInt(val, 10);
+  var next = isNaN(parsed) ? 140 : Math.max(20, Math.min(500, parsed));
+  gioHdCache.limitHours = next;
+  try { localStorage.setItem(GIOHD_LIMIT_STORAGE_KEY, String(next)); } catch (e) {}
+  var input = document.getElementById("gioHdLimitInput");
+  if (input) input.value = String(next);
+  syncGioHdLimitUI();
+  if (gioHdCache.rows.length > 0) {
+    renderGioHdCards();
+    renderGioHdHorizon();
+  }
+}
+
+function stepGioHdLimit(delta) {
+  setGioHdLimit(gioHdCache.limitHours + delta);
+}
+
+function highlightGioHdCode(code, active) {
+  var page = document.getElementById("pageGioHD");
+  if (!page) return;
+  page.querySelectorAll('[data-code="' + code + '"]').forEach(function (el) {
+    el.classList.toggle("is-hover", Boolean(active));
+  });
+}
+
+function fmtGioHdHHMM(totalMin) {
+  var sign = totalMin < 0 ? "-" : "";
+  var abs = Math.abs(Math.round(totalMin));
+  var h = Math.floor(abs / 60);
+  var m = abs % 60;
+  return sign + (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" : "") + m;
+}
+
+function fmtGioHdNoLeadH(hhmm) {
+  var p = String(hhmm || "0:00").split(":");
+  var h = parseInt(p[0], 10) || 0;
+  var m = String(p[1] !== undefined ? p[1] : "00").padStart(2, "0");
+  return h + ":" + m;
+}
+
+function getGioHdItemStats(dayStr, sumStr) {
+  var sumMin = parseDurationToMinutes(sumStr);
+  var dayMin = parseDurationToMinutes(dayStr);
+  var limitMin = gioHdCache.limitHours * 60;
+  var pct = limitMin > 0 ? Math.round((sumMin / limitMin) * 100) : 0;
+  return {
+    sumMin: sumMin,
+    dayMin: dayMin,
+    prevMin: Math.max(0, sumMin - dayMin),
+    pct: pct,
+    diffMin: sumMin - limitMin,
+    isOver: sumMin > limitMin,
+    isRun: dayMin > 0
+  };
+}
+
+function gioHdBoatMiniIcon() {
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M2 17l2.5 3h15l2.5-3-10-4-10 4z"></path>' +
+    '<path d="M6 15V9h12v6"></path>' +
+    '<path d="M10 9V5h4v4"></path>' +
+  '</svg>';
+}
+
+function selectGioHdSource(val) {
+  syncSourcePillUI(val);
+  loadGioHdFromSheet();
+}
 
 function togglePillDropdown(dropdownId, e) {
   if (e) e.stopPropagation();
@@ -76,27 +247,13 @@ document.addEventListener("click", function (e) {
 });
 
 function syncSourcePillUI(val) {
-  var hidden = document.getElementById("gioHdSourceSelect");
-  var labelEl = document.getElementById("sourcePillLabel");
-  var menu = document.getElementById("sourcePillMenu");
-  if (hidden) hidden.value = val;
-  if (labelEl) {
-    labelEl.textContent = (val === "sheet") ? "Nguồn: Google Sheets (Dự trù)" : "Nguồn: data.json (Nhanh)";
-  }
-  if (menu) {
-    menu.querySelectorAll(".pill-item").forEach(function (btn) {
-      var isMatch = btn.getAttribute("data-val") === val;
-      btn.classList.toggle("active", isMatch);
-      var chk = btn.querySelector(".pill-check");
-      if (chk) chk.textContent = isMatch ? "✓" : "";
-    });
-  }
+  var sel = document.getElementById("gioHdSourceSelect");
+  var normalized = (val === "sheet") ? "sheet" : "json";
+  if (sel) sel.value = normalized;
 }
 
-function selectSourcePill(val, labelText) {
-  syncSourcePillUI(val);
-  closeAllPillDropdowns();
-  loadGioHdFromSheet();
+function selectSourcePill(val) {
+  selectGioHdSource(val);
 }
 
 function selectDatePill(idx) {
@@ -168,34 +325,27 @@ function selectDatePill(idx) {
   gioHdCache.selectedIdx = defaultIdx;
   gioHdCache.showAllRows = false;
 
-  // Nạp danh sách ngày dạng thẻ 1 dòng vào menu pill
-  var dateMenu = document.getElementById("datePillMenu");
-  if (dateMenu) {
-    dateMenu.innerHTML = "";
+  // Nạp danh sách ngày vào dropdown chọn mốc báo cáo
+  var dateSel = document.getElementById("gioHdReportDate");
+  if (dateSel) {
+    var todayNorm = now.getDate() + "/" + (now.getMonth() + 1);
+    dateSel.innerHTML = "";
     activeRows.forEach(function (r, idx) {
-      var isYest = normalizeShortDate(r.date) === yNorm;
-      var mainTitle = "Hết ngày " + r.date;
-      var pillLabel = mainTitle + (isYest ? " (Hôm qua)" : "");
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "pill-item";
-      btn.setAttribute("data-idx", String(idx));
-      btn.setAttribute("data-label", pillLabel);
-      btn.innerHTML =
-        '<span class="pill-check"></span>' +
-        '<span class="pill-item-text">' +
-          '<span class="pill-item-title">' + mainTitle + '</span>' +
-          (isYest ? '<span class="pill-item-sub">Hôm qua</span>' : '') +
-        '</span>';
-      btn.onclick = function () { selectDatePill(idx); };
-      dateMenu.appendChild(btn);
+      var rNorm = normalizeShortDate(r.date);
+      var suffix = rNorm === yNorm ? " (Hôm qua)" : (rNorm === todayNorm ? " (Hôm nay)" : "");
+      var opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = "Hết ngày " + r.date + suffix;
+      dateSel.appendChild(opt);
     });
   }
 
+  syncGioHdLimitUI();
   applySelectedGioHdDate();
   setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
+  setGioHdMetaState("ok");
   if (statusEl) {
-    statusEl.textContent = "🚩 " + sourceNote + " (" + activeRows.length + " ngày)";
+    statusEl.textContent = sourceNote + " (" + activeRows.length + " ngày)";
   }
 }
 
@@ -521,7 +671,8 @@ function loadGioHdFromSheet(isRetryFallback) {
 
   // LUỒNG 1: ĐỌC TRỰC TIẾP TỪ TỆP data.json
   if (source === "json") {
-    if (statusEl) statusEl.textContent = "⏳ Đang tải từ data.json...";
+    setGioHdMetaState("loading");
+    if (statusEl) statusEl.textContent = "Đang tải từ data.json...";
     fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) throw new Error("Không tìm thấy data.json (HTTP " + res.status + ")");
@@ -530,12 +681,13 @@ function loadGioHdFromSheet(isRetryFallback) {
       .then(function (payload) {
         var parsed = parseGioHdJsonPayload(payload);
         gioHdCache.updatedAt = parsed.updatedAt;
-        var note = "Đã tải từ data.json" + (parsed.updatedAt ? " • " + parsed.updatedAt : "");
+        var note = "data.json" + (parsed.updatedAt ? " · " + parsed.updatedAt : "");
         gioHdIsLoading = false;
         finalizeGioHdRows(parsed.parsedRows, note);
       })
       .catch(function (err) {
-        if (statusEl) statusEl.textContent = "⚠️ Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
+        setGioHdMetaState("loading");
+        if (statusEl) statusEl.textContent = "Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
         syncSourcePillUI("sheet");
         loadGioHdFromSheet(true);
       });
@@ -543,7 +695,8 @@ function loadGioHdFromSheet(isRetryFallback) {
   }
 
   // LUỒNG 2 (PHÒNG HỜ): ĐỌC TRỰC TIẾP TỪ GOOGLE SHEETS (CHECK NL)
-  if (statusEl) statusEl.textContent = "⏳ Đang đồng bộ từ Google Sheets...";
+  setGioHdMetaState("loading");
+  if (statusEl) statusEl.textContent = "Đang đồng bộ từ Google Sheets...";
   var cbName = "cbGioHd_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
   var script = document.createElement("script");
   var finished = false;
@@ -559,7 +712,8 @@ function loadGioHdFromSheet(isRetryFallback) {
     finished = true;
     cleanup();
     setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
-    if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ Google Sheets (8s).";
+    setGioHdMetaState("error");
+    if (statusEl) statusEl.textContent = "Quá thời gian chờ Google Sheets (8s).";
   }, 8000);
 
   window[cbName] = function (resp) {
@@ -570,7 +724,8 @@ function loadGioHdFromSheet(isRetryFallback) {
 
     if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
       setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
-      if (statusEl) statusEl.textContent = "❌ Lỗi đọc sheet CHECK NL";
+      setGioHdMetaState("error");
+      if (statusEl) statusEl.textContent = "Lỗi đọc sheet CHECK NL.";
       return;
     }
 
@@ -640,7 +795,8 @@ function loadGioHdFromSheet(isRetryFallback) {
     clearTimeout(timeoutTimer);
     cleanup();
     setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
-    if (statusEl) statusEl.textContent = "⚠️ Không thể kết nối Google Sheets.";
+    setGioHdMetaState("error");
+    if (statusEl) statusEl.textContent = "Không thể kết nối Google Sheets.";
   };
   script.src = url;
   document.body.appendChild(script);
@@ -678,57 +834,230 @@ function loadGioHdFromSheet(isRetryFallback) {
 
    var sel = document.getElementById("gioHdReportDate");
    if (sel) sel.value = String(idx);
-   var dateMenu = document.getElementById("datePillMenu");
-   var dateLabel = document.getElementById("datePillLabel");
-   if (dateMenu) {
-     dateMenu.querySelectorAll(".pill-item").forEach(function (btn) {
-       var isSel = parseInt(btn.getAttribute("data-idx"), 10) === idx;
-       btn.classList.toggle("active", isSel);
-       var chk = btn.querySelector(".pill-check");
-       if (chk) chk.textContent = isSel ? "✓" : "";
-       if (isSel && dateLabel) dateLabel.textContent = btn.getAttribute("data-label");
-     });
-   }
+   var prevBtn = document.getElementById("btnPrevGioHdDate");
+   var nextBtn = document.getElementById("btnNextGioHdDate");
+   if (prevBtn) prevBtn.disabled = idx <= 0;
+   if (nextBtn) nextBtn.disabled = idx >= rows.length - 1;
 
-   var vessels = [
-     { key: "P05", elId: "kpi-P05" },
-     { key: "P05-TC", elId: "kpi-P05-TC" },
-     { key: "P07", elId: "kpi-P07" },
-     { key: "P08", elId: "kpi-P08" },
-     { key: "P08-MĐ", elId: "kpi-P08-MD" }
-   ];
-
-   var CUM_TARGET_MINS = 8400; // Mốc thưởng năng suất tháng: 140 giờ
-   vessels.forEach(function (v) {
-     var card = document.getElementById(v.elId);
-     if (!card) return;
-     var cumStr = row.check[v.key] || "0:00";
-     card.querySelector(".cano-kpi-main").textContent = "Σ " + cumStr;
-     var dayStr = row.hd[v.key] || "0:00";
-     card.querySelector(".cano-kpi-sub").textContent = "Trong ngày " + row.date + ": " + dayStr;
-     var cumMins = typeof parseDurationToMinutes === "function" ? parseDurationToMinutes(cumStr) : 0;
-     var pct = Math.max(0, Math.round((cumMins / CUM_TARGET_MINS) * 100));
-     var barPct = Math.min(100, pct);
-     var cumHoursText = (cumMins / 60).toFixed(1).replace(/\.0$/, "");
-     var pctEl = card.querySelector(".cano-kpi-meter-pct");
-     if (pctEl) {
-       pctEl.textContent = pct + "% • " + cumHoursText + "h / 140h";
-     }
-     var barFill = card.querySelector(".cano-kpi-bar-fill");
-     if (barFill) {
-       barFill.style.width = barPct + "%";
-       if (cumMins >= CUM_TARGET_MINS) {
-         barFill.style.background = "linear-gradient(90deg, #059669, #10b981)";
-       } else if (pct >= 75) {
-         barFill.style.background = "linear-gradient(90deg, #d97706, #f59e0b)";
-       } else {
-         barFill.style.background = "linear-gradient(90deg, #0d9488, #0f4c81)";
-       }
-     }
-   });
-
+   syncGioHdLimitUI();
+   renderGioHdCards();
+   renderGioHdHorizon();
    renderGioHdTable();
    updateZaloPreview();
+ }
+
+ function renderGioHdCards() {
+   var grid = document.getElementById("cardsGrid");
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   if (!grid || !row) return;
+
+   grid.innerHTML = GIOHD_VESSEL_GROUPS.map(function (v) {
+     var hasOver = v.items.some(function (i) {
+       return getGioHdItemStats(row.hd[i.key], row.check[i.key]).isOver;
+     });
+     var hasRun = v.items.some(function (i) {
+       return getGioHdItemStats(row.hd[i.key], row.check[i.key]).isRun;
+     });
+     var badge = hasOver
+       ? '<span class="status-pill sp-over"><span class="status-dot"></span>Vượt mốc</span>'
+       : (hasRun
+         ? '<span class="status-pill sp-run"><span class="status-dot"></span>Hoạt động</span>'
+         : '<span class="status-pill sp-idle"><span class="status-dot"></span>Neo chờ</span>');
+
+     var itemsHtml = v.items.map(function (i) {
+       var dayVal = row.hd[i.key] || "0:00";
+       var sumVal = row.check[i.key] || "0:00";
+       var st = getGioHdItemStats(dayVal, sumVal);
+       var dailyTxt = fmtGioHdNoLeadH(dayVal);
+       return (
+         '<div class="v-item ' + (st.isOver ? "is-over" : "") + '" data-code="' + i.code + '" onmouseenter="highlightGioHdCode(\'' + i.code + '\', true)" onmouseleave="highlightGioHdCode(\'' + i.code + '\', false)">' +
+           '<div class="v-item-top">' +
+             '<div class="v-item-title">' +
+               '<span class="v-item-code">' + i.code + '</span>' +
+               '<span class="v-item-desc">' + i.label + '</span>' +
+             '</div>' +
+             (st.isOver ? '<span class="v-item-flag">Vượt ' + gioHdCache.limitHours + 'h</span>' : '') +
+           '</div>' +
+           '<div class="v-item-hero-row">' +
+             '<div class="v-item-hero" aria-label="Tổng giờ lũy kế ' + escapeHtml(sumVal) + '">' +
+               '<span class="v-sum-sigma" aria-hidden="true">Σ</span>' +
+               '<span class="v-sum-val">' + escapeHtml(sumVal) + '</span>' +
+             '</div>' +
+             '<div class="v-item-daily" title="Giờ hoạt động ngày ' + escapeHtml(row.date) + '">' +
+               '<span>Trong ngày ' + escapeHtml(row.date) + ' :&nbsp;</span>' +
+               '<span class="v-daily-num ' + (st.isRun ? "is-run" : "") + '">' + escapeHtml(dailyTxt) + '</span>' +
+             '</div>' +
+           '</div>' +
+         '</div>'
+       );
+     }).join("");
+
+     return (
+       '<article class="v-card" data-vessel="' + v.id + '">' +
+         '<div class="v-card-head">' +
+           '<div class="v-title-row">' +
+             '<div class="v-ico">' + gioHdBoatMiniIcon() + '</div>' +
+             '<div style="min-width:0;">' +
+               '<div class="v-name">' + v.name + '</div>' +
+               '<div class="v-zone">' + v.station + ' · ' + v.tag + '</div>' +
+             '</div>' +
+           '</div>' +
+           '<div class="v-head-actions">' +
+             badge +
+             '<button type="button" class="btn-copy-solo btn-xs" onclick="copyGioHdVessel(\'' + v.id + '\', this)">Copy lẻ</button>' +
+           '</div>' +
+         '</div>' +
+         '<div class="v-items">' + itemsHtml + '</div>' +
+       '</article>'
+     );
+   }).join("");
+ }
+
+ function renderGioHdHorizon() {
+   var panel = document.getElementById("horizonPanel");
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   if (!panel || !row) return;
+
+   var items = [];
+   GIOHD_VESSEL_GROUPS.forEach(function (v) {
+     v.items.forEach(function (i) {
+       items.push({
+         vesselId: v.id,
+         colorVar: v.colorVar,
+         textVar: v.textVar,
+         key: i.key,
+         code: i.code,
+         barSub: i.barSub,
+         day: row.hd[i.key] || "0:00",
+         sum: row.check[i.key] || "0:00"
+       });
+     });
+   });
+
+   var maxItemH = Math.max.apply(null, items.map(function (i) {
+     return parseDurationToMinutes(i.sum) / 60;
+   }));
+   var limitHours = gioHdCache.limitHours;
+   var baseTop = Math.ceil(limitHours / 20) * 20 + 20;
+   var dataTop = Math.ceil((maxItemH + 22) / 20) * 20;
+   var maxSumH = Math.max(baseTop, dataTop);
+   var refPct = (limitHours / maxSumH) * 100;
+
+   var ticks = [0, 0.25, 0.5, 0.75, 1].map(function (r) {
+     return '<span style="left:' + (r * 100) + '%;">' + Math.round(maxSumH * r) + 'h</span>';
+   }).join("");
+
+   var hasAnyOver = items.some(function (i) {
+     return getGioHdItemStats(i.day, i.sum).isOver;
+   });
+
+   var rowsHtml = items.map(function (i, idx) {
+     var st = getGioHdItemStats(i.day, i.sum);
+     var prevW = Math.min(100, (st.prevMin / (maxSumH * 60)) * 100);
+     var todayW = Math.min(100 - prevW, (st.dayMin / (maxSumH * 60)) * 100);
+     var totalW = prevW + todayW;
+
+     var refTag = idx === 0
+       ? '<span class="h-ref-tag" style="left:' + refPct + '%;">MỐC ' + limitHours + 'H</span>'
+       : "";
+     var overflowHtml = st.isOver
+       ? '<div class="h-overflow-overlay" style="left:' + refPct.toFixed(2) + '%;width:' + Math.max(0, totalW - refPct).toFixed(2) + '%;"></div>'
+       : "";
+
+     var remTxt = st.isOver ? ("Vượt +" + fmtGioHdHHMM(st.diffMin)) : ("Còn " + fmtGioHdHHMM(-st.diffMin));
+     var subHtml = st.isRun
+       ? '<small class="h-val-sub is-run">' + escapeHtml(row.date) + ' . ' + escapeHtml(fmtGioHdNoLeadH(i.day)) + '</small>'
+       : (st.isOver ? '<small class="h-val-sub is-over">Cần kiểm tra</small>' : "");
+     var endColor = st.isOver ? "var(--alert)" : i.textVar;
+
+     return (
+       '<div class="h-row" data-code="' + i.code + '" onmouseenter="highlightGioHdCode(\'' + i.code + '\', true)" onmouseleave="highlightGioHdCode(\'' + i.code + '\', false)">' +
+         '<div class="h-label">' +
+           '<div class="h-label-top">' +
+             '<span class="h-swatch" style="background:' + i.colorVar + ';"></span>' +
+             '<b>' + i.code + '</b>' +
+           '</div>' +
+           '<span>' + i.barSub + '</span>' +
+         '</div>' +
+         '<div class="h-track-wrap">' +
+           refTag +
+           '<div class="h-track">' +
+             '<div class="h-track-clip">' +
+               '<div class="h-seg-prev" style="width:' + prevW.toFixed(2) + '%;background:' + i.colorVar + ';"></div>' +
+               (st.dayMin > 0 ? '<div class="h-seg-today" style="width:' + todayW.toFixed(2) + '%;"></div>' : "") +
+               overflowHtml +
+             '</div>' +
+             '<div class="h-ref-line" style="left:' + refPct.toFixed(2) + '%;"></div>' +
+             '<span class="h-end-val outside" data-total-pct="' + totalW.toFixed(4) + '" data-prev-pct="' + prevW.toFixed(4) + '" data-ref-pct="' + refPct.toFixed(4) + '" data-color="' + endColor + '" data-has-today="' + (st.dayMin > 0 ? 1 : 0) + '">' + escapeHtml(i.sum) + '</span>' +
+           '</div>' +
+         '</div>' +
+         '<div class="h-val">' +
+           '<div class="h-val-top">' +
+             '<span class="h-val-pct ' + (st.isOver ? "is-over" : "") + '">' + st.pct + '%</span>' +
+             '<span class="h-val-rem ' + (st.isOver ? "is-over" : "") + '">' + remTxt + '</span>' +
+           '</div>' +
+           subHtml +
+         '</div>' +
+       '</div>'
+     );
+   }).join("");
+
+   panel.innerHTML =
+     '<div class="hp-head">' +
+       '<div class="hp-title"><span class="hp-title-dot"></span>Lũy kế giờ hoạt động so với mốc ' + limitHours + 'h</div>' +
+       '<div class="hp-meta">Thang đo 0h – ' + maxSumH + 'h</div>' +
+     '</div>' +
+     '<div class="horizon-chart">' + rowsHtml + '</div>' +
+     '<div class="h-axis-scale"><div></div><div class="h-axis-ticks">' + ticks + '</div><div></div></div>' +
+     '<div class="hp-legend">' +
+       '<span class="lg-item"><i class="lg-box" style="background:var(--p05);"></i>P05 · Cam Ranh</span>' +
+       '<span class="lg-item"><i class="lg-box" style="background:var(--p07);"></i>P07 · Vân Phong</span>' +
+       '<span class="lg-item"><i class="lg-box" style="background:var(--p08);"></i>P08 · Nha Trang</span>' +
+       '<span class="lg-item"><i class="lg-box" style="background:repeating-linear-gradient(-45deg,var(--today-a),var(--today-a) 3px,var(--today-b) 3px,var(--today-b) 6px);"></i>Cộng thêm ngày ' + escapeHtml(row.date) + '</span>' +
+       '<span class="lg-item" style="opacity:' + (hasAnyOver ? "1" : "0.72") + ';"><i class="lg-box" style="background:repeating-linear-gradient(-45deg,var(--alert),var(--alert) 3px,rgba(239,68,68,0.6) 3px,rgba(239,68,68,0.6) 6px);"></i>Vượt mốc ' + limitHours + 'h</span>' +
+     '</div>';
+
+   positionGioHdBarLabels();
+ }
+
+ function positionGioHdBarLabels() {
+   var panel = document.getElementById("horizonPanel");
+   if (!panel) return;
+   panel.querySelectorAll(".h-end-val").forEach(function (el) {
+     var track = el.closest(".h-track");
+     if (!track) return;
+     var trackW = track.getBoundingClientRect().width;
+     if (!trackW) return;
+
+     var totalPct = parseFloat(el.dataset.totalPct) || 0;
+     var prevPct = parseFloat(el.dataset.prevPct) || 0;
+     var refPct = parseFloat(el.dataset.refPct) || 0;
+     var hasToday = el.dataset.hasToday === "1";
+     var colorVar = el.dataset.color || "var(--gh-text)";
+
+     var labelW = el.getBoundingClientRect().width || 48;
+     var rawFillPx = (totalPct / 100) * trackW;
+     var prevPx = (prevPct / 100) * trackW;
+     var fillPx = hasToday ? Math.max(rawFillPx, prevPx + 3) : rawFillPx;
+     var refPx = (refPct / 100) * trackW;
+
+     el.classList.remove("inside", "outside", "mask-ref");
+     el.style.color = "";
+
+     var outsideLeft = Math.max(4, fillPx + 8);
+     if (outsideLeft + labelW <= trackW - 4) {
+       el.classList.add("outside");
+       el.style.left = outsideLeft + "px";
+       el.style.color = colorVar;
+       if (refPx >= (outsideLeft - 3) && refPx <= (outsideLeft + labelW + 3)) {
+         el.classList.add("mask-ref");
+       }
+     } else {
+       var clampedLeft = Math.max(4, Math.min(trackW - labelW - 6, fillPx - labelW - 6));
+       el.classList.add("inside");
+       el.style.left = clampedLeft + "px";
+     }
+   });
  }
 
  function renderGioHdTable() {
@@ -770,10 +1099,10 @@ function loadGioHdFromSheet(isRetryFallback) {
      var cumVal = r.check[key] || "0:00";
      var mins = parseDurationToMinutes(dayVal);
      var cls = getHdColorClass(mins);
-     var displayDay = mins > 0 ? dayVal : "-";
+     var displayDay = mins > 0 ? escapeHtml(dayVal) : "-";
      return "<td class='" + cls + "'>" +
        "<span class='cell-day-val'>" + displayDay + "</span>" +
-       "<span class='cell-cum-val'>Σ " + cumVal + "</span>" +
+       "<span class='cell-cum-val'>Σ " + escapeHtml(cumVal) + "</span>" +
        "</td>";
    }
 
@@ -781,7 +1110,6 @@ function loadGioHdFromSheet(isRetryFallback) {
    for (var idx = startIdx; idx < total; idx++) {
      var r = rows[idx];
      var selClass = (idx === gioHdCache.selectedIdx) ? "selected-day-row" : "day-dimmed";
-
      html += "<tr class='" + selClass + "' onclick='selectGioHdRow(" + idx + ")'>" +
        "<td><b>" + escapeHtml(r.date) + "</b></td>" +
        tdCell(r, "P05") +
@@ -848,9 +1176,9 @@ function loadGioHdFromSheet(isRetryFallback) {
   }
    
 
-   // Mẫu mặc định gửi Kế toán canh lấy hóa đơn
+   // Mẫu mặc định gửi Kế toán canh lấy hóa đơn (không icon)
    var ktLines = [
-     "📊 GIỜ HĐ CANO (Hết ngày " + row.date + ")",
+     "GIỜ HĐ CANO (Hết ngày " + row.date + ")",
      "• P05-CR: " + (row.hd["P05"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P05"] || "0:00"),
      "• P05-TC: " + (row.hd["P05-TC"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P05-TC"] || "0:00"),
      "• P07-ME: " + (row.hd["P07"] || "0:00") + " | Lũy kế (Σ): " + (row.check["P07"] || "0:00"),
@@ -861,44 +1189,84 @@ function loadGioHdFromSheet(isRetryFallback) {
  }
 
  function updateZaloPreview() {
-   var box = document.getElementById("zaloPreviewBox");
-   if (box) box.textContent = buildZaloMessage(gioHdCache.activeTemplate || "ketoan");
+   var dinhKiEl = document.getElementById("zaloPreviewDinhKi");
+   var hangNgayEl = document.getElementById("zaloPreviewHangNgay");
+   if (dinhKiEl) dinhKiEl.textContent = buildZaloMessage("ketoan");
+   if (hangNgayEl) hangNgayEl.textContent = buildZaloMessage("sep");
  }
 
- function copyZaloReport(type) {
-   gioHdCache.activeTemplate = type;
-   var text = buildZaloMessage(type);
-   if (!text) return;
-   var box = document.getElementById("zaloPreviewBox");
-   if (box) box.textContent = text;
+ function flashGioHdCopyBtn(btn) {
+   if (!btn) return;
+   if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+   btn.classList.add("btn-copied");
+   btn.innerHTML = "✓ Đã copy";
+   clearTimeout(btn._copyTimer);
+   btn._copyTimer = setTimeout(function () {
+     btn.classList.remove("btn-copied");
+     btn.innerHTML = btn.dataset.origHtml;
+   }, 1450);
+ }
 
-   var label = (type === "sep") ? "báo Hàng ngày" : "báo Định kì";
-   var msgDone = "📌 Đã copy mẫu " + label + " — Dán vào Zalo ngay!";
+ function copyGioHdTextWithFallback(text, btn, doneMsg) {
+   function fallbackCopy() {
+     var ta = document.createElement("textarea");
+     ta.value = text;
+     ta.setAttribute("readonly", "");
+     ta.style.position = "fixed";
+     ta.style.opacity = "0";
+     ta.style.top = "-9999px";
+     document.body.appendChild(ta);
+     ta.focus();
+     ta.select();
+     try { ta.setSelectionRange(0, text.length); } catch (e) {}
+     try { document.execCommand("copy"); } catch (e) {}
+     document.body.removeChild(ta);
+   }
 
    function onCopied() {
-  if (typeof showStatus === "function") showStatus(msgDone, false);
-}
+     flashGioHdCopyBtn(btn);
+     if (typeof showStatus === "function") showStatus(doneMsg, false);
+   }
 
-   if (navigator.clipboard && navigator.clipboard.writeText) {
+   if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
      navigator.clipboard.writeText(text).then(onCopied).catch(function () {
-       var ta = document.createElement("textarea");
-       ta.value = text;
-       document.body.appendChild(ta);
-       ta.select();
-       document.execCommand("copy");
-       document.body.removeChild(ta);
+       fallbackCopy();
        onCopied();
      });
    } else {
-     var ta = document.createElement("textarea");
-     ta.value = text;
-     document.body.appendChild(ta);
-     ta.select();
-     document.execCommand("copy");
-     document.body.removeChild(ta);
+     fallbackCopy();
      onCopied();
    }
  }
+
+ function copyZaloReport(type, btn) {
+   gioHdCache.activeTemplate = type;
+   var text = buildZaloMessage(type);
+   if (!text) return;
+   updateZaloPreview();
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   var dateStr = row ? " (" + row.date + ")" : "";
+   var label = (type === "sep") ? "Báo Hàng ngày" : "Báo Định kì";
+   copyGioHdTextWithFallback(text, btn, "Đã copy " + label + dateStr + " — Dán vào Zalo ngay!");
+ }
+
+ function copyGioHdVessel(vesselId, btn) {
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   var v = GIOHD_VESSEL_GROUPS.find(function (x) { return x.id === vesselId; });
+   if (!row || !v) return;
+   var lines = [v.name + " (" + v.station + " - hết ngày " + row.date + ")"];
+   v.items.forEach(function (i) {
+     lines.push("• " + i.code + ": " + (row.hd[i.key] || "0:00") + " | Σ " + (row.check[i.key] || "0:00"));
+   });
+   copyGioHdTextWithFallback(lines.join("\n"), btn, "Đã copy số liệu riêng " + vesselId + " (" + row.date + ")");
+ }
+
+ window.addEventListener("resize", function () {
+   clearTimeout(gioHdResizeTimer);
+   gioHdResizeTimer = setTimeout(function () {
+     if (typeof positionGioHdBarLabels === "function") positionGioHdBarLabels();
+   }, 60);
+ });
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -2981,6 +3349,9 @@ function loadGioHdFromSheet(isRetryFallback) {
       document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
       var btn = document.getElementById("btnThemeToggle");
       if (btn) btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+      if (typeof positionGioHdBarLabels === "function") {
+        requestAnimationFrame(positionGioHdBarLabels);
+      }
     }
     function togglePilotTheme() {
       var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
