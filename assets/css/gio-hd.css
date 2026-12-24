@@ -139,6 +139,10 @@
       padding-bottom: 24px;
     }
 
+    #pageGioHD .exec-banner {
+      margin-bottom: 0;
+    }
+
     #pageGioHD button:not(#btnScrollTop):active {
       transform: translateY(1px);
     }

@@ -889,10 +889,6 @@
         padding: 12px;
         margin-bottom: 10px;
       }
-      .exec-banner-top {
-        flex-direction: column;
-        align-items: stretch;
-      }
       .exec-toggle-btn {
         align-self: flex-end;
       }

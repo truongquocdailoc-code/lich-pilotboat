@@ -1419,17 +1419,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         min-height: 0;
       }
 
-      /* Giữ lại rule :has() reset bo góc riêng cho tra-cuu.css */
-      .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
-      .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
-        border-bottom-right-radius: 0;
-      }
-
-      .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn,
-      .top-nav-shell .main-menu-tabs:has(> .menu-tab-btn.active:last-of-type) + .sidebar-bottom-fill {
-        border-top-right-radius: 0;
-      }
-
       .sidebar-user-box {
         border-radius: 12px 12px 0 0;
       }
@@ -1499,15 +1488,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
     .exec-rules-grid:last-child {
       margin-bottom: 0;
-    }
-    @media (max-width: 768px) {
-      .exec-banner-title {
-        font-size: 15.5px;
-      }
-      .exec-banner-actions {
-        width: 100%;
-        align-items: flex-end;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       .exec-banner-emblem .a-radar {
