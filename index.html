@@ -16,6 +16,13 @@
   <meta name="apple-mobile-web-app-title" content="Lịch Pilotboat" />
   <link rel="prefetch" href="./tra-cuu.html" />
   <script>
+    try {
+      if (localStorage.getItem("pilotboat_theme") === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    } catch (e) {}
+  </script>
+  <script>
     (function () {
       var h = window.location.hash;
       var saved = "";
@@ -31,6 +38,7 @@
 
 <link rel="stylesheet" href="assets/css/common.css">
 <link rel="stylesheet" href="assets/css/index.css">
+<link rel="stylesheet" href="assets/css/gio-hd.css">
 </head>
 <body>
   <!-- === CỔNG ĐĂNG NHẬP HỆ THỐNG === -->
@@ -67,106 +75,6 @@
     </form>
     </div>
   </div>
-
-  <script>
-    // === DANH SÁCH TÀI KHOẢN ĐƯỢC PHÉP TRUY CẬP ===
-    const ALLOWED_USERS = {
-      "admin": "admin",
-      "thuyentruong1": "123456"
-    };
-
-    const SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
-    const AUTH_SESSION_KEY = "pilotboat_auth_session_12h";
-
-    function unlockPilotApp(userId, existingExpiresAt) {
-      document.getElementById("loginGate").style.display = "none";
-      document.querySelector(".app-shell").style.display = "flex";
-      if (typeof updateNavSlidingIndicator === "function") {
-        requestAnimationFrame(updateNavSlidingIndicator);
-      }
-      const userLabel = document.getElementById("currentUserDisplay");
-      if (userLabel) userLabel.textContent = userId;
-
-      const expiresAt = existingExpiresAt || (Date.now() + SESSION_DURATION_MS);
-      const sessionData = {
-        userId: userId,
-        expiresAt: expiresAt
-      };
-      localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(sessionData));
-      if (typeof switchMainPage === "function") {
-        var hash = window.location.hash;
-        if (hash === "#lich-truc") {
-          switchMainPage("pageLichTruc");
-        } else if (hash === "#gio-hd" || (typeof ACTIVE_PAGE_KEY !== "undefined" && sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD")) {
-          switchMainPage("pageGioHD");
-        } else {
-          switchMainPage("pageLichTruc");
-        }
-      }
-    }
-
-    function logoutPilotApp() {
-      localStorage.removeItem(AUTH_SESSION_KEY);
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      if (typeof ACTIVE_PAGE_KEY !== "undefined") {
-        sessionStorage.removeItem(ACTIVE_PAGE_KEY);
-      }
-      if (typeof gioHdCache !== "undefined") {
-        gioHdCache.rows = [];
-        gioHdCache.selectedIdx = -1;
-        gioHdCache.showAllRows = false;
-      }
-      if (typeof ltCache !== "undefined") {
-        ltCache.months = [];
-        ltCache.selectedMonthIdx = -1;
-      }
-      document.getElementById("loginUser").value = "";
-      document.getElementById("loginPass").value = "";
-      document.getElementById("loginErrorMsg").style.display = "none";
-      document.querySelector(".app-shell").style.display = "none";
-      document.getElementById("loginGate").style.display = "flex";
-      if (typeof updateScrollTopVisibility === "function") {
-        updateScrollTopVisibility();
-      }
-    }
-
-    document.getElementById("pilotLoginForm").addEventListener("submit", function (e) {
-      e.preventDefault();
-      const u = document.getElementById("loginUser").value.trim();
-      const p = document.getElementById("loginPass").value;
-      const errEl = document.getElementById("loginErrorMsg");
-
-      if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
-        errEl.style.display = "none";
-        unlockPilotApp(u, null);
-      } else {
-        errEl.style.display = "block";
-      }
-    });
-
-    window.addEventListener("DOMContentLoaded", function () {
-      try {
-        localStorage.removeItem("pilotboat_auth_session_v1");
-
-        const raw = localStorage.getItem(AUTH_SESSION_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-
-        if (
-          saved &&
-          saved.userId &&
-          Object.prototype.hasOwnProperty.call(ALLOWED_USERS, saved.userId) &&
-          Date.now() < saved.expiresAt
-        ) {
-          unlockPilotApp(saved.userId, saved.expiresAt);
-        } else {
-          localStorage.removeItem(AUTH_SESSION_KEY);
-        }
-      } catch (err) {
-        localStorage.removeItem(AUTH_SESSION_KEY);
-      }
-    });
-  </script>
 
   <div class="container app-shell">
     <!-- === THANH MENU ĐIỀU HƯỚNG 2 TRANG & TÀI KHOẢN === -->
@@ -819,6 +727,9 @@
     <div class="quick-shift-grid" id="quickShiftGrid"></div>
   </div>
 
+<script src="assets/js/common.js"></script>
 <script src="assets/js/index.js"></script>
+<script src="assets/js/gio-hd.js"></script>
+<script src="assets/js/lich-truc.js"></script>
 </body>
 </html>

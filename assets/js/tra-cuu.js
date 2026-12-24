@@ -1,62 +1,7 @@
     // ============================================================
-    // 1. CẤU HÌNH GOOGLE SHEETS & ĐĂNG NHẬP DÙNG CHUNG 12 GIỜ
+    // 1. CẤU HÌNH GOOGLE SHEETS & ĐIỀU HƯỚNG (AUTH DÙNG CHUNG TỪ common.js)
     // ============================================================
     const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
-    const ALLOWED_USERS = {
-      "admin": "admin",
-      "thuyentruong1": "123456"
-    };
-    const AUTH_STORAGE_KEY = "pilotboat_auth_session_12h";
-    const AUTH_DURATION_MS = 12 * 60 * 60 * 1000;
-
-    function checkAuthSession() {
-      try {
-        var raw = localStorage.getItem(AUTH_STORAGE_KEY);
-        if (!raw) return null;
-        var data = JSON.parse(raw);
-        if (
-          data &&
-          data.userId &&
-          Object.prototype.hasOwnProperty.call(ALLOWED_USERS, data.userId) &&
-          Date.now() < data.expiresAt
-        ) {
-          return data.userId;
-        }
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-      } catch (e) {}
-      return null;
-    }
-
-    function handlePilotLogin(e) {
-      e.preventDefault();
-      var u = document.getElementById("loginUser").value.trim();
-      var p = document.getElementById("loginPass").value;
-      if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
-        try {
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({
-            userId: u,
-            expiresAt: Date.now() + AUTH_DURATION_MS
-          }));
-        } catch (err) {}
-        unlockApp(u);
-      } else {
-        document.getElementById("loginErr").style.display = "block";
-      }
-    }
-
-    function logoutPilotApp() {
-      try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
-      try { sessionStorage.removeItem(AUTH_STORAGE_KEY); } catch (e) {}
-      location.reload();
-    }
-
-    function unlockApp(userId) {
-      document.getElementById("loginGate").style.display = "none";
-      document.getElementById("mainAppContainer").style.display = "flex";
-      var userLabel = document.getElementById("currentUserDisplay");
-      if (userLabel && userId) userLabel.textContent = userId;
-      loadAllSearchData();
-    }
 
     function goToIndexTab(tabName) {
       window.location.href = "./index.html#" + tabName;
@@ -1811,33 +1756,6 @@
    askGeminiAssistant();
  }
 
- /* === THEME (DARK MODE) & SLIDING NAV INDICATOR === */
- var THEME_STORAGE_KEY = "pilotboat_theme";
- function applyPilotTheme(theme) {
-   var isDark = theme === "dark";
-   document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-   var btn = document.getElementById("btnThemeToggle");
-   if (btn) btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
- }
- function togglePilotTheme() {
-   var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-   var next = cur === "dark" ? "light" : "dark";
-   try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (e) {}
-   applyPilotTheme(next);
- }
- (function initPilotTheme() {
-   var saved = "light";
-   try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "light"; } catch (e) {}
-   applyPilotTheme(saved);
- })();
-
-
- if ("serviceWorker" in navigator) {
-   window.addEventListener("load", function () {
-     navigator.serviceWorker.register("./sw.js").catch(function () {});
-   });
- }
-
  function toggleExecBanner(bannerId, btnId) {
    var banner = document.getElementById(bannerId);
    var btn = document.getElementById(btnId);
@@ -1869,8 +1787,16 @@
    updateVisibility();
  })();
  updateGeminiKeyButtonLabel();
-    // Khởi chạy kiểm tra đăng nhập
-    var loggedUser = checkAuthSession();
-    if (loggedUser) {
-      unlockApp(loggedUser);
+    // Khởi chạy kiểm tra đăng nhập dùng chung
+    if (typeof initPilotAuth === "function") {
+      initPilotAuth({
+        appSelector: "#mainAppContainer",
+        loginErrorId: "loginErr",
+        reloadOnLogout: true,
+        onUnlock: function () {
+          if (typeof loadAllSearchData === "function") {
+            loadAllSearchData();
+          }
+        }
+      });
     }
