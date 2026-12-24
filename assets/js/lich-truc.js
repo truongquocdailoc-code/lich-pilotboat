@@ -157,6 +157,12 @@
       return null;
     }
 
+    function isCurrentRealLtMonth(m, refDate) {
+      if (!m) return false;
+      var d = refDate || new Date();
+      return m.month === (d.getMonth() + 1) && m.year === d.getFullYear();
+    }
+
     function applyLtNormalizedData(data, statusLabel, keepSelection) {
       if (!data || !data.months || !data.months.length) return;
       var prevKey = (keepSelection && ltCache.months[ltCache.selectedMonthIdx])
@@ -168,9 +174,26 @@
       ltCache.currentKey = data.currentKey;
       ltCache.updatedAt = data.updatedAt;
 
+      var now = new Date();
       var idx = -1;
       if (prevKey) {
         idx = ltCache.months.findIndex(function (m) { return m.key === prevKey; });
+      }
+      if (idx === -1) {
+        idx = ltCache.months.findIndex(function (m) { return isCurrentRealLtMonth(m, now); });
+      }
+      if (idx === -1) {
+        var nowTotal = now.getFullYear() * 12 + (now.getMonth() + 1);
+        var bestIdx = -1;
+        var bestDiff = Infinity;
+        ltCache.months.forEach(function (m, i) {
+          var diff = Math.abs((m.year * 12 + m.month) - nowTotal);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        });
+        idx = bestIdx;
       }
       if (idx === -1 && ltCache.currentKey) {
         idx = ltCache.months.findIndex(function (m) { return m.key === ltCache.currentKey; });
@@ -179,10 +202,9 @@
       ltCache.selectedMonthIdx = idx;
 
       var selMonth = ltCache.months[idx];
-      var now = new Date();
       if (prevDay >= 1 && prevDay <= selMonth.numDays) {
         ltCache.selectedDay = prevDay;
-      } else if (selMonth.month === (now.getMonth() + 1) && selMonth.year === now.getFullYear()) {
+      } else if (isCurrentRealLtMonth(selMonth, now)) {
         ltCache.selectedDay = Math.min(selMonth.numDays, now.getDate());
       } else {
         ltCache.selectedDay = 1;
@@ -284,7 +306,7 @@
         btn.type = "button";
         btn.className = "pill-item";
         btn.setAttribute("data-idx", String(idx));
-        var isLive = m.source === "live";
+        var isLive = isCurrentRealLtMonth(m);
         var subText = isLive ? "Bảng hiện hành" : "Kho lưu trữ";
         btn.innerHTML =
           '<span class="pill-check"></span>' +
@@ -683,7 +705,7 @@
         return "- " + shortCrewName(r.name) + ": " + nt + " NT | " + ng + " NG | " + aSpace + ' "A " | ' + cr + " CR | " + vp + " VP";
       });
 
-      var srcLabel = m.source === "live" ? "BẢNG HIỆN HÀNH" : "LƯU TRỮ";
+      var srcLabel = isCurrentRealLtMonth(m) ? "BẢNG HIỆN HÀNH" : "LƯU TRỮ";
       return "📋 LỊCH TRỰC THÁNG " + m.key + " (" + srcLabel + " • " + m.numDays + " NGÀY)\n\n" +
         "1. Kiểm tra chéo an toàn định biên:\n" +
         warningText + "\n\n" +
@@ -695,15 +717,15 @@
       var m = getSelectedLtMonth();
       if (!m) return;
 
+      var isLive = isCurrentRealLtMonth(m);
       var badge = document.getElementById("ltSourceBadge");
       if (badge) {
-        var isLive = m.source === "live";
         badge.textContent = isLive ? "● Bảng hiện hành" : "📦 Lưu trữ";
         badge.classList.toggle("archive", !isLive);
       }
       var title = document.getElementById("ltHeadingTitle");
       if (title) {
-        title.textContent = "LỊCH TRỰC CANO VP - NT - CR — THÁNG " + m.key + (m.source === "live" ? "" : " (LƯU TRỮ)");
+        title.textContent = "LỊCH TRỰC CANO VP - NT - CR — THÁNG " + m.key + (isLive ? "" : " (LƯU TRỮ)");
       }
       renderLtTodayCards(m);
       renderLtTable(m);
