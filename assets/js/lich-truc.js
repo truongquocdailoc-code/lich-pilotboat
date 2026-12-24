@@ -186,11 +186,15 @@
         var nowTotal = now.getFullYear() * 12 + (now.getMonth() + 1);
         var bestIdx = -1;
         var bestDiff = Infinity;
+        var bestIsPast = false;
         ltCache.months.forEach(function (m, i) {
-          var diff = Math.abs((m.year * 12 + m.month) - nowTotal);
-          if (diff < bestDiff) {
+          var mTotal = m.year * 12 + m.month;
+          var diff = Math.abs(mTotal - nowTotal);
+          var isPast = mTotal <= nowTotal;
+          if (diff < bestDiff || (diff === bestDiff && isPast && !bestIsPast)) {
             bestDiff = diff;
             bestIdx = i;
+            bestIsPast = isPast;
           }
         });
         idx = bestIdx;
@@ -265,7 +269,7 @@
           saveLichTrucCache(payload);
           var note = "🚩 Đã đồng bộ " + normalized.months.length + " tháng từ tab LichTruc" +
             (normalized.updatedAt ? " • Cập nhật: " + normalized.updatedAt : "");
-          applyLtNormalizedData(normalized, note, hadData);
+          applyLtNormalizedData(normalized, note, forceRefresh === true);
           if (forceRefresh) {
             setButtonState(btn, "done", "Đã cập nhật");
             showStatus(note, false);
