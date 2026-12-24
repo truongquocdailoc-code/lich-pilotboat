@@ -159,6 +159,15 @@ html[data-theme="dark"] body {
 }
 
 /* === CỔNG ĐĂNG NHẬP (#loginGate) === */
+html[data-auth="ok"] #loginGate {
+  display: none;
+}
+
+html[data-auth="ok"] .app-shell,
+html[data-auth="ok"] #mainAppContainer {
+  display: flex;
+}
+
 #loginGate {
   position: fixed;
   inset: 0;

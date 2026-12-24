@@ -101,6 +101,7 @@
   }
 
   function unlockPilotApp(userId, existingExpiresAt) {
+    document.documentElement.setAttribute("data-auth", "ok");
     var gate = document.getElementById("loginGate");
     if (gate) gate.style.display = "none";
 
@@ -136,6 +137,7 @@
   function logoutPilotApp() {
     clearPilotAuthSession();
     cleanupLegacyAuthSession();
+    document.documentElement.removeAttribute("data-auth");
 
     if (typeof authConfig.onLogout === "function") {
       authConfig.onLogout();
@@ -177,6 +179,8 @@
     var saved = getPilotAuthSession();
     if (saved) {
       unlockPilotApp(saved.userId, saved.expiresAt);
+    } else {
+      document.documentElement.removeAttribute("data-auth");
     }
   }
 

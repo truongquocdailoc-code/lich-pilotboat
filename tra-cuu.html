@@ -18,6 +18,10 @@
       if (localStorage.getItem("pilotboat_theme") === "dark") {
         document.documentElement.setAttribute("data-theme", "dark");
       }
+      var auth = JSON.parse(localStorage.getItem("pilotboat_auth_session_12h") || "null");
+      if (auth && auth.userId && Date.now() < auth.expiresAt) {
+        document.documentElement.setAttribute("data-auth", "ok");
+      }
     } catch (e) {}
   </script>
 <link rel="stylesheet" href="assets/css/common.css">
@@ -60,7 +64,7 @@
     </div>
   </div>
 
-  <div class="container" id="mainAppContainer" style="display: none;">
+  <div class="container" id="mainAppContainer">
     <!-- Thanh Menu 3 Trang đồng bộ Trang 1 & 2 -->
     <aside class="top-nav-shell sidebar no-print">
       <div class="sidebar-user-box">

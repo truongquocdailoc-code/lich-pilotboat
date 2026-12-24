@@ -1399,7 +1399,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     #mainAppContainer {
-      display: flex;
+      display: none;
       min-height: 100vh;
       width: 100%;
       max-width: none;
