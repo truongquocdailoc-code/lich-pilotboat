@@ -241,61 +241,83 @@
            TAB CON 1 (MẶC ĐỊNH): LỊCH TRỰC (4 TẦNG TỪ TAB LichTruc)
            ========================================================= -->
       <div id="ltViewLichTruc" class="lt-subview active">
-        <!-- TẦNG 1 & TẦNG 2: BỘ ĐIỀU KHIỂN THÁNG + PHÂN CÔNG TRỰC HÔM NAY / NGÀY MAI -->
-        <div class="card no-print">
-          <div class="header-bar">
-            <div>
-              <div class="lt-title-row">
-                <h1>📋 Lịch Trực Đội Tàu Pilotboat</h1>
-                <span id="ltSourceBadge" class="lt-source-badge">Đang tải...</span>
+        <!-- TẦNG 1 & TẦNG 2 (BẢN RÁP V4): BANNER NAVY + 3 THẺ TÀU P05/P07/P08 + DẢI NGHỈ/DỰ PHÒNG -->
+        <div id="ltTopDockV4" class="lt-v4-dock no-print">
+          <header class="navy-head-dock">
+            <div class="nhd-row">
+              <div>
+                <div class="nhd-title-row">
+                  <h1 class="nhd-title">LỊCH TRỰC ĐỘI TÀU PILOTBOAT</h1>
+                  <span id="ltSourceBadge" class="nhd-live"><span class="live-dot"></span>Đang tải...</span>
+                </div>
+                <div class="nhd-sub">Phân công 3 trạm Cam Ranh · Vân Phong · Nha Trang</div>
               </div>
-              <div class="lt-meta-sub" id="ltStatusText">Đang kết nối tab LichTruc trên Google Sheets...</div>
-            </div>
-            <div class="toolbar">
-              <div class="pill-dropdown" id="ltMonthPillDropdown">
-                <div class="pill-tooltip">Chọn tháng lịch trực</div>
-                <button type="button" class="pill-trigger" onclick="togglePillDropdown('ltMonthPillDropdown', event)">
-                  <span id="ltMonthPillLabel">Tháng --/----</span>
-                  <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="pill-menu" id="ltMonthPillMenu" style="min-width: 215px;"></div>
+              <div class="nhd-actions">
+                <span id="ltStatBadge" class="nhd-stat-badge">TRỰC <b>--/--</b> · NGHỈ <b>--</b></span>
+                <button type="button" class="btn btn-ghost-dark" id="btnRefreshLt" onclick="loadLichTrucFromApi(true)">↻ Làm mới</button>
+                <button type="button" class="btn btn-ghost-dark" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">Copy lịch --/--</button>
               </div>
+            </div>
 
+            <div class="nhd-sep"></div>
 
-              <button type="button" class="teal" id="btnRefreshLt" onclick="loadLichTrucFromApi(true)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg><span>Làm mới</span></button>
-              <button type="button" id="btnCopyTomorrowLt" onclick="copyLtTomorrowMessage()">📋 Copy lịch</button>
-            </div>
-          </div>
+            <div class="nhd-row">
+              <div class="nhd-bottom-left">
+                <div class="month-dd" id="ltMonthDropdown">
+                  <button type="button" class="month-dd-trigger" id="ltMonthDdTrigger" aria-expanded="false" onclick="toggleLtMonthMenu(event)">
+                    <span class="m-dot" id="ltMonthDdDot" aria-hidden="true" style="display:none;"></span>
+                    <span id="ltMonthPillLabel">Tháng --/----</span>
+                    <svg class="m-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="month-dd-menu" id="ltMonthPillMenu" role="listbox" aria-label="Chọn tháng lịch trực"></div>
+                </div>
 
-          <!-- TẦNG 2: THANH CHỌN NGÀY & 4 THẺ PHÂN CÔNG TRỰC -->
-          <div class="lt-today-bar">
-            <div class="lt-today-left">
-              <strong style="color: var(--navy); font-size: 13.5px;">📅 Xem phân công ngày:</strong>
-              <button type="button" class="lt-step-btn" onclick="stepLtDay(-1)" title="Lùi 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 8-4 4 4 4"/><path d="M16 12H8"/></svg></button>
-              <span id="ltTodayDateLabel" class="lt-today-date-label">--/--/----</span>
-              <button type="button" class="lt-step-btn" onclick="stepLtDay(1)" title="Tiến 1 ngày"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m12 16 4-4-4-4"/><path d="M8 12h8"/></svg></button>
-              <button type="button" id="btnLtPresetToday" class="lt-btn-soft" onclick="selectLtDayPreset(0)">Hôm nay</button>
+                <div class="day-pills" id="ltDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
+                <button type="button" id="btnLtPresetToday" class="btn-today" onclick="selectLtDayPreset(0)">Hôm nay</button>
+              </div>
+              <span class="nhd-sync" id="ltStatusText">Đang kết nối tab LichTruc trên Google Sheets...</span>
             </div>
-            <span class="lt-meta-sub" style="margin:0;">Bấm vào số ngày trên bảng bên dưới để đổi nhanh ngày xem</span>
-          </div>
+          </header>
 
-          <div class="lt-today-grid" id="ltTodayCards">
-            <div class="lt-today-card card-nt">
-              <h3><span>🚤 Nha Trang (P08)</span></h3>
-              <div class="lt-chip-list"><span class="skeleton-line w-lg"></span></div>
-            </div>
-            <div class="lt-today-card card-vp">
-              <h3><span>🚤 Vân Phong (P07)</span></h3>
-              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
-            </div>
-            <div class="lt-today-card card-cr">
-              <h3><span>🚤 Cam Ranh (P05)</span></h3>
-              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
-            </div>
-            <div class="lt-today-card card-off">
-              <h3><span>🌙 Nghỉ / Khác</span></h3>
-              <div class="lt-chip-list"><span class="skeleton-line w-md"></span></div>
-            </div>
+          <section class="grid-3" id="ltTodayCards" aria-label="Phân công 3 tàu P05 P07 P08">
+            <article class="ob-card" data-v="P05">
+              <div class="ob-card-head">
+                <div class="ob-head-left">
+                  <div>
+                    <div class="ob-vessel-title">Cam Ranh</div>
+                    <div class="ob-vessel-sub">P05 · Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ob-crew-table"><span class="skeleton-line w-lg"></span></div>
+            </article>
+            <article class="ob-card" data-v="P07">
+              <div class="ob-card-head">
+                <div class="ob-head-left">
+                  <div>
+                    <div class="ob-vessel-title">Vân Phong</div>
+                    <div class="ob-vessel-sub">P07 · Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ob-crew-table"><span class="skeleton-line w-md"></span></div>
+            </article>
+            <article class="ob-card" data-v="P08">
+              <div class="ob-card-head">
+                <div class="ob-head-left">
+                  <div>
+                    <div class="ob-vessel-title">Nha Trang</div>
+                    <div class="ob-vessel-sub">P08 · Đang tải...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ob-crew-table"><span class="skeleton-line w-md"></span></div>
+            </article>
+          </section>
+
+          <div class="off-dock" id="ltOffDock">
+            <span class="off-title">Nghỉ / Dự phòng (--):</span>
+            <span class="skeleton-line w-md"></span>
           </div>
         </div>
 
