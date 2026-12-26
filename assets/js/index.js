@@ -138,6 +138,9 @@ function setButtonState(btn, state, text) {
     
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
     const STORAGE_KEY = "pilotboat_offline_sc_v1";
+    const DRAFT_STORE_KEY = "pilotboat_offline_sc_drafts_v1";
+    const XL_MIN_YEAR = 2025;
+    const XL_MAX_YEAR = 2030;
 
     const CREW_ORDER = [
       "Huỳnh Kim Nhu",
@@ -183,6 +186,16 @@ function setButtonState(btn, state, text) {
     let manualEditsMap = {};
     let activeEditTarget = null;
     let toastTimer = null;
+
+    let activeSnap = "A";
+    let snapStore = { A: null, B: null };
+    let lastComputedSig = "";
+    let lastComputedNumDays = 31;
+    let lastComputedBadDays = 0;
+    let lastComputedHasCritical = false;
+    let lastPushSucceeded = false;
+    let scGridCollapsed = false;
+    let xlMenuViewYear = 2026;
 
     function showStatus(msg, isWarn) {
       var statusEl = document.getElementById("statusText");
@@ -263,38 +276,279 @@ function setButtonState(btn, state, text) {
       });
     }
 
+    function buildBlankGridData() {
+      var blank = {};
+      CREW_ORDER.forEach(function(name) {
+        blank[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          blank[name][d] = "-";
+        }
+      });
+      return blank;
+    }
+
+    function cloneExactGridData(src) {
+      var copy = {};
+      CREW_ORDER.forEach(function(name) {
+        copy[name] = {};
+        for (var d = 1; d <= 31; d++) {
+          var v = (src && src[name] && src[name][d] !== undefined && src[name][d] !== null && src[name][d] !== "") ? src[name][d] : "-";
+          copy[name][d] = v;
+        }
+      });
+      return copy;
+    }
+
+    function computeScSignature(m, y, grid) {
+      var rows = CREW_ORDER.map(function(name) {
+        var arr = [];
+        for (var d = 1; d <= 31; d++) {
+          var v = (grid && grid[name] && grid[name][d] !== undefined && grid[name][d] !== null && grid[name][d] !== "") ? grid[name][d] : "-";
+          arr.push(v);
+        }
+        return arr;
+      });
+      return JSON.stringify({ m: Number(m) || 12, y: Number(y) || 2026, rows: rows });
+    }
+
+    function buildCurrentSnapshotObj() {
+      var sheetEl = document.getElementById("sheetInput");
+      var mEl = document.getElementById("monthSelect");
+      var yEl = document.getElementById("yearInput");
+      return {
+        month: String((mEl && mEl.value) ? mEl.value : "12"),
+        year: String((yEl && yEl.value) ? yEl.value : "2026"),
+        sheet: (sheetEl && sheetEl.value) ? sheetEl.value : "SC",
+        scGridData: cloneExactGridData(scGridData)
+      };
+    }
+
+    function parseSnapshotObj(obj, fallbackMonth, fallbackYear) {
+      var m = (obj && obj.month) ? String(obj.month) : String(fallbackMonth || "12");
+      var y = (obj && obj.year) ? String(obj.year) : String(fallbackYear || "2026");
+      var sheet = (obj && obj.sheet) ? String(obj.sheet) : "SC";
+      var grid = cloneExactGridData(obj && obj.scGridData ? obj.scGridData : null);
+      return { month: m, year: y, sheet: sheet, scGridData: grid };
+    }
+
+    function countBadDaysFromReport(reportText, numDays) {
+      var text = String(reportText || "");
+      var badMap = {};
+      var re = /\[\?\]\s*Ngày\s+(\d{1,2})\b/g;
+      var match;
+      while ((match = re.exec(text)) !== null) {
+        var dayNum = parseInt(match[1], 10);
+        if (!isNaN(dayNum) && dayNum >= 1 && dayNum <= numDays) {
+          badMap[dayNum] = true;
+        }
+      }
+      return {
+        badDays: Object.keys(badMap).length,
+        hasCritical: text.indexOf("[?]") !== -1
+      };
+    }
+
+    function setStepState(stepId, dotId, state, defaultNum) {
+      var item = document.getElementById(stepId);
+      var dot = document.getElementById(dotId);
+      if (!item || !dot) return;
+      item.classList.remove("done", "curr", "warn");
+      if (state === "done") {
+        item.classList.add("done");
+        dot.textContent = "✓";
+      } else if (state === "warn") {
+        item.classList.add("warn");
+        dot.textContent = "!";
+      } else if (state === "curr") {
+        item.classList.add("curr");
+        dot.textContent = String(defaultNum);
+      } else {
+        dot.textContent = String(defaultNum);
+      }
+    }
+
+    function updateXepLichWorkflowUI() {
+      var mEl = document.getElementById("monthSelect");
+      var yEl = document.getElementById("yearInput");
+      var m = parseInt(mEl && mEl.value, 10) || 12;
+      var y = parseInt(yEl && yEl.value, 10) || 2026;
+      var numDays = new Date(y, m, 0).getDate();
+      var totalCells = CREW_ORDER.length * numDays;
+
+      var filledCells = 0;
+      CREW_ORDER.forEach(function(name) {
+        var row = scGridData[name];
+        if (!row) return;
+        for (var d = 1; d <= numDays; d++) {
+          var v = row[d];
+          if (v !== undefined && v !== null && v !== "" && v !== "-") {
+            filledCells++;
+          }
+        }
+      });
+
+      var currentSig = computeScSignature(m, y, scGridData);
+      var hasComputed = lastComputedSig !== "";
+      var isDirty = !hasComputed || currentSig !== lastComputedSig;
+      if (isDirty) lastPushSucceeded = false;
+
+      var btnA = document.getElementById("btnSnapA");
+      var btnB = document.getElementById("btnSnapB");
+      if (btnA) {
+        btnA.classList.toggle("active", activeSnap === "A");
+        btnA.setAttribute("aria-pressed", activeSnap === "A" ? "true" : "false");
+      }
+      if (btnB) {
+        btnB.classList.toggle("active", activeSnap === "B");
+        btnB.setAttribute("aria-pressed", activeSnap === "B" ? "true" : "false");
+      }
+
+      var dockPill = document.getElementById("xlDockStatusPill");
+      var dockText = document.getElementById("xlDockStatusText");
+      if (dockPill && dockText) {
+        if (isDirty) {
+          dockPill.classList.add("is-draft");
+          dockText.textContent = "Bản nháp " + activeSnap;
+        } else {
+          dockPill.classList.remove("is-draft");
+          dockText.textContent = "Đã xuất " + lastComputedNumDays + " ngày";
+        }
+      }
+
+      setStepState("xlStep1", "xlStep1Dot", filledCells > 0 ? "done" : "curr", 1);
+
+      var step2State = "curr";
+      if (!isDirty) {
+        step2State = (lastComputedBadDays > 0 || lastComputedHasCritical) ? "warn" : "done";
+      }
+      setStepState("xlStep2", "xlStep2Dot", step2State, 2);
+
+      var step3State = "";
+      if (lastPushSucceeded && !isDirty) {
+        step3State = "done";
+      } else if (step2State === "done") {
+        step3State = "curr";
+      }
+      setStepState("xlStep3", "xlStep3Dot", step3State, 3);
+
+      var lockedPill = document.getElementById("xlLockedCountPill");
+      if (lockedPill) {
+        lockedPill.textContent = "🔒 " + filledCells + "/" + totalCells + " ô dữ liệu";
+      }
+
+      var daysPill = document.getElementById("xlDaysOkPill");
+      if (daysPill) {
+        var denom = hasComputed ? lastComputedNumDays : numDays;
+        var okDays = hasComputed ? Math.max(0, denom - lastComputedBadDays) : 0;
+        var allOk = hasComputed && lastComputedBadDays === 0 && !lastComputedHasCritical;
+        daysPill.classList.remove("ok", "warn");
+        daysPill.classList.add(allOk ? "ok" : "warn");
+        daysPill.textContent = (allOk ? "✓ " : "⚠ ") + okDays + "/" + denom + " ngày đạt chuẩn";
+        daysPill.title = isDirty
+          ? "Sườn cứng có thay đổi chưa tính lại — số liệu trên theo lần tính gần nhất"
+          : (allOk ? "Tất cả ngày đều đạt chuẩn định biên VP/CR/NT" : "Có " + lastComputedBadDays + " ngày có cảnh báo [?] trong kiểm tra định biên");
+      }
+    }
+
     function saveDraftToLocal() {
       try {
-        var payload = {
-          month: document.getElementById("monthSelect").value,
-          year: document.getElementById("yearInput").value,
-          sheet: document.getElementById("sheetInput").value,
-          scGridData: scGridData
+        var currentSnap = buildCurrentSnapshotObj();
+        snapStore[activeSnap] = currentSnap;
+        var multiPayload = {
+          activeSnap: activeSnap,
+          snaps: {
+            A: snapStore.A || parseSnapshotObj(null, currentSnap.month, currentSnap.year),
+            B: snapStore.B || parseSnapshotObj(null, currentSnap.month, currentSnap.year)
+          }
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        localStorage.setItem(DRAFT_STORE_KEY, JSON.stringify(multiPayload));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentSnap));
       } catch (e) {}
+      updateXepLichWorkflowUI();
+    }
+
+    function applySnapshotToUI(snapObj) {
+      var mEl = document.getElementById("monthSelect");
+      var yEl = document.getElementById("yearInput");
+      var sEl = document.getElementById("sheetInput");
+      if (snapObj.month && mEl) mEl.value = String(snapObj.month);
+      if (snapObj.year && yEl) yEl.value = String(snapObj.year);
+      if (sEl) sEl.value = "SC";
+      scGridData = cloneExactGridData(snapObj.scGridData);
+      if (typeof syncMonthYearCrewPills === "function") syncMonthYearCrewPills();
     }
 
     function loadDraftFromLocal() {
+      var mEl = document.getElementById("monthSelect");
+      var yEl = document.getElementById("yearInput");
+      var defM = mEl ? mEl.value : "12";
+      var defY = yEl ? yEl.value : "2026";
+      var loaded = false;
+
       try {
-        var raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return false;
-        var parsed = JSON.parse(raw);
-        if (parsed && parsed.scGridData) {
-          if (parsed.month) document.getElementById("monthSelect").value = String(parsed.month);
-          if (parsed.year) document.getElementById("yearInput").value = String(parsed.year);
-          if (typeof syncMonthYearCrewPills === "function") syncMonthYearCrewPills();
-          CREW_ORDER.forEach(function(name) {
-            if (parsed.scGridData[name]) {
-              for (var d = 1; d <= 31; d++) {
-                scGridData[name][d] = parsed.scGridData[name][d] || "-";
-              }
-            }
-          });
-          return true;
+        var rawMulti = localStorage.getItem(DRAFT_STORE_KEY);
+        if (rawMulti) {
+          var parsedMulti = JSON.parse(rawMulti);
+          if (parsedMulti && parsedMulti.snaps) {
+            activeSnap = (parsedMulti.activeSnap === "B") ? "B" : "A";
+            snapStore.A = parseSnapshotObj(parsedMulti.snaps.A, defM, defY);
+            snapStore.B = parseSnapshotObj(parsedMulti.snaps.B, defM, defY);
+            applySnapshotToUI(snapStore[activeSnap]);
+            loaded = true;
+          }
         }
       } catch (e) {}
-      return false;
+
+      if (!loaded) {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.scGridData) {
+              activeSnap = "A";
+              snapStore.A = parseSnapshotObj(parsed, defM, defY);
+              snapStore.B = parseSnapshotObj(null, snapStore.A.month, snapStore.A.year);
+              applySnapshotToUI(snapStore.A);
+              loaded = true;
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!loaded) {
+        activeSnap = "A";
+        snapStore.A = parseSnapshotObj(null, defM, defY);
+        snapStore.B = parseSnapshotObj(null, defM, defY);
+      }
+
+      updateXepLichWorkflowUI();
+      return loaded;
+    }
+
+    function switchDraftSnapshot(targetSnap) {
+      if (targetSnap !== "A" && targetSnap !== "B") return;
+      if (targetSnap === activeSnap) return;
+
+      snapStore[activeSnap] = buildCurrentSnapshotObj();
+      activeSnap = targetSnap;
+
+      var curM = document.getElementById("monthSelect").value || "12";
+      var curY = document.getElementById("yearInput").value || "2026";
+      if (!snapStore[activeSnap]) {
+        snapStore[activeSnap] = parseSnapshotObj(null, curM, curY);
+      }
+
+      applySnapshotToUI(snapStore[activeSnap]);
+      undoStack = [];
+      selAnchor = null;
+      selFocus = null;
+      multiTypingStarted = false;
+      updateUndoButton();
+
+      saveDraftToLocal();
+      renderScGrid();
+      updateXepLichWorkflowUI();
+      showStatus("Đã chuyển sang Bản nháp " + activeSnap + " (Tháng " + snapStore[activeSnap].month + "/" + snapStore[activeSnap].year + ").", false);
     }
 
     function isWeekendDay(year, month, day) {
@@ -473,6 +727,7 @@ function setButtonState(btn, state, text) {
       html += "</tbody></table>";
       var container = document.getElementById("scGridContainer");
       container.innerHTML = html;
+      updateXepLichWorkflowUI();
 
       var isTouchBrushing = false;
       var paintInputAtPoint = function(clientX, clientY) {
@@ -1430,6 +1685,12 @@ function setButtonState(btn, state, text) {
       container.innerHTML = html;
       document.getElementById("reportBox").innerHTML = formatScheduleReport(reportText);
 
+      var warnStats = countBadDaysFromReport(reportText, numDays);
+      lastComputedNumDays = numDays;
+      lastComputedBadDays = warnStats.badDays;
+      lastComputedHasCritical = warnStats.hasCritical;
+      updateXepLichWorkflowUI();
+
       container.querySelectorAll("td.res-editable").forEach(function(td) {
         td.addEventListener("click", function(e) {
           e.stopPropagation();
@@ -1563,9 +1824,12 @@ function setButtonState(btn, state, text) {
       var rows = getRowsFromScGrid();
       var res = chayXepLichOffline(rows, m, y, sheetName);
       autoGeneratedRows = cloneRows(res.outputRows);
+      lastComputedSig = computeScSignature(m, y, scGridData);
+      lastPushSucceeded = false;
       renderResult(cloneRows(res.outputRows), res.numDays, m, y, res.reportText);
       document.getElementById("statusText").textContent =
         "🚩 Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu.";
+      updateXepLichWorkflowUI();
     }
 
     async function pushResultToGoogleSheets() {
@@ -1617,6 +1881,8 @@ function setButtonState(btn, state, text) {
         });
 
         pushSucceeded = true;
+        lastPushSucceeded = true;
+        updateXepLichWorkflowUI();
         showStatus("🚩 Đã gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
         var errMsg = (err && err.name === "AbortError") ? "Quá thời gian chờ phản hồi (15s)" : err.message;
@@ -2048,6 +2314,19 @@ function setButtonState(btn, state, text) {
         });
       }
 
+      var xlLabel = document.getElementById("xlMonthYearLabel");
+      if (xlLabel) {
+        var mPad = parseInt(mVal, 10) < 10 ? "0" + parseInt(mVal, 10) : String(parseInt(mVal, 10) || 12);
+        xlLabel.textContent = "Tháng " + mPad + "/" + yVal;
+      }
+      var parsedY = parseInt(yVal, 10);
+      if (!isNaN(parsedY) && parsedY >= XL_MIN_YEAR && parsedY <= XL_MAX_YEAR) {
+        xlMenuViewYear = parsedY;
+      }
+      if (typeof renderXlMonthYearGrid === "function") {
+        renderXlMonthYearGrid();
+      }
+
       var cLabel = document.getElementById("crewPillLabel");
       if (cLabel) cLabel.textContent = cVal ? cVal : "Tất cả 9 thuyền viên";
       var cMenu = document.getElementById("crewPillMenu");
@@ -2151,7 +2430,166 @@ function setButtonState(btn, state, text) {
       syncMonthYearCrewPills();
     }
 
+    function renderXlMonthYearGrid() {
+      var yearLbl = document.getElementById("xlMenuYearLabel");
+      var prevBtn = document.getElementById("xlYearPrev");
+      var nextBtn = document.getElementById("xlYearNext");
+      var grid = document.getElementById("xlMenuMonthGrid");
+      if (!grid) return;
+
+      if (yearLbl) yearLbl.textContent = String(xlMenuViewYear);
+      if (prevBtn) prevBtn.disabled = xlMenuViewYear <= XL_MIN_YEAR;
+      if (nextBtn) nextBtn.disabled = xlMenuViewYear >= XL_MAX_YEAR;
+
+      var selM = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var selY = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      grid.innerHTML = "";
+      for (var m = 1; m <= 12; m++) {
+        (function(monthNum) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "xl-btn xl-my-month-opt" + ((monthNum === selM && xlMenuViewYear === selY) ? " is-selected" : "");
+          btn.textContent = "Tháng " + monthNum;
+          btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            document.getElementById("monthSelect").value = String(monthNum);
+            document.getElementById("yearInput").value = String(xlMenuViewYear);
+            lastPushSucceeded = false;
+            syncMonthYearCrewPills();
+            closeXlMonthYearMenu();
+            saveDraftToLocal();
+            renderScGrid();
+            runSchedule();
+          });
+          grid.appendChild(btn);
+        })(m);
+      }
+    }
+
+    function closeXlMonthYearMenu() {
+      var wrap = document.getElementById("xlMonthYearWrap");
+      var trig = document.getElementById("xlMonthYearTrigger");
+      if (wrap) wrap.classList.remove("open");
+      if (trig) trig.setAttribute("aria-expanded", "false");
+    }
+
+    function closeXlHelpPopover() {
+      var pop = document.getElementById("xlHelpPopover");
+      var btn = document.getElementById("btnScHelp");
+      if (pop) pop.classList.remove("open");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    function initXepLichControls() {
+      var btnA = document.getElementById("btnSnapA");
+      var btnB = document.getElementById("btnSnapB");
+      if (btnA) btnA.addEventListener("click", function() { switchDraftSnapshot("A"); });
+      if (btnB) btnB.addEventListener("click", function() { switchDraftSnapshot("B"); });
+
+      var trig = document.getElementById("xlMonthYearTrigger");
+      var wrap = document.getElementById("xlMonthYearWrap");
+      if (trig && wrap) {
+        trig.addEventListener("click", function(e) {
+          e.stopPropagation();
+          closeXlHelpPopover();
+          if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
+          var curY = parseInt(document.getElementById("yearInput").value, 10);
+          if (!isNaN(curY) && curY >= XL_MIN_YEAR && curY <= XL_MAX_YEAR) {
+            xlMenuViewYear = curY;
+          }
+          renderXlMonthYearGrid();
+          var willOpen = !wrap.classList.contains("open");
+          wrap.classList.toggle("open", willOpen);
+          trig.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      }
+
+      var prevBtn = document.getElementById("xlYearPrev");
+      var nextBtn = document.getElementById("xlYearNext");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          if (xlMenuViewYear > XL_MIN_YEAR) {
+            xlMenuViewYear--;
+            renderXlMonthYearGrid();
+          }
+        });
+      }
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          if (xlMenuViewYear < XL_MAX_YEAR) {
+            xlMenuViewYear++;
+            renderXlMonthYearGrid();
+          }
+        });
+      }
+
+      var btnToggleGrid = document.getElementById("btnToggleScGrid");
+      var skelPanel = document.getElementById("xlSkeletonPanel");
+      var skelBody = document.getElementById("xlSkeletonBody");
+      if (btnToggleGrid && skelBody) {
+        btnToggleGrid.addEventListener("click", function() {
+          scGridCollapsed = !scGridCollapsed;
+          skelBody.classList.toggle("collapsed", scGridCollapsed);
+          if (skelPanel) skelPanel.classList.toggle("is-collapsed", scGridCollapsed);
+          btnToggleGrid.setAttribute("aria-expanded", scGridCollapsed ? "false" : "true");
+          btnToggleGrid.textContent = scGridCollapsed ? "▼ Mở rộng bảng" : "▲ Thu gọn bảng";
+        });
+      }
+
+      var btnFocus = document.getElementById("btnScFocus");
+      if (btnFocus) {
+        btnFocus.addEventListener("click", function() {
+          var isOn = document.body.classList.toggle("pilot-focus-mode");
+          btnFocus.classList.toggle("active", isOn);
+          btnFocus.setAttribute("aria-pressed", isOn ? "true" : "false");
+          btnFocus.textContent = isOn ? "✕ Thoát Focus" : "⛶ Focus";
+          if (typeof updateNavSlidingIndicator === "function" && !isOn) {
+            requestAnimationFrame(updateNavSlidingIndicator);
+          }
+        });
+      }
+
+      var btnHelp = document.getElementById("btnScHelp");
+      var helpPop = document.getElementById("xlHelpPopover");
+      if (btnHelp && helpPop) {
+        btnHelp.addEventListener("click", function(e) {
+          e.stopPropagation();
+          closeXlMonthYearMenu();
+          var willOpen = !helpPop.classList.contains("open");
+          helpPop.classList.toggle("open", willOpen);
+          btnHelp.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      }
+
+      var btnScrollReport = document.getElementById("btnScrollToReport");
+      if (btnScrollReport) {
+        btnScrollReport.addEventListener("click", function() {
+          var rb = document.getElementById("reportBox");
+          if (!rb) return;
+          var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          rb.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        });
+      }
+
+      document.addEventListener("click", function(e) {
+        if (!e.target.closest || !e.target.closest("#xlMonthYearWrap")) closeXlMonthYearMenu();
+        if (!e.target.closest || !e.target.closest("#xlHelpWrap")) closeXlHelpPopover();
+      });
+
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+          closeXlMonthYearMenu();
+          closeXlHelpPopover();
+        }
+      });
+
+      renderXlMonthYearGrid();
+    }
+
     initPage1PillMenus();
+    initXepLichControls();
 
     document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
     document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });

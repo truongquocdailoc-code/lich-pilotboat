@@ -374,68 +374,129 @@
            TAB CON 2: XẾP LỊCH TRỰC (TOÀN BỘ NỘI DUNG CŨ GIỮ NGUYÊN)
            ========================================================= -->
       <div id="ltViewXepLich" class="lt-subview">
-      <div class="card no-print">
-          <div class="header-bar">
-            <h1>1. Bảng Sườn Cứng</h1>
-            <div class="toolbar">
-            <label>
-              Sheet:
-              <input type="text" id="sheetInput" value="SC" readonly title="Khóa cố định duy nhất sheet SC" />
-            </label>
-            <input type="hidden" id="monthSelect" value="12" />
-            <div class="pill-dropdown" id="monthPillDropdown">
-              <div class="pill-tooltip">Chọn tháng</div>
-              <button type="button" class="pill-trigger" onclick="togglePillDropdown('monthPillDropdown', event)">
-                <span id="monthPillLabel">Tháng 12</span>
-                <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <div class="pill-menu" id="monthPillMenu" style="min-width: 150px;"></div>
+        <!-- 1. NAVY CONTROL DOCK -->
+        <section class="xl-navy-dock no-print" aria-label="Thanh điều khiển xếp lịch trực">
+          <div class="xl-nd-row">
+            <div class="xl-nd-title-wrap">
+              <h2 class="xl-nd-title">XẾP LỊCH TRỰC TỰ ĐỘNG</h2>
+              <span class="xl-status-pill" id="xlDockStatusPill">
+                <span class="xl-dot-live" aria-hidden="true"></span>
+                <span id="xlDockStatusText">Đang khởi tạo...</span>
+              </span>
             </div>
-
-            <input type="hidden" id="yearInput" value="2026" />
-            <div class="pill-dropdown" id="yearPillDropdown">
-              <div class="pill-tooltip">Chọn năm</div>
-              <button type="button" class="pill-trigger" onclick="togglePillDropdown('yearPillDropdown', event)">
-                <span id="yearPillLabel">Năm 2026</span>
-                <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            <div class="xl-nd-actions">
+              <div class="xl-snap-group" role="group" aria-label="Chuyển bản nháp sườn cứng">
+                <button type="button" class="xl-snap-btn active" id="btnSnapA" data-snap="A" aria-pressed="true" title="Chuyển sang Bản nháp A">Nháp A</button>
+                <button type="button" class="xl-snap-btn" id="btnSnapB" data-snap="B" aria-pressed="false" title="Chuyển sang Bản nháp B">Nháp B</button>
+              </div>
+              <button type="button" class="xl-btn xl-btn-ghost-dark" id="btnFetchQuick">⚡ Lấy sườn cứng nhanh</button>
+              <button type="button" class="xl-btn xl-btn-gold" id="btnRun">▶ Tính &amp; Xuất Lịch Trực</button>
+              <button type="button" class="xl-btn xl-btn-icon-danger" id="btnSample" title="Xóa trắng bảng sườn cứng" aria-label="Xóa trắng bảng sườn cứng">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                  <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                </svg>
               </button>
-              <div class="pill-menu" id="yearPillMenu" style="min-width: 145px;"></div>
             </div>
-            <button type="button" class="teal" id="btnFetchQuick">⚡ Lấy sườn cứng nhanh</button>
-            <button type="button" id="btnRun">▶ Tính &amp; Xuất Lịch Trực</button>
-            <button type="button" class="secondary" id="btnSample">Xóa trắng sườn cứng</button>
           </div>
-          <div style="width: 100%; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--report-text); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; margin-bottom: 10px;">
-            - <strong>Giải thích:</strong> sườn cứng là xếp lịch chủ động cho thuyền viên như lịch CT, P, B, NG,...
+
+          <div class="xl-nd-sep" aria-hidden="true"></div>
+
+          <div class="xl-nd-row xl-nd-row-bottom">
+            <div class="xl-nd-bottom-left">
+              <input type="hidden" id="monthSelect" value="12" />
+              <input type="hidden" id="yearInput" value="2026" />
+              <div class="xl-my-wrap" id="xlMonthYearWrap">
+                <button type="button" class="xl-month-pill" id="xlMonthYearTrigger" aria-expanded="false" aria-haspopup="dialog" title="Chọn tháng và năm xếp lịch">
+                  <span class="xl-month-dot" aria-hidden="true"></span>
+                  <span id="xlMonthYearLabel">Tháng 12/2026</span>
+                  <svg class="xl-month-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="xl-my-dropdown" id="xlMonthYearMenu" role="dialog" aria-label="Chọn tháng và năm">
+                  <div class="xl-my-year-row">
+                    <button type="button" class="xl-my-nav" id="xlYearPrev" aria-label="Năm trước" title="Năm trước">‹</button>
+                    <span class="xl-my-year-label" id="xlMenuYearLabel">2026</span>
+                    <button type="button" class="xl-my-nav" id="xlYearNext" aria-label="Năm sau" title="Năm sau">›</button>
+                  </div>
+                  <div class="xl-my-grid" id="xlMenuMonthGrid"></div>
+                </div>
+              </div>
+              <label class="xl-sheet-pill" title="Khóa cố định duy nhất sheet SC">
+                <span>Sheet:</span>
+                <input type="text" id="sheetInput" value="SC" readonly aria-label="Tên sheet" />
+              </label>
+            </div>
+            <div class="nd-sync xl-nd-sync">
+              <span class="xl-sync-dot" aria-hidden="true">●</span>
+              <span id="statusText" class="status-ok"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. KHUNG THẺ LIỀN KHỐI BAO QUANH BẢNG SƯỜN CỨNG -->
+        <section class="xl-panel no-print" id="xlSkeletonPanel" aria-label="Bảng Sườn Cứng">
+          <div class="panel-toolbar xl-panel-toolbar">
+            <div class="xl-pt-left">
+              <span class="xl-step-title"><span class="xl-step-num">1</span> Bảng Sườn Cứng</span>
+              <div class="brush-bar xl-brush-group" id="brushToolbar">
+                <button type="button" class="brush-btn xl-brush-btn active" data-brush="">Chọn vùng</button>
+                <button type="button" class="brush-btn xl-brush-btn" data-brush="VP"><span class="xl-swatch-dot" style="background:#dc2626;" aria-hidden="true"></span>VP</button>
+                <button type="button" class="brush-btn xl-brush-btn" data-brush="NT"><span class="xl-swatch-dot" style="background:#ffffff;" aria-hidden="true"></span>NT</button>
+                <button type="button" class="brush-btn xl-brush-btn" data-brush="CR"><span class="xl-swatch-dot" style="background:#ffff00;" aria-hidden="true"></span>CR</button>
+                <button type="button" class="brush-btn xl-brush-btn" data-brush="NG"><span class="xl-swatch-dot" style="background:#9fc5e8;" aria-hidden="true"></span>NG</button>
+              </div>
+            </div>
+            <div class="xl-pt-right">
+              <button type="button" id="btnUndo" class="xl-btn xl-btn-neutral" title="Hoàn tác (Cmd+Z / Ctrl+Z)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 14 4 9l5-5"></path>
+                  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path>
+                </svg>
+                <span>Hoàn tác</span>
+              </button>
+              <button type="button" id="btnToggleScGrid" class="xl-btn xl-btn-neutral" aria-expanded="true" aria-controls="xlSkeletonBody">▲ Thu gọn bảng</button>
+              <button type="button" id="btnScFocus" class="xl-btn xl-btn-neutral" aria-pressed="false" title="Ẩn tạm thanh bên để mở rộng không gian xếp lịch">⛶ Focus</button>
+              <div class="xl-help-wrap" id="xlHelpWrap">
+                <button type="button" class="xl-help-btn" id="btnScHelp" aria-expanded="false" aria-controls="xlHelpPopover" title="Giải thích Sườn cứng & mẹo thao tác">?</button>
+                <div class="xl-help-popover" id="xlHelpPopover" role="dialog" aria-label="Hướng dẫn Bảng Sườn Cứng">
+                  <h4>Sườn cứng là gì &amp; Mẹo thao tác nhanh</h4>
+                  <p>Sườn cứng là xếp lịch chủ động cho thuyền viên trước khi máy tự xếp các ca còn lại (như <b>CT, P, B, NG, VP, CR, NT</b>).</p>
+                  <ul>
+                    <li>Kéo chuột bôi đen nhiều ô rồi nhấn <b>Delete</b> để xóa hàng loạt, hoặc gõ mã ca + nhấn <b>Enter</b> để điền đồng loạt cả vùng.</li>
+                    <li>Chọn 1 trong 4 nút cọ (<b>VP, NT, CR, NG</b>) rồi kéo lướt chuột/ngón tay qua các ô để tô trực tiếp.</li>
+                    <li>Nhấn <b>Cmd/Ctrl + Z</b> để hoàn tác; nhấn <b>Esc</b> để quay lại chế độ <b>Chọn vùng</b>.</li>
+                    <li>Hỗ trợ dán trực tiếp từ Excel/Google Sheets (<b>Cmd/Ctrl + V</b>) vào bảng lưới.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl-skeleton-body" id="xlSkeletonBody">
+            <div class="table-wrap xl-sc-wrap">
+              <div id="scGridContainer"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. DẢI CẦU NỐI ĐIỀU PHỐI (WORKFLOW BRIDGE) -->
+        <div class="xl-bridge-bar no-print" id="xlWorkflowBridge" aria-label="Tiến trình xếp lịch trực">
+          <div class="xl-stepper">
+            <span class="xl-st-item" id="xlStep1"><span class="xl-st-dot" id="xlStep1Dot">1</span>① Khóa Sườn Cứng</span>
+            <span class="xl-st-arrow" aria-hidden="true">──</span>
+            <span class="xl-st-item" id="xlStep2"><span class="xl-st-dot" id="xlStep2Dot">2</span>② Tính &amp; Kiểm Tra</span>
+            <span class="xl-st-arrow" aria-hidden="true">──</span>
+            <span class="xl-st-item" id="xlStep3"><span class="xl-st-dot" id="xlStep3Dot">3</span>③ Đẩy Vào Sheet SC</span>
+          </div>
+          <div class="xl-bridge-stats">
+            <span class="xl-b-pill" id="xlLockedCountPill">🔒 0/279 ô dữ liệu</span>
+            <span class="xl-b-pill" id="xlDaysOkPill">✓ 0/31 ngày đạt chuẩn</span>
+            <button type="button" class="xl-btn xl-btn-neutral" id="btnScrollToReport">↓ Báo cáo kiểm tra chéo</button>
           </div>
         </div>
-
-        <!-- Thanh cọ quét mã nhanh & Chọn vùng Excel -->
-        <div class="brush-bar" id="brushToolbar">
-          <span class="brush-label">🖌️ Cọ quét nhanh:</span>
-          <button type="button" class="brush-btn active" data-brush="">🖱️ Chọn vùng</button>
-          <button type="button" class="brush-btn cell-VP" data-brush="VP">VP</button>
-          <button type="button" class="brush-btn cell-NT" data-brush="NT">NT</button>
-          <button type="button" class="brush-btn cell-CR" data-brush="CR">CR</button>
-          <button type="button" class="brush-btn cell-NG" data-brush="NG">NG</button>
-          <button type="button" id="btnUndo" class="secondary" style="border-radius: 999px; padding: 6px 14px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px;">
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M9 14 4 9l5-5"></path>
-    <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path>
-  </svg>
-  <span>Hoàn tác (Cmd+Z)</span>
-</button>
-        </div>
-
-        <div class="table-wrap">
-          <div id="scGridContainer"></div>
-        </div>
-
-        <p class="hint">
-          💡 <strong>Thao tác nhanh trên Sườn Cứng:</strong> Kéo chuột bôi đen nhiều ô rồi nhấn <strong>Delete</strong> để xóa hàng loạt, hoặc gõ mã ca + nhấn <strong>Enter</strong> để điền đồng loạt cả vùng (nhấn <strong>Cmd + Z</strong> để hoàn tác). Hoặc chọn 1 trong 4 nút cơ bản (<strong>VP, NT, CR, NG</strong>) trên thanh Cọ quét nhanh rồi kéo lướt chuột qua các ô để tô trực tiếp (nhấn <strong>Esc</strong> để quay lại chế độ Chọn vùng).
-        </p>
-        <div id="statusText" class="status-ok" style="margin-top: 6px;"></div>
-      </div>
 
       <!-- KHU VỰC 2: BẢNG KẾT QUẢ LỊCH TRỰC -->
       <div class="card">
