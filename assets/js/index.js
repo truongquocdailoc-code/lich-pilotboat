@@ -197,6 +197,18 @@ function setButtonState(btn, state, text) {
     let scGridCollapsed = false;
     let xlMenuViewYear = 2026;
 
+    function hasLeadingToastEmoji(text) {
+      var s = String(text || "").trimStart();
+      if (!s) return false;
+      var known = /^(?:⚡|🚩|📥|📋|✏️|↩️|🧹|🚀|🖱️|⚠️|✅|ℹ️|❌|🔒|⏳|📤)/;
+      if (known.test(s)) return true;
+      try {
+        return /^\p{Extended_Pictographic}/u.test(s);
+      } catch (e) {
+        return false;
+      }
+    }
+
     function showStatus(msg, isWarn) {
       var statusEl = document.getElementById("statusText");
       if (statusEl) statusEl.textContent = msg;
@@ -204,25 +216,25 @@ function setButtonState(btn, state, text) {
       var pop = document.getElementById("toastPopup");
       var msgEl = document.getElementById("toastMessage");
       var iconEl = document.getElementById("toastIcon");
-      var progEl = document.getElementById("toastProgressBar");
       if (!pop || !msgEl) return;
 
-      msgEl.textContent = msg;
-      if (iconEl) iconEl.textContent = isWarn ? "⚠️" : "✅";
+      var text = String(msg || "");
+      msgEl.textContent = text;
+      if (iconEl) {
+        iconEl.textContent = hasLeadingToastEmoji(text) ? "" : (isWarn ? "⚠️" : "✅");
+      }
       pop.classList.toggle("warn", Boolean(isWarn));
       pop.classList.add("show");
 
-      if (progEl) {
-        progEl.classList.remove("animating");
-        void progEl.offsetWidth;
-        progEl.classList.add("animating");
-      }
-
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(hideToastPopup, 4200);
+      toastTimer = setTimeout(hideToastPopup, isWarn ? 4000 : 3000);
     }
 
     function hideToastPopup() {
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
       var pop = document.getElementById("toastPopup");
       if (pop) pop.classList.remove("show");
     }
@@ -231,8 +243,14 @@ function setButtonState(btn, state, text) {
       const banner = document.getElementById(bannerId || "execBanner");
       const btn = document.getElementById(btnId || "btnToggleBanner");
       if (!banner || !btn) return;
-      banner.classList.toggle("collapsed");
-      btn.textContent = banner.classList.contains("collapsed") ? "Giới thiệu hệ thống ▼" : "Thu gọn ▲";
+      const isCollapsed = banner.classList.toggle("collapsed");
+      btn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+      const labelEl = btn.querySelector(".exec-toggle-label");
+      if (labelEl) {
+        labelEl.textContent = isCollapsed ? "Giới thiệu hệ thống" : "Thu gọn";
+      } else {
+        btn.textContent = isCollapsed ? "Giới thiệu hệ thống ▼" : "Thu gọn ▲";
+      }
     }
 
     function cloneScGridData(src) {
@@ -1933,9 +1951,8 @@ function setButtonState(btn, state, text) {
       }
 
       var btn = document.getElementById("btnExportExcel");
-      var oldText = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = "⏳ Đang tạo .xlsx...";
+      var exportSucceeded = false;
+      setButtonState(btn, "loading", "Đang tạo .xlsx...");
 
       try {
         var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
@@ -2150,12 +2167,16 @@ function setButtonState(btn, state, text) {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
+        exportSucceeded = true;
         showStatus("📥 Đã tải xuống tệp Excel chuẩn Lich_Truc_Pilotboat_T" + m + "_" + y + ".xlsx với đầy đủ màu sắc!", false);
       } catch (err) {
         showStatus("⚠️ Lỗi khi xuất tệp .xlsx: " + err.message, true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = oldText;
+        if (exportSucceeded) {
+          setButtonState(btn, "done", "Đã tải .xlsx");
+        } else {
+          setButtonState(btn, "reset");
+        }
       }
     }
 
@@ -2595,10 +2616,27 @@ function setButtonState(btn, state, text) {
     document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
     document.getElementById("btnResetManual").addEventListener("click", resetManualEdits);
     document.getElementById("btnPushSheets").addEventListener("click", function() {
-      openSlideConfirm({
-        title: "🚀 Đẩy kết quả vào Google Sheets (SC)",
-        desc: "Thao tác này sẽ ghi đè lịch trực mới lên vùng SC!A53:AF62 (tiêu đề ô F51). Trượt sang phải để xác nhận đẩy dữ liệu.",
-        label: "Trượt để đẩy vào Google Sheets →",
+      if (!latestOutputRows || latestOutputRows.length === 0) {
+        showStatus("⚠️ Chưa có dữ liệu lịch trực để đẩy lên Google Sheets!", true);
+        return;
+      }
+      var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
+      var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
+      var numDays = lastComputedNumDays || new Date(y, m, 0).getDate();
+      var okDays = Math.max(0, numDays - lastComputedBadDays);
+      var allOk = lastComputedBadDays === 0 && !lastComputedHasCritical;
+      var crewCount = CREW_ORDER.length;
+
+      openConfirmModal({
+        title: "Xác nhận đẩy kết quả vào Sheet SC",
+        descHtml: "Thao tác này sẽ ghi đè 9 dòng lịch trực chính thức của kỳ đang chọn lên vùng <code>SC!A53:AF62</code> (tiêu đề ô <code>F51</code>).",
+        summaryRows: [
+          { label: "Kỳ áp dụng", value: "Tháng " + m + "/" + y + " (" + numDays + " ngày)" },
+          { label: "Quân số", value: crewCount + " thuyền viên" },
+          { label: "Định biên", value: (allOk ? "Đạt chuẩn " : "Cần rà soát ") + okDays + "/" + numDays + " ngày", tone: allOk ? "ok" : "warn" }
+        ],
+        cancelLabel: "Hủy",
+        confirmLabel: "Xác nhận đẩy",
         danger: false,
         onConfirm: pushResultToGoogleSheets
       });
@@ -2606,10 +2644,11 @@ function setButtonState(btn, state, text) {
     document.getElementById("btnCopy9Rows").addEventListener("click", copyTsv9Rows);
     document.getElementById("btnExportExcel").addEventListener("click", exportResultToExcel);
     document.getElementById("btnSample").addEventListener("click", function() {
-      openSlideConfirm({
-        title: "🧹 Xóa trắng bảng sườn cứng",
-        desc: "Toàn bộ ô trên bảng sườn cứng hiện tại sẽ được xóa trắng (vẫn có thể Hoàn tác bằng Cmd+Z). Trượt sang phải để xác nhận.",
-        label: "Trượt để xóa trắng bảng →",
+      openConfirmModal({
+        title: "Xóa trắng Bảng Sườn Cứng?",
+        descHtml: "Toàn bộ các ô đang khóa trên bảng Sườn Cứng sẽ được xóa về trống. Bạn vẫn có thể bấm <strong>↶ Hoàn tác</strong> (Ctrl/Cmd+Z) hoặc <strong>⚡ Lấy sườn cứng nhanh</strong>.",
+        cancelLabel: "Hủy",
+        confirmLabel: "Xóa trắng",
         danger: true,
         onConfirm: function() {
           pushUndoSnapshot();
@@ -2622,7 +2661,7 @@ function setButtonState(btn, state, text) {
       });
     });
 
-    /* === SLIDING NAV INDICATOR & SLIDE-TO-CONFIRM === */
+    /* === SLIDING NAV INDICATOR & CONFIRM MODAL === */
 
     function updateNavSlidingIndicator() {
       var tabs = document.getElementById("mainMenuTabs");
@@ -2640,100 +2679,79 @@ function setButtonState(btn, state, text) {
     window.addEventListener("load", function() { setTimeout(updateNavSlidingIndicator, 60); });
     setTimeout(updateNavSlidingIndicator, 60);
 
-    var slideConfirmAction = null;
-    function openSlideConfirm(opts) {
-      var modal = document.getElementById("slideConfirmModal");
-      var titleEl = document.getElementById("slideConfirmTitle");
-      var descEl = document.getElementById("slideConfirmDesc");
-      var trackEl = document.getElementById("slideConfirmTrack");
-      var labelEl = document.getElementById("slideConfirmLabel");
-      var thumbEl = document.getElementById("slideConfirmThumb");
-      var fillEl = document.getElementById("slideConfirmFill");
-      if (!modal || !trackEl || !thumbEl) {
+    var confirmModalAction = null;
+    function openConfirmModal(opts) {
+      var modal = document.getElementById("confirmModal");
+      var titleEl = document.getElementById("confirmModalTitle");
+      var descEl = document.getElementById("confirmModalDesc");
+      var summaryEl = document.getElementById("confirmModalSummary");
+      var cancelBtn = document.getElementById("confirmModalCancel");
+      var okBtn = document.getElementById("confirmModalOk");
+      if (!modal || !okBtn) {
         if (opts && typeof opts.onConfirm === "function") opts.onConfirm();
         return;
       }
-      slideConfirmAction = opts && typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+
+      confirmModalAction = opts && typeof opts.onConfirm === "function" ? opts.onConfirm : null;
       if (titleEl) titleEl.textContent = (opts && opts.title) || "Xác nhận thao tác";
-      if (descEl) descEl.textContent = (opts && opts.desc) || "";
-      if (labelEl) labelEl.textContent = (opts && opts.label) || "Trượt sang phải để xác nhận →";
-      trackEl.classList.toggle("danger", Boolean(opts && opts.danger));
-      thumbEl.style.left = "4px";
-      if (fillEl) fillEl.style.width = "0px";
+      if (descEl) {
+        if (opts && opts.descHtml) {
+          descEl.innerHTML = opts.descHtml;
+        } else {
+          descEl.textContent = (opts && opts.desc) || "";
+        }
+      }
+
+      if (summaryEl) {
+        var rows = opts && Array.isArray(opts.summaryRows) ? opts.summaryRows : [];
+        if (rows.length > 0) {
+          summaryEl.innerHTML = rows.map(function(row) {
+            var valCls = "modal-summary-val";
+            if (row.tone === "ok") valCls += " is-ok";
+            else if (row.tone === "warn") valCls += " is-warn";
+            return '<div class="modal-summary-row">' +
+              '<span class="modal-summary-label">' + escapeHtml(row.label) + '</span>' +
+              '<span class="' + valCls + '">' + escapeHtml(row.value) + '</span>' +
+              '</div>';
+          }).join("");
+          summaryEl.hidden = false;
+        } else {
+          summaryEl.innerHTML = "";
+          summaryEl.hidden = true;
+        }
+      }
+
+      var isDanger = Boolean(opts && opts.danger);
+      if (cancelBtn) cancelBtn.textContent = (opts && opts.cancelLabel) || "Hủy";
+      okBtn.textContent = (opts && opts.confirmLabel) || "Xác nhận";
+      okBtn.classList.toggle("is-danger", isDanger);
+
       modal.classList.add("show");
-      setTimeout(function() { thumbEl.focus(); }, 30);
+      setTimeout(function() {
+        var target = isDanger && cancelBtn ? cancelBtn : okBtn;
+        target.focus();
+      }, 30);
     }
-    function closeSlideConfirm() {
-      var modal = document.getElementById("slideConfirmModal");
+    function closeConfirmModal() {
+      var modal = document.getElementById("confirmModal");
       if (modal) modal.classList.remove("show");
-      slideConfirmAction = null;
+      confirmModalAction = null;
     }
-    (function initSlideConfirm() {
-      var modal = document.getElementById("slideConfirmModal");
-      var track = document.getElementById("slideConfirmTrack");
-      var thumb = document.getElementById("slideConfirmThumb");
-      var fill = document.getElementById("slideConfirmFill");
-      if (!modal || !track || !thumb) return;
+    (function initConfirmModal() {
+      var modal = document.getElementById("confirmModal");
+      var okBtn = document.getElementById("confirmModalOk");
+      if (!modal || !okBtn) return;
 
-      var dragging = false;
-      var startX = 0;
-      var maxDist = 0;
-      var currentLeft = 4;
-
-      function completeSlide() {
-        dragging = false;
-        var fn = slideConfirmAction;
-        closeSlideConfirm();
+      okBtn.addEventListener("click", function() {
+        var fn = confirmModalAction;
+        closeConfirmModal();
         if (typeof fn === "function") fn();
-      }
-      function resetSlide() {
-        dragging = false;
-        thumb.style.transition = "left 0.2s ease";
-        if (fill) fill.style.transition = "width 0.2s ease";
-        thumb.style.left = "4px";
-        if (fill) fill.style.width = "0px";
-        setTimeout(function() {
-          thumb.style.transition = "";
-          if (fill) fill.style.transition = "";
-        }, 210);
-      }
-
-      thumb.addEventListener("pointerdown", function(e) {
-        dragging = true;
-        startX = e.clientX;
-        maxDist = Math.max(40, track.clientWidth - thumb.offsetWidth - 8);
-        currentLeft = 4;
-        thumb.setPointerCapture(e.pointerId);
-      });
-      thumb.addEventListener("pointermove", function(e) {
-        if (!dragging) return;
-        var dx = Math.min(maxDist, Math.max(0, e.clientX - startX));
-        currentLeft = 4 + dx;
-        thumb.style.left = currentLeft + "px";
-        if (fill) fill.style.width = (currentLeft + thumb.offsetWidth / 2) + "px";
-        if (dx >= maxDist * 0.92) {
-          completeSlide();
-        }
-      });
-      thumb.addEventListener("pointerup", function() {
-        if (!dragging) return;
-        resetSlide();
-      });
-      thumb.addEventListener("pointercancel", function() {
-        if (!dragging) return;
-        resetSlide();
-      });
-      thumb.addEventListener("keydown", function(e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          completeSlide();
-        }
       });
       modal.addEventListener("click", function(e) {
-        if (e.target === modal) closeSlideConfirm();
+        if (e.target === modal) closeConfirmModal();
       });
       document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape" && modal.classList.contains("show")) closeSlideConfirm();
+        if (e.key === "Escape" && modal.classList.contains("show")) closeConfirmModal();
       });
     })();
 

@@ -202,15 +202,42 @@
             </div>
           </div>
           <div class="exec-banner-actions">
-            <button type="button" class="exec-toggle-btn" id="btnToggleBannerLichTruc" onclick="toggleExecBanner('execBannerLichTruc', 'btnToggleBannerLichTruc')">
-              Giới thiệu hệ thống ▼
+            <button type="button" class="exec-toggle-btn" id="btnToggleBannerLichTruc" aria-expanded="false" onclick="toggleExecBanner('execBannerLichTruc', 'btnToggleBannerLichTruc')">
+              <svg class="exec-toggle-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <span class="exec-toggle-label">Giới thiệu hệ thống</span>
+              <svg class="exec-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </button>
             <div class="lt-subtab-switch" role="tablist" aria-label="Chế độ xem và xếp lịch trực">
               <button type="button" id="subtabBtnLichTruc" class="lt-subtab-btn active" role="tab" aria-selected="true" onclick="switchLichTrucSubtab('view')">
-                📋 Lịch trực
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                  <path d="M16 2v4"></path>
+                  <path d="M8 2v4"></path>
+                  <path d="M3 10h18"></path>
+                </svg>
+                <span>Lịch trực</span>
               </button>
               <button type="button" id="subtabBtnXepLich" class="lt-subtab-btn" role="tab" aria-selected="false" onclick="switchLichTrucSubtab('edit')">
-                🛠️ Xếp lịch trực
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"></path>
+                  <path d="M16 2v4"></path>
+                  <path d="M8 2v4"></path>
+                  <path d="M3 10h18"></path>
+                  <circle cx="18" cy="18" r="3"></circle>
+                  <path d="m15.2 16.2-.9-.5"></path>
+                  <path d="m21.7 20.3-.9-.5"></path>
+                  <path d="M18 14v1"></path>
+                  <path d="M18 21v1"></path>
+                  <path d="m20.8 16.2.9-.5"></path>
+                  <path d="m14.3 20.3.9-.5"></path>
+                </svg>
+                <span>Xếp lịch trực</span>
               </button>
             </div>
           </div>
@@ -512,12 +539,39 @@
               <div class="pill-menu" id="crewPillMenu" style="min-width: 245px;"></div>
             </div>
             <button type="button" class="secondary" id="btnResetManual" style="display:none;">↩️ Khôi phục lịch tự động</button>
-            <button type="button" class="secondary" onclick="window.print()">🖨️ In / Lưu PDF A4 ngang</button>
+            <button type="button" class="res-btn res-btn-print" onclick="window.print()">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path>
+                <rect x="6" y="14" width="12" height="8" rx="1"></rect>
+              </svg>
+              <span>In / Lưu PDF A4 ngang</span>
+            </button>
           </div>
           <div class="toolbar">
-            <button type="button" class="orange" id="btnPushSheets">🚀 Đẩy kết quả vào SC!</button>
-            <button type="button" id="btnCopy9Rows">📋 Copy 9 dòng (A12–AF20)</button>
-            <button type="button" class="teal" id="btnExportExcel">📥 Tải file Excel (.xlsx)</button>
+            <button type="button" class="res-btn res-btn-push" id="btnPushSheets">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 13v8"></path>
+                <path d="m8 17 4-4 4 4"></path>
+                <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"></path>
+              </svg>
+              <span>Đẩy kết quả vào SC!</span>
+            </button>
+            <button type="button" class="res-btn res-btn-copy" id="btnCopy9Rows">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+              <span>Copy 9 dòng (A12–AF20)</span>
+            </button>
+            <button type="button" class="res-btn res-btn-excel" id="btnExportExcel">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" x2="12" y1="15" y2="3"></line>
+              </svg>
+              <span>Tải file Excel (.xlsx)</span>
+            </button>
           </div>
         </div>
 
@@ -608,8 +662,16 @@
           </div>
         </div>
         <div class="exec-banner-actions">
-          <button type="button" class="exec-toggle-btn" id="btnToggleBannerGioHd" onclick="toggleExecBanner('execBannerGioHd', 'btnToggleBannerGioHd')">
-            Giới thiệu hệ thống ▼
+          <button type="button" class="exec-toggle-btn" id="btnToggleBannerGioHd" aria-expanded="false" onclick="toggleExecBanner('execBannerGioHd', 'btnToggleBannerGioHd')">
+            <svg class="exec-toggle-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <span class="exec-toggle-label">Giới thiệu hệ thống</span>
+            <svg class="exec-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
           </button>
         </div>
       </div>
@@ -783,27 +845,21 @@
  </main>
   </div>
 
-  <!-- Popup thông báo nổi bật -->
-  <div id="toastPopup" class="toast-popup no-print" role="status" aria-live="polite">
-    <span id="toastIcon" class="toast-icon">✅</span>
+  <!-- Popup thông báo gọn phía dưới màn hình -->
+  <div id="toastPopup" class="toast-popup no-print" role="status" aria-live="polite" onclick="hideToastPopup()" title="Bấm để đóng">
+    <span id="toastIcon" class="toast-icon" aria-hidden="true">✅</span>
     <span id="toastMessage"></span>
-    <button type="button" class="toast-close" onclick="hideToastPopup()">✕</button>
-    <div id="toastProgressBar" class="toast-progress-bar"></div>
   </div>
 
-  <!-- Modal Trượt để xác nhận thao tác quan trọng (Slide-to-Confirm) -->
-  <div id="slideConfirmModal" class="slide-confirm-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="slideConfirmTitle">
-    <div class="slide-confirm-card">
-      <h3 class="slide-confirm-title" id="slideConfirmTitle">⚠️ Xác nhận thao tác</h3>
-      <p class="slide-confirm-desc" id="slideConfirmDesc">Kéo thanh trượt sang phải để thực hiện.</p>
-      <div class="slide-track" id="slideConfirmTrack">
-        <div class="slide-fill" id="slideConfirmFill"></div>
-        <span class="slide-track-label" id="slideConfirmLabel">Trượt sang phải để xác nhận →</span>
-        <button type="button" class="slide-thumb" id="slideConfirmThumb" aria-label="Trượt sang phải để xác nhận">➜</button>
-      </div>
-      <div class="slide-confirm-actions">
-        <span class="slide-confirm-hint">Mẹo: Nhấn Enter trên nút mũi tên hoặc kéo sang phải</span>
-        <button type="button" class="secondary" onclick="closeSlideConfirm()">Hủy</button>
+  <!-- Modal xác nhận bấm nút -->
+  <div id="confirmModal" class="confirm-modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="confirm-modal-card" id="confirmModalCard">
+      <h3 class="confirm-modal-title" id="confirmModalTitle">Xác nhận thao tác</h3>
+      <p class="confirm-modal-desc" id="confirmModalDesc"></p>
+      <div class="modal-summary" id="confirmModalSummary" hidden></div>
+      <div class="confirm-modal-actions">
+        <button type="button" class="confirm-btn confirm-btn-cancel" id="confirmModalCancel" onclick="closeConfirmModal()">Hủy</button>
+        <button type="button" class="confirm-btn confirm-btn-ok" id="confirmModalOk">Xác nhận</button>
       </div>
     </div>
   </div>
