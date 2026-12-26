@@ -159,7 +159,17 @@
             </div>
           </div>
           <div class="exec-banner-actions">
-            <button type="button" id="btnToggleBannerTraCuu" class="exec-toggle-btn" aria-expanded="false" onclick="toggleExecBanner('execBannerTraCuu', 'btnToggleBannerTraCuu')">Giới thiệu hệ thống ▼</button>
+            <button type="button" id="btnToggleBannerTraCuu" class="exec-toggle-btn" aria-expanded="false" onclick="toggleExecBanner('execBannerTraCuu', 'btnToggleBannerTraCuu')">
+              <svg class="exec-toggle-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 16v-4"></path>
+                <path d="M12 8h.01"></path>
+              </svg>
+              <span class="exec-toggle-label">Giới thiệu hệ thống</span>
+              <svg class="exec-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
           </div>
         </div>
         <div class="exec-banner-body">
@@ -188,18 +198,44 @@
           </div>
         </div>
       </section>
-    <div class="page-card">
-      <!-- Khu vực 1: Phương án B - Thanh Tìm Kiếm Kiểu Google + Gợi ý tự động bên trong & Hàng Bộ Lọc Pill -->
-      <div class="search-toolbar">
-        <!-- Tầng 1: Thanh tìm kiếm trung tâm rộng 100% có khung gợi ý gắn liền bên trong -->
-        <div class="search-hero-row">
-          <div class="search-box-wrap" id="searchBoxWrap">
-            <svg class="search-icon-left" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <div class="tc-workspace">
+      <!-- Khu vực 1: Navy Command Dock (Mẫu 1 — 2 chế độ: Tra cứu 5 kho / Hỏi Gemini AI) -->
+      <section class="tc-navy-dock no-print" id="tcNavyDock" aria-label="Thanh điều khiển tra cứu và trợ lý AI">
+        <!-- Hàng trên: Chuyển 2 chế độ + Trạng thái tải + Làm mới / In -->
+        <div class="tc-dock-row tc-dock-top">
+          <div class="tc-mode-switch" role="tablist" aria-label="Chế độ thao tác">
+            <button type="button" id="tcModeSearchBtn" class="tc-mode-btn active" role="tab" aria-selected="true" onclick="setTcDockMode('SEARCH')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.2" y2="16.2"></line></svg>
+              <span>Tra cứu 5 kho</span>
+            </button>
+            <button type="button" id="tcModeAiBtn" class="tc-mode-btn" role="tab" aria-selected="false" onclick="setTcDockMode('AI')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8L12 3z"></path></svg>
+              <span>Hỏi Gemini AI</span>
+            </button>
+          </div>
+
+          <div class="tc-dock-actions">
+            <span id="searchStatusText" class="tc-status-text"></span>
+            <button type="button" id="btnRefreshSearch" class="tc-btn-glass" onclick="loadAllSearchData()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+              <span>Làm mới</span>
+            </button>
+            <button type="button" class="tc-btn-glass" onclick="window.print()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span>In</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hàng giữa: Ô tìm kiếm 5 kho (hoặc ô hỏi Gemini AI) -->
+        <div class="tc-dock-row tc-dock-mid" id="tcDockSearchRow">
+          <div class="search-box-wrap tc-search-wrap" id="searchBoxWrap">
+            <svg class="search-icon-left" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input
               type="text"
               id="globalSearchInput"
               class="search-input"
-              placeholder="Gõ từ khóa bất kỳ (ví dụ: a, ac quy, pilot 05, thuyền trưởng, thông tư...)"
+              placeholder="Gõ từ khóa không dấu (ví dụ: a, ac quy, pilot 05, thuyền trưởng, thông tư...)"
               autocomplete="off"
               oninput="onSearchInput()"
               onfocus="onSearchFocus()"
@@ -210,102 +246,77 @@
             <!-- Danh sách gợi ý từ khóa xổ liền bên trong thanh tìm kiếm giống Google -->
             <div class="search-suggest-panel" id="searchSuggestPanel" role="listbox"></div>
           </div>
-        </div>
 
-        <!-- Tầng 2: Hàng nút lọc Pill & Thao tác nhanh -->
-        <div class="search-filters-row">
-          <!-- Pill 1: Phạm vi dữ liệu -->
-          <div class="pill-dropdown" id="scopePillDropdown">
-            <div class="pill-tooltip">Chọn phạm vi tra cứu</div>
-            <button type="button" class="pill-trigger" onclick="togglePillDropdown('scopePillDropdown', event)">
-              <span id="scopePillLabel">Phạm vi: Tất cả (5 bảng)</span>
-              <svg class="pill-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </button>
-            <div class="pill-menu" id="scopePillMenu">
-              <button type="button" class="pill-item active" data-val="ALL" onclick="setFilter('scope', 'ALL', 'Phạm vi: Tất cả (5 bảng)')">
-                <span class="pill-check">✓</span>
-                <span class="pill-item-text"><span class="pill-item-title">Tất cả dữ liệu</span><span class="pill-item-sub">Thuyền viên + Cano + Vật tư + Văn bản + File mẫu</span></span>
-              </button>
-              <button type="button" class="pill-item" data-val="HOSO_CREW" onclick="setFilter('scope', 'HOSO_CREW', 'Phạm vi: Hồ sơ thuyền viên')">
-                <span class="pill-check"></span>
-                <span class="pill-item-text"><span class="pill-item-title">Hồ sơ & Bằng cấp thuyền viên</span><span class="pill-item-sub">Danh sách thuyền viên & chứng chỉ</span></span>
-              </button>
-              <button type="button" class="pill-item" data-val="HOSO_SHIP" onclick="setFilter('scope', 'HOSO_SHIP', 'Phạm vi: Hồ sơ tàu / cano')">
-                <span class="pill-check"></span>
-                <span class="pill-item-text"><span class="pill-item-title">Hồ sơ phương tiện / Cano</span><span class="pill-item-sub">Đăng kiểm, thông số P05, P07, P08</span></span>
-              </button>
-              <button type="button" class="pill-item" data-val="VATTU" onclick="setFilter('scope', 'VATTU', 'Phạm vi: Vật tư cano')">
-                <span class="pill-check"></span>
-                <span class="pill-item-text"><span class="pill-item-title">Vật tư & Thiết bị cano</span><span class="pill-item-sub">Danh mục vật tư P05, P07, P08</span></span>
-              </button>
-              <button type="button" class="pill-item" data-val="VANBAN" onclick="setFilter('scope', 'VANBAN', 'Phạm vi: Văn bản & Quy định')">
-                <span class="pill-check"></span>
-                <span class="pill-item-text"><span class="pill-item-title">Văn bản & Quy chế nội bộ</span><span class="pill-item-sub">Thông tư, quy chế, điều khoản</span></span>
-              </button>
-            <button type="button" class="pill-item" data-val="FILEMAU" onclick="setFilter('scope', 'FILEMAU', 'Phạm vi: File mẫu & Biểu mẫu')">
-                <span class="pill-check"></span>
-                <span class="pill-item-text"><span class="pill-item-title">File mẫu & Biểu mẫu</span><span class="pill-item-sub">Các file Excel, Word, PDF mẫu</span></span>
-              </button>
-            </div>
-          </div>
-
-          
-
-          <!-- Nút đặt lại nhanh khi đang lọc -->
-          <button type="button" id="btnResetFilters" class="action-btn reset-btn" onclick="resetAllSearchAndFilters()">
-            <span>↺ Đặt lại bộ lọc</span>
+          <button type="button" id="btnResetFilters" class="tc-btn-glass tc-btn-reset" onclick="resetAllSearchAndFilters()">
+            <span>Xóa lọc</span>
           </button>
-
-          <div class="search-filters-actions">
-            <span id="searchStatusText" style="font-size: 12.5px; color: var(--teal); font-weight: 600;"></span>
-            <button type="button" id="btnRefreshSearch" class="action-btn teal" onclick="loadAllSearchData()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-              <span>Làm mới</span>
-            </button>
-            <button type="button" class="action-btn" onclick="window.print()">
-              <span>🖨️ In danh sách</span>
-            </button>
-          </div>
         </div>
+
+        <div class="tc-dock-row tc-dock-mid tc-hidden" id="tcDockAiRow">
+          <div class="tc-ai-input-wrap">
+            <svg class="tc-ai-icon-left" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8L12 3z"></path></svg>
+            <input
+              type="text"
+              id="geminiPromptInput"
+              class="ai-ask-input tc-ai-input"
+              placeholder="Hỏi về bằng cấp, đăng kiểm, vật tư P05/P07/P08 hoặc luật hàng hải (VD: Ai sắp hết hạn bằng? Thông tư 33 quy định gì?)..."
+              onkeydown="if(event.key==='Enter'){ event.preventDefault(); askGeminiAssistant(); }"
+            />
+          </div>
+          <button type="button" id="btnAskGemini" class="tc-btn-gold" onclick="askGeminiAssistant()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.2L20 12l-5.8 2.8L12 21l-2.2-6.2L4 12l5.8-2.8L12 3z"></path></svg>
+            <span>Hỏi AI</span>
+          </button>
+          <button type="button" id="btnConfigGeminiKey" class="tc-btn-glass" onclick="configureGeminiApiKey()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="m21 2-9.6 9.6"></path><path d="m15.5 7.5 3 3L22 7l-3-3"></path></svg>
+            <span id="geminiKeyStatusLabel">Cài API Key</span>
+          </button>
+        </div>
+
+        <!-- Hàng dưới: Chip lọc nhanh tàu/hạn (hoặc gợi ý nhanh AI) -->
+        <div class="tc-dock-row tc-dock-bottom" id="tcDockSearchChips">
+          <span class="tc-dock-label">Lọc nhanh:</span>
+          <button type="button" class="tc-chip-dark active" data-ship="ALL" onclick="setShipFilter('ALL')">Tất cả</button>
+          <button type="button" class="tc-chip-dark" data-ship="P05" onclick="setShipFilter('P05')">P05 · Cam Ranh</button>
+          <button type="button" class="tc-chip-dark" data-ship="P07" onclick="setShipFilter('P07')">P07 · Vân Phong</button>
+          <button type="button" class="tc-chip-dark" data-ship="P08" onclick="setShipFilter('P08')">P08 · Nha Trang</button>
+          <button type="button" class="tc-chip-dark tc-chip-alert" id="tcChipAlert" onclick="toggleAlertFilter()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+            <span id="tcChipAlertLabel">Sắp hết hạn (0)</span>
+          </button>
+        </div>
+
+        <div class="tc-dock-row tc-dock-bottom tc-hidden" id="tcDockAiChips">
+          <span class="tc-dock-label">Gợi ý nhanh:</span>
+          <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Ai đang sắp hết hạn hoặc đã hết hạn bằng cấp?')">Bằng cấp sắp hết hạn</button>
+          <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Tình trạng đăng kiểm của tàu Pilot 05, 07, 08 hiện tại ra sao?')">Đăng kiểm P05/07/08</button>
+          <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Liệt kê các vật tư cano đang cảnh báo hoặc cần bổ sung')">Vật tư cần chú ý</button>
+          <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Tóm tắt các quy định quan trọng trong văn bản hiện có')">Tóm tắt quy định</button>
+        </div>
+      </section>
+
+      <!-- Khung trả lời Gemini AI (đặt ngay dưới Navy Dock, giữ mở khi chuyển qua lại 2 chế độ) -->
+      <div class="ai-answer-panel no-print" id="geminiAnswerPanel">
+        <div class="ai-answer-header">
+          <span id="geminiAnswerMeta">Trợ lý Gemini (gemini-3.5-flash-lite)</span>
+          <button type="button" class="ai-answer-close" onclick="document.getElementById('geminiAnswerPanel').classList.remove('show')">✕ Đóng</button>
+        </div>
+        <div id="geminiAnswerBody"></div>
       </div>
 
-      <!-- Khu vực 1B: Trợ lý hỏi đáp nhanh Gemini AI -->
-   <div class="ai-assistant-bar">
-     <div class="ai-ask-row">
-       <span class="ai-badge-title">✨ Hỏi Gemini AI:</span>
-       <input
-         type="text"
-         id="geminiPromptInput"
-         class="ai-ask-input"
-         placeholder="Hỏi về bằng cấp, đăng kiểm, vật tư P05/P07/P08 hoặc luật hàng hải (VD: Ai sắp hết hạn bằng? Thông tư 33 quy định gì?)..."
-         onkeydown="if(event.key==='Enter'){ event.preventDefault(); askGeminiAssistant(); }"
-       />
-       <button type="button" id="btnAskGemini" class="ai-btn-send" onclick="askGeminiAssistant()">
-         <span>🚀 Hỏi AI</span>
-       </button>
-       <button type="button" id="btnConfigGeminiKey" class="ai-btn-key" onclick="configureGeminiApiKey()">
-         <span id="geminiKeyStatusLabel">🔑 Cài API Key</span>
-       </button>
-     </div>
+      <!-- Dải cảnh báo hết hạn động (tự ẩn khi alertCount === 0) -->
+      <div class="tc-alert-ribbon no-print" id="tcAlertRibbon" role="status" aria-live="polite">
+        <div class="tc-alert-content">
+          <span class="tc-alert-ico" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+          </span>
+          <span id="tcAlertText"></span>
+        </div>
+        <button type="button" class="tc-alert-btn" id="tcAlertFilterBtn" onclick="toggleAlertFilter()">Lọc mục cần gia hạn →</button>
+      </div>
 
-     <div class="ai-prompt-chips">
-       <span class="ai-chips-label">Gợi ý nhanh:</span>
-       <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Ai đang sắp hết hạn hoặc đã hết hạn bằng cấp?')">⏳ Bằng cấp sắp hết hạn</button>
-       <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Tình trạng đăng kiểm của tàu Pilot 05, 07, 08 hiện tại ra sao?')">🚤 Đăng kiểm P05/07/08</button>
-       <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Liệt kê các vật tư cano đang cảnh báo hoặc cần bổ sung')">🧰 Vật tư cần chú ý</button>
-       <button type="button" class="ai-chip-btn" onclick="setAiPromptAndAsk('Tóm tắt các quy định quan trọng trong văn bản hiện có')">📚 Tóm tắt quy định</button>
-     </div>
-
-     <div class="ai-answer-panel" id="geminiAnswerPanel">
-       <div class="ai-answer-header">
-         <span id="geminiAnswerMeta">🤖 Trợ lý Gemini (gemini-3.5-flash-lite)</span>
-         <button type="button" class="ai-answer-close" onclick="document.getElementById('geminiAnswerPanel').classList.remove('show')">✕ Đóng</button>
-       </div>
-       <div id="geminiAnswerBody"></div>
-     </div>
-   </div>
       <!-- Khu vực 2: 6 Thẻ Thống Kê Nhanh (KPI Cards) -->
-      <div class="kpi-grid">
+      <div class="kpi-grid no-print">
         <div class="kpi-card" id="kpiCardCrew" onclick="quickFilterCard('HOSO_CREW', 'ALL', 'kpiCardCrew')">
           <div class="kpi-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -356,7 +367,14 @@
         </div>
       </div>
 
+      <!-- Thanh tiêu đề & nút Thu gọn / Mở rộng toàn bộ 5 bảng -->
+      <div class="sections-collapse-bar no-print" id="sectionsCollapseBar">
+        <span class="tc-sections-heading">5 KHO DỮ LIỆU TẬP TRUNG</span>
+        <button type="button" class="action-btn" id="btnToggleAllSections" data-action="expand" onclick="toggleAllVisibleSections()">Mở rộng tất cả</button>
+      </div>
+
       <!-- Khu vực 3: Kết quả tra cứu 5 bảng tách biệt (Tự động ưu tiên bảng khớp từ khóa lên trên cùng) -->
+      <div class="page-card tc-tables-card">
       <div class="content-body" id="tablesContainer">
         <!-- Thông báo khi không tìm thấy ở cả 5 bảng -->
         <div class="empty-global-box" id="emptyGlobalBox">
@@ -373,11 +391,6 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
             <span>Xóa bộ lọc</span>
           </button>
-        </div>
-
-        <!-- Thanh nút Thu gọn / Mở rộng toàn bộ 5 bảng -->
-        <div class="sections-collapse-bar" id="sectionsCollapseBar">
-          <button type="button" class="action-btn" id="btnToggleAllSections" data-action="expand" onclick="toggleAllVisibleSections()">⊞ Mở rộng tất cả</button>
         </div>
         <!-- Bảng 1: Hồ sơ & Bằng cấp thuyền viên (HOSO) -->
         <div class="section-block is-collapsed" id="blockHosoCrew" data-default-order="1">
@@ -619,6 +632,7 @@
             </table>
           </div>
         </div>
+      </div>
       </div>
     </div>
     </main>

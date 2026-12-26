@@ -14,6 +14,10 @@
    keyword: "",
    scope: "ALL",
    status: "ALL",
+   ship: "ALL",
+   dockMode: "SEARCH",
+   alertCount: 0,
+   alertSamples: [],
    activeKpiId: "",
    hosoCrew: [],
    hosoShip: [],
@@ -99,6 +103,127 @@
       renderAllTables();
     }
 
+    function setTcDockMode(mode) {
+      var nextMode = (mode === "AI") ? "AI" : "SEARCH";
+      searchState.dockMode = nextMode;
+      var isAi = nextMode === "AI";
+
+      var btnSearch = document.getElementById("tcModeSearchBtn");
+      var btnAi = document.getElementById("tcModeAiBtn");
+      if (btnSearch) {
+        btnSearch.classList.toggle("active", !isAi);
+        btnSearch.setAttribute("aria-selected", !isAi ? "true" : "false");
+      }
+      if (btnAi) {
+        btnAi.classList.toggle("active", isAi);
+        btnAi.setAttribute("aria-selected", isAi ? "true" : "false");
+      }
+
+      var searchRow = document.getElementById("tcDockSearchRow");
+      var searchChips = document.getElementById("tcDockSearchChips");
+      var aiRow = document.getElementById("tcDockAiRow");
+      var aiChips = document.getElementById("tcDockAiChips");
+      if (searchRow) searchRow.classList.toggle("tc-hidden", isAi);
+      if (searchChips) searchChips.classList.toggle("tc-hidden", isAi);
+      if (aiRow) aiRow.classList.toggle("tc-hidden", !isAi);
+      if (aiChips) aiChips.classList.toggle("tc-hidden", !isAi);
+
+      if (isAi) {
+        closeSuggestPanel();
+      }
+    }
+
+    function syncShipChipsUI() {
+      var isAlert = searchState.status === "ALERT";
+      document.querySelectorAll("#tcDockSearchChips .tc-chip-dark[data-ship]").forEach(function (btn) {
+        var code = btn.getAttribute("data-ship");
+        var active = !isAlert && searchState.ship === code;
+        btn.classList.toggle("active", active);
+      });
+
+      var alertChip = document.getElementById("tcChipAlert");
+      var alertChipLabel = document.getElementById("tcChipAlertLabel");
+      var cnt = Number(searchState.alertCount) || 0;
+      if (alertChipLabel) {
+        alertChipLabel.textContent = "Sắp hết hạn (" + cnt + ")";
+      }
+      if (alertChip) {
+        alertChip.classList.toggle("has-alerts", cnt > 0);
+        alertChip.classList.toggle("active", isAlert);
+      }
+    }
+
+    function syncAlertRibbonUI() {
+      var ribbon = document.getElementById("tcAlertRibbon");
+      var textEl = document.getElementById("tcAlertText");
+      var btnEl = document.getElementById("tcAlertFilterBtn");
+      var cnt = Number(searchState.alertCount) || 0;
+      var samples = Array.isArray(searchState.alertSamples) ? searchState.alertSamples : [];
+
+      if (ribbon) {
+        ribbon.classList.toggle("show", cnt > 0);
+      }
+      if (cnt <= 0) return;
+
+      if (textEl) {
+        var sampleHtml = samples.map(function (name) {
+          return "<b>" + escapeHtml(name) + "</b>";
+        }).join(", ");
+        var html = '<b class="tc-alert-strong">' + cnt + ' mục hết hạn / sắp hết hạn (≤ 90 ngày)</b>';
+        if (sampleHtml) {
+          html += ": " + sampleHtml + (cnt > samples.length ? ", ..." : ".");
+        } else {
+          html += ".";
+        }
+        textEl.innerHTML = html;
+      }
+
+      if (btnEl) {
+        var isAlert = searchState.status === "ALERT";
+        btnEl.classList.toggle("is-active", isAlert);
+        btnEl.textContent = isAlert ? "Hiện lại tất cả" : ("Lọc " + cnt + " mục cần gia hạn →");
+      }
+    }
+
+    function setShipFilter(shipCode) {
+      var normalized = (shipCode === "P05" || shipCode === "P07" || shipCode === "P08") ? shipCode : "ALL";
+      searchState.ship = normalized;
+      searchState.scope = "ALL";
+      searchState.status = "ALL";
+      highlightActiveKpiCard("");
+      var lbl = document.getElementById("scopePillLabel");
+      if (lbl) lbl.textContent = "Phạm vi: Tất cả (5 bảng)";
+      var menu = document.getElementById("scopePillMenu");
+      if (menu) {
+        menu.querySelectorAll(".pill-item").forEach(function (btn) {
+          var active = btn.getAttribute("data-val") === "ALL";
+          btn.classList.toggle("active", active);
+          var chk = btn.querySelector(".pill-check");
+          if (chk) chk.textContent = active ? "✓" : "";
+        });
+      }
+      syncShipChipsUI();
+      syncAlertRibbonUI();
+      renderAllTables();
+    }
+
+    function toggleAlertFilter() {
+      if (searchState.status === "ALERT") {
+        resetAllSearchAndFilters();
+        return;
+      }
+      var inp = document.getElementById("globalSearchInput");
+      if (inp) inp.value = "";
+      searchState.keyword = "";
+      var clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn) clearBtn.classList.remove("show");
+      closeSuggestPanel();
+      if (searchState.dockMode !== "SEARCH") {
+        setTcDockMode("SEARCH");
+      }
+      quickFilterCard("ALL", "ALERT", "kpiCardAlert");
+    }
+
     function quickFilterCard(scopeVal, statusVal, cardId) {
       // Nếu bấm lại đúng thẻ KPI đang bật thì đặt lại về tất cả
       if (cardId && searchState.activeKpiId === cardId) {
@@ -106,6 +231,7 @@
         return;
       }
 
+      searchState.ship = "ALL";
       var scopeLabels = {
         ALL: "Phạm vi: Tất cả (5 bảng)",
         HOSO_CREW: "Phạm vi: Hồ sơ thuyền viên",
@@ -115,15 +241,18 @@
         FILEMAU: "Phạm vi: File mẫu & Biểu mẫu"
       };
       setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (5 bảng)", true);
-   searchState.status = statusVal || "ALL";
-   highlightActiveKpiCard(cardId);
-   renderAllTables();
+      searchState.status = statusVal || "ALL";
+      highlightActiveKpiCard(cardId);
+      syncShipChipsUI();
+      syncAlertRibbonUI();
+      renderAllTables();
     }
 
     function resetAllSearchAndFilters() {
       var inp = document.getElementById("globalSearchInput");
       if (inp) inp.value = "";
       searchState.keyword = "";
+      searchState.ship = "ALL";
       var clearBtn = document.getElementById("clearSearchBtn");
       if (clearBtn) clearBtn.classList.remove("show");
       closeSuggestPanel();
@@ -131,9 +260,11 @@
       setFilter("scope", "ALL", "Phạm vi: Tất cả (5 bảng)", true);
       closeFilemauPreview();
       closeVanbanPreview();
-   searchState.status = "ALL";
-   highlightActiveKpiCard("");
-   renderAllTables();
+      searchState.status = "ALL";
+      highlightActiveKpiCard("");
+      syncShipChipsUI();
+      syncAlertRibbonUI();
+      renderAllTables();
     }
 
     // --- Bộ máy gợi ý từ khóa thông minh kiểu Google ---
@@ -910,8 +1041,8 @@
       setButtonState(refreshBtn, "loading", "Đang tải...");
       var statusEl = document.getElementById("searchStatusText");
       if (statusEl) {
-        statusEl.style.color = "var(--teal)";
-        statusEl.textContent = "⏳ Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...";
+        statusEl.style.color = "#9eb5d3";
+        statusEl.textContent = "Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...";
       }
       if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0 && searchState.filemau.length === 0) {
         renderTableSkeleton("tbodyHosoCrew", 9, 5);
@@ -956,8 +1087,8 @@
 
         if (statusEl) {
           if (allFailed) {
-            statusEl.style.color = "#dc2626";
-            statusEl.textContent = "⚠️ Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).";
+            statusEl.style.color = "#fca5a5";
+            statusEl.textContent = "Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).";
           } else {
             var uniqueDocs = {};
             searchState.vanban.forEach(function (v) {
@@ -973,19 +1104,19 @@
             if (!resArr[2].ok) failedTabs.push("VANBAN");
             if (!resArr[3].ok) failedTabs.push("FILEMAU");
             if (failedTabs.length) {
-              statusEl.style.color = "#b45309";
-              statusEl.textContent = "⚠️ Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
+              statusEl.style.color = "#fcd34d";
+              statusEl.textContent = "Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
             } else {
-              statusEl.style.color = "var(--teal)";
-              statusEl.textContent = "✅ Đã tải: " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
+              statusEl.style.color = "#6ee7b7";
+              statusEl.textContent = "● " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
             }
           }
         }
       }).catch(function (err) {
         setButtonState(refreshBtn, "reset");
         if (statusEl) {
-          statusEl.style.color = "#dc2626";
-          statusEl.textContent = "⚠️ Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.";
+          statusEl.style.color = "#fca5a5";
+          statusEl.textContent = "Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.";
         }
         console.error("Không thể xử lý dữ liệu tra cứu từ Google Sheets:", err);
       }).finally(function () {
@@ -999,15 +1130,30 @@
     function updateKpiCards() {
       var uniqueCrew = {};
       var alertCount = 0;
+      var alertSamples = [];
+      function pushAlertSample(label) {
+        var clean = String(label || "").trim();
+        if (!clean || alertSamples.length >= 3) return;
+        if (alertSamples.indexOf(clean) === -1) {
+          alertSamples.push(clean);
+        }
+      }
+
       searchState.hosoCrew.forEach(function (item) {
         uniqueCrew[item.name] = true;
-        if (item.statusLevel === "EXPIRED" || item.statusLevel === "SOON") alertCount++;
+        if (item.statusLevel === "EXPIRED" || item.statusLevel === "SOON") {
+          alertCount++;
+          pushAlertSample(item.name);
+        }
       });
 
       var uniqueShips = {};
       searchState.hosoShip.forEach(function (item) {
         uniqueShips[item.shipName] = true;
-        if (item.statusLevel === "EXPIRED" || item.statusLevel === "SOON") alertCount++;
+        if (item.statusLevel === "EXPIRED" || item.statusLevel === "SOON") {
+          alertCount++;
+          pushAlertSample(item.shipName + (item.techTitle ? " (" + item.techTitle + ")" : ""));
+        }
       });
 
       var p05 = 0, p07 = 0, p08 = 0;
@@ -1015,8 +1161,14 @@
         if (v.cano.indexOf("05") !== -1) p05++;
         else if (v.cano.indexOf("07") !== -1) p07++;
         else if (v.cano.indexOf("08") !== -1) p08++;
-        if (v.statusLevel === "EXPIRED" || v.statusLevel === "SOON") alertCount++;
+        if (v.statusLevel === "EXPIRED" || v.statusLevel === "SOON") {
+          alertCount++;
+          pushAlertSample(v.name + (v.cano ? " (" + v.cano + ")" : ""));
+        }
       });
+
+      searchState.alertCount = alertCount;
+      searchState.alertSamples = alertSamples;
 
       var uniqueDocs = {};
       searchState.vanban.forEach(function (v) {
@@ -1056,6 +1208,8 @@
           ? (fmCatCount + " nhóm lĩnh vực • Xem & tải")
           : "Chưa có dữ liệu tab FILEMAU";
       }
+      syncShipChipsUI();
+      syncAlertRibbonUI();
     }
 
     function normalizeVi(str) {
@@ -1257,14 +1411,14 @@
       var anyExpanded = visibleBlocks.some(function (el) {
         return !el.classList.contains("is-collapsed");
       });
-      barBtn.textContent = anyExpanded ? "⊟ Thu gọn tất cả" : "⊞ Mở rộng tất cả";
+      barBtn.textContent = anyExpanded ? "Thu gọn tất cả" : "Mở rộng tất cả";
       barBtn.setAttribute("data-action", anyExpanded ? "collapse" : "expand");
     }
 
     function toggleAllVisibleSections() {
       var btn = document.getElementById("btnToggleAllSections");
       var shouldCollapse = btn && btn.getAttribute("data-action") === "collapse";
-      var hasFilter = Boolean(normalizeVi(searchState.keyword)) || searchState.scope !== "ALL" || searchState.status !== "ALL";
+      var hasFilter = Boolean(normalizeVi(searchState.keyword)) || searchState.scope !== "ALL" || searchState.status !== "ALL" || searchState.ship !== "ALL";
       Object.keys(sectionCollapsed).forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -1281,14 +1435,17 @@
       var normKw = normalizeVi(rawKw);
       var scope = searchState.scope;
       var status = searchState.status;
-      var hasAnyResettableState = Boolean(normKw) || scope !== "ALL" || status !== "ALL";
-   var hasActiveFilter = Boolean(normKw) || status !== "ALL";
+      var ship = searchState.ship || "ALL";
+      var shipDigit = (ship === "P05" || ship === "P07" || ship === "P08") ? ship.slice(1) : "";
+      var hasAnyResettableState = Boolean(normKw) || scope !== "ALL" || status !== "ALL" || ship !== "ALL";
+      var hasActiveFilter = Boolean(normKw) || status !== "ALL" || ship !== "ALL";
       var resetBtn = document.getElementById("btnResetFilters");
       if (resetBtn) resetBtn.classList.toggle("show", hasAnyResettableState);
 
       // 1. Lọc Bảng 1: Hồ sơ & Bằng cấp thuyền viên
       var filteredCrew = searchState.hosoCrew.filter(function (item) {
         if (scope !== "ALL" && scope !== "HOSO_CREW") return false;
+        if (shipDigit) return false;
         if (status === "ALERT" && item.statusLevel === "OK") return false;
         if (status === "OK" && item.statusLevel !== "OK") return false;
         return matchKeyword([item.name, item.dob, item.category, item.role, item.certCode, item.docNo, item.expiry, item.statusRaw], normKw);
@@ -1318,6 +1475,7 @@
       // 2. Lọc Bảng 2: Hồ sơ phương tiện / Cano
       var filteredShip = searchState.hosoShip.filter(function (item) {
         if (scope !== "ALL" && scope !== "HOSO_SHIP") return false;
+        if (shipDigit && String(item.shipName || "").indexOf(shipDigit) === -1) return false;
         if (status === "ALERT" && item.statusLevel === "OK") return false;
         if (status === "OK" && item.statusLevel !== "OK") return false;
         return matchKeyword([item.shipName, item.yearArea, item.vehicleType, item.vehicleClass, item.techTitle, item.detail, item.expiry, item.statusRaw], normKw);
@@ -1347,6 +1505,7 @@
       // 3. Lọc Bảng 3: Vật tư & Trang thiết bị Cano
       var filteredVattu = searchState.vattu.filter(function (item) {
         if (scope !== "ALL" && scope !== "VATTU") return false;
+        if (shipDigit && String(item.cano || "").indexOf(shipDigit) === -1) return false;
         if (status === "ALERT" && item.statusLevel === "OK") return false;
         if (status === "OK" && item.statusLevel !== "OK") return false;
         return matchKeyword([item.cano, item.name, item.type, item.model, item.unit, item.note, item.expiry, item.statusRaw], normKw);
@@ -1377,6 +1536,7 @@
       // 4. Cách 2: Lọc Bảng 4 (Văn bản & Quy chế) hỗ trợ cả bộ lọc Đối tượng nếu văn bản có nhắc tới
       var filteredVanban = searchState.vanban.filter(function (item) {
         if (scope !== "ALL" && scope !== "VANBAN") return false;
+        if (shipDigit) return false;
         if (status === "ALERT") return false;
         return matchKeyword([item.code, item.title, item.category, item.summary], normKw);
       });
@@ -1423,6 +1583,7 @@
       // 5. Lọc Bảng 5: Biểu mẫu & Tài liệu chuẩn (FILEMAU)
       var filteredFilemau = searchState.filemau.filter(function (item) {
         if (scope !== "ALL" && scope !== "FILEMAU") return false;
+        if (shipDigit) return false;
         if (status === "ALERT") return false;
         return matchKeyword([item.code, item.title, item.category, item.note], normKw);
       });
@@ -1541,6 +1702,8 @@
       applyTableGroupStyling("tbodyVattu", filteredVattu.map(function (item) { return normalizeVi(item.cano); }));
       applyTableGroupStyling("tbodyVanban", filteredVanban.map(function (item) { return normalizeVi(item.code || item.title); }));
       applyTableGroupStyling("tbodyFilemau", filteredFilemau.map(function (item) { return normalizeVi(item.category); }));
+      syncShipChipsUI();
+      syncAlertRibbonUI();
     }
 
     // ============================================================
@@ -1552,7 +1715,7 @@
    var lbl = document.getElementById("geminiKeyStatusLabel");
    if (!lbl) return;
    var saved = localStorage.getItem(GEMINI_KEY_STORAGE);
-   lbl.textContent = saved ? "🔑 Đã lưu Key" : "🔑 Cài API Key";
+   lbl.textContent = saved ? "Đã lưu Key" : "Cài API Key";
  }
 
  function configureGeminiApiKey() {
@@ -1749,6 +1912,9 @@
  }
 
  function setAiPromptAndAsk(text) {
+   if (searchState.dockMode !== "AI") {
+     setTcDockMode("AI");
+   }
    var inp = document.getElementById("geminiPromptInput");
    if (!inp) return;
    inp.value = text;
@@ -1763,7 +1929,10 @@
    var willCollapse = !banner.classList.contains("collapsed");
    banner.classList.toggle("collapsed", willCollapse);
    btn.setAttribute("aria-expanded", willCollapse ? "false" : "true");
-   btn.textContent = willCollapse ? "Giới thiệu hệ thống ▼" : "Thu gọn ▲";
+   var lbl = btn.querySelector(".exec-toggle-label");
+   if (lbl) {
+     lbl.textContent = willCollapse ? "Giới thiệu hệ thống" : "Thu gọn";
+   }
  }
 
  function scrollToTopPilot() {
