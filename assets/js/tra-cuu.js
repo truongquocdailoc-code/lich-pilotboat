@@ -246,6 +246,35 @@
       syncShipChipsUI();
       syncAlertRibbonUI();
       renderAllTables();
+
+      setTimeout(function () {
+        var targetMap = {
+          HOSO_CREW: "blockHosoCrew",
+          HOSO_SHIP: "blockHosoShip",
+          VATTU: "blockVattu",
+          VANBAN: "blockVanban",
+          FILEMAU: "blockFilemau"
+        };
+        var targetEl = null;
+        if (scopeVal && targetMap[scopeVal]) {
+          targetEl = document.getElementById(targetMap[scopeVal]);
+        } else {
+          targetEl = document.getElementById("sectionsCollapseBar");
+        }
+        if (!targetEl || targetEl.offsetParent === null) {
+          var blocks = document.querySelectorAll(".section-block");
+          for (var i = 0; i < blocks.length; i++) {
+            if (blocks[i].style.display !== "none" && blocks[i].offsetParent !== null) {
+              targetEl = blocks[i];
+              break;
+            }
+          }
+        }
+        if (targetEl && typeof targetEl.scrollIntoView === "function") {
+          var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          targetEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+        }
+      }, 40);
     }
 
     function resetAllSearchAndFilters() {
@@ -1941,6 +1970,13 @@
    }
  }
 
+ function clearGeminiPrompt() {
+   var inp = document.getElementById("geminiPromptInput");
+   if (!inp) return;
+   inp.value = "";
+   inp.focus();
+ }
+
  function setAiPromptAndAsk(text) {
    if (searchState.dockMode !== "AI") {
      setTcDockMode("AI");
@@ -2002,6 +2038,11 @@
    var panel = document.getElementById("searchSuggestPanel");
    if (wrap && panel && wrap.classList.contains("has-suggestions")) {
      closeSuggestPanel();
+     return;
+   }
+   var aiInp = document.getElementById("geminiPromptInput");
+   if (searchState.dockMode === "AI" || (aiInp && document.activeElement === aiInp)) {
+     clearGeminiPrompt();
      return;
    }
    var inp = document.getElementById("globalSearchInput");

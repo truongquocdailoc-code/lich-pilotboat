@@ -1885,7 +1885,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-color: #34d399 !important;
       color: #ffffff !important;
     }
-    #mainAppContainer #btnConfigGeminiKey {
+    #mainAppContainer #btnClearAiPrompt {
       height: 40px;
     }
 
@@ -2382,7 +2382,7 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
       #mainAppContainer .tc-btn-reset,
       #mainAppContainer .tc-btn-gold,
-      #mainAppContainer #btnConfigGeminiKey {
+      #mainAppContainer #btnClearAiPrompt {
         flex: 1 1 auto;
       }
       #mainAppContainer .tc-navy-dock .search-box-wrap.tc-search-wrap .search-input,

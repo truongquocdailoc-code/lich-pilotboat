@@ -685,6 +685,10 @@ function setButtonState(btn, state, text) {
         }
       });
 
+      window.isPilotBrushActive = function() {
+        return activeBrush !== null;
+      };
+
       document.addEventListener("keydown", function(e) {
         if (e.key === "Escape" && activeBrush !== null) {
           e.preventDefault();
@@ -1837,7 +1841,7 @@ function setButtonState(btn, state, text) {
       lastPushSucceeded = false;
       renderResult(cloneRows(res.outputRows), res.numDays, m, y, res.reportText);
       document.getElementById("statusText").textContent =
-        "Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu.";
+        "Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày).";
       updateXepLichWorkflowUI();
     }
 
@@ -2547,19 +2551,6 @@ function setButtonState(btn, state, text) {
           if (skelPanel) skelPanel.classList.toggle("is-collapsed", scGridCollapsed);
           btnToggleGrid.setAttribute("aria-expanded", scGridCollapsed ? "false" : "true");
           btnToggleGrid.textContent = scGridCollapsed ? "▼ Mở rộng bảng" : "▲ Thu gọn bảng";
-        });
-      }
-
-      var btnFocus = document.getElementById("btnScFocus");
-      if (btnFocus) {
-        btnFocus.addEventListener("click", function() {
-          var isOn = document.body.classList.toggle("pilot-focus-mode");
-          btnFocus.classList.toggle("active", isOn);
-          btnFocus.setAttribute("aria-pressed", isOn ? "true" : "false");
-          btnFocus.textContent = isOn ? "✕ Thoát Focus" : "⛶ Focus";
-          if (typeof updateNavSlidingIndicator === "function" && !isOn) {
-            requestAnimationFrame(updateNavSlidingIndicator);
-          }
         });
       }
 

@@ -1024,6 +1024,95 @@ html[data-theme="dark"] .skeleton-line {
   animation: btnCheckPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* === CHẾ ĐỘ FOCUS TOÀN HỆ THỐNG === */
+body.pilot-focus-mode aside.top-nav-shell.sidebar {
+  display: none !important;
+}
+
+body.pilot-focus-mode .app-content {
+  border-radius: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* === NÚT NỔI FOCUS (#btnFocusToggle) === */
+#btnFocusToggle {
+  position: fixed;
+  right: 78px;
+  bottom: 24px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--p-accent);
+  background: var(--p-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.28);
+  z-index: 950;
+  transition: transform 0.2s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#btnFocusToggle:hover {
+  background: var(--p-dark);
+  transform: translateY(-2px);
+}
+
+#btnFocusToggle .focus-icon-exit {
+  display: none;
+}
+
+#btnFocusToggle.is-active .focus-icon-enter,
+#btnFocusToggle[aria-pressed="true"] .focus-icon-enter {
+  display: none;
+}
+
+#btnFocusToggle.is-active .focus-icon-exit,
+#btnFocusToggle[aria-pressed="true"] .focus-icon-exit {
+  display: block;
+}
+
+#btnFocusToggle.is-active,
+#btnFocusToggle[aria-pressed="true"] {
+  background: var(--p-accent);
+  color: #0f172a;
+  border-color: var(--p-accent-hi);
+}
+
+#btnFocusToggle.is-active:hover,
+#btnFocusToggle[aria-pressed="true"]:hover {
+  background: var(--p-accent-hi);
+  color: #0f172a;
+}
+
+html[data-theme="dark"] #btnFocusToggle {
+  background: var(--surface-3);
+  color: var(--navy);
+  border-color: var(--navy);
+}
+
+html[data-theme="dark"] #btnFocusToggle:hover {
+  background: var(--surface-hover);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] #btnFocusToggle.is-active,
+html[data-theme="dark"] #btnFocusToggle[aria-pressed="true"] {
+  background: var(--p-accent);
+  color: #0f172a;
+  border-color: var(--p-accent-hi);
+}
+
+html[data-theme="dark"] #btnFocusToggle.is-active:hover,
+html[data-theme="dark"] #btnFocusToggle[aria-pressed="true"]:hover {
+  background: var(--p-accent-hi);
+  color: #0f172a;
+}
+
 /* === NÚT NỔI LÊN ĐẦU TRANG (#btnScrollTop) === */
 #btnScrollTop {
   position: fixed;
@@ -1254,6 +1343,13 @@ html[data-theme="dark"] #btnScrollTop:hover {
     max-width: calc(100vw - 24px);
   }
 
+  #btnFocusToggle {
+    right: 66px;
+    bottom: 18px;
+    width: 42px;
+    height: 42px;
+  }
+
   #btnScrollTop {
     right: 16px;
     bottom: 18px;
@@ -1262,11 +1358,19 @@ html[data-theme="dark"] #btnScrollTop:hover {
   }
 }
 
+@media print {
+  #btnFocusToggle,
+  #btnScrollTop {
+    display: none !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav-sliding-indicator,
   .skeleton-line,
   .btn-spinner,
   .btn-check-icon,
+  #btnFocusToggle,
   #btnScrollTop,
   .exec-toggle-btn {
     transition: none;

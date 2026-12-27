@@ -160,6 +160,10 @@
     if (app) app.style.display = "none";
     if (gate) gate.style.display = "flex";
 
+    if (document.body && document.body.classList.contains("pilot-focus-mode")) {
+      setPilotFocusMode(false);
+    }
+
     if (typeof global.updateScrollTopVisibility === "function") {
       global.updateScrollTopVisibility();
     }
@@ -199,17 +203,88 @@
     }
   }
 
-  /* === 3. ĐĂNG KÝ SERVICE WORKER === */
+  /* === 3. CHẾ ĐỘ FOCUS TOÀN HỆ THỐNG === */
+  function syncPilotFocusButton(isOn) {
+    var btn = document.getElementById("btnFocusToggle");
+    if (!btn) return;
+    var label = isOn ? "Thoát Focus" : "Chế độ Focus";
+    btn.classList.toggle("is-active", isOn);
+    btn.setAttribute("aria-pressed", isOn ? "true" : "false");
+    btn.setAttribute("title", label);
+    btn.setAttribute("aria-label", label);
+  }
+
+  function setPilotFocusMode(isOn) {
+    if (!document.body) return;
+    var active = Boolean(isOn);
+    document.body.classList.toggle("pilot-focus-mode", active);
+    syncPilotFocusButton(active);
+    if (!active && typeof global.updateNavSlidingIndicator === "function") {
+      requestAnimationFrame(global.updateNavSlidingIndicator);
+    }
+    if (typeof global.positionGioHdBarLabels === "function") {
+      requestAnimationFrame(global.positionGioHdBarLabels);
+    }
+  }
+
+  function togglePilotFocusMode() {
+    if (!document.body) return;
+    var next = !document.body.classList.contains("pilot-focus-mode");
+    setPilotFocusMode(next);
+  }
+
+  function isPilotFocusEscBlocked() {
+    var confirmModal = document.getElementById("confirmModal");
+    if (confirmModal && confirmModal.classList.contains("show")) return true;
+
+    var monthMenu = document.getElementById("xlMonthYearMenu");
+    if (monthMenu && monthMenu.classList.contains("open")) return true;
+
+    var helpPop = document.getElementById("xlHelpPopover");
+    if (helpPop && helpPop.classList.contains("open")) return true;
+
+    var quickPop = document.getElementById("quickShiftPopover");
+    if (quickPop && quickPop.style.display === "block") return true;
+
+    if (document.querySelector(".pill-dropdown.open")) return true;
+
+    if (typeof global.isPilotBrushActive === "function" && global.isPilotBrushActive()) {
+      return true;
+    }
+    return false;
+  }
+
+  function initPilotFocusMode() {
+    syncPilotFocusButton(Boolean(document.body && document.body.classList.contains("pilot-focus-mode")));
+    if (!document.documentElement.dataset.pilotFocusEscBound) {
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        if (!document.body || document.body.getAttribute("data-focus-esc") !== "true") return;
+        if (!document.body.classList.contains("pilot-focus-mode")) return;
+        if (isPilotFocusEscBlocked()) return;
+        e.preventDefault();
+        setPilotFocusMode(false);
+      });
+      document.documentElement.dataset.pilotFocusEscBound = "1";
+    }
+  }
+
+  /* === 4. ĐĂNG KÝ SERVICE WORKER === */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("./sw.js").catch(function () {});
     });
   }
 
-  /* === 4. KHỞI TẠO & XUẤT GLOBAL === */
+  /* === 5. KHỞI TẠO & XUẤT GLOBAL === */
   initPilotTheme();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initPilotTheme, { once: true });
+    document.addEventListener("DOMContentLoaded", function () {
+      initPilotTheme();
+      initPilotFocusMode();
+    }, { once: true });
+  } else {
+    initPilotFocusMode();
   }
 
   global.ALLOWED_USERS = ALLOWED_USERS;
@@ -219,6 +294,8 @@
 
   global.applyPilotTheme = applyPilotTheme;
   global.togglePilotTheme = togglePilotTheme;
+  global.setPilotFocusMode = setPilotFocusMode;
+  global.togglePilotFocusMode = togglePilotFocusMode;
   global.getPilotAuthSession = getPilotAuthSession;
   global.unlockPilotApp = unlockPilotApp;
   global.handlePilotLogin = handlePilotLogin;
