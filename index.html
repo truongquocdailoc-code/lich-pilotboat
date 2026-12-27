@@ -705,48 +705,20 @@
       </div>
     </div>
 
-    <!-- 2. KHỐI ĐIỀU KHIỂN THỐNG NHẤT: DOCK NAVY ĐẬM + STRIP KỸ THUẬT MẢNH (PA 2) -->
+    <!-- 2. KHỐI ĐIỀU KHIỂN THỐNG NHẤT: DOCK NAVY 2 HÀNG ĐỒNG BỘ LỊCH TRỰC -->
     <section id="controlRegion" class="no-print" aria-label="Thanh điều khiển báo cáo giờ hoạt động">
       <div class="control-deck">
-        <div class="ctrl-primary" id="ctrlPrimary">
-          <div class="ctrl-left">
-            <div class="ctrl-group">
-              <span class="ctrl-lbl">Mốc báo cáo</span>
-              <div class="date-stepper">
-                <button type="button" class="nav-arrow" id="btnPrevGioHdDate" onclick="stepGioHdDate(-1)" title="Ngày trước đó" aria-label="Ngày trước đó">←</button>
-                <input type="hidden" id="gioHdReportDate" value="0" />
-                <div class="gh-dd gh-date-dd" id="gioHdDateDropdown">
-                  <button type="button" class="gh-dd-trigger gh-date-trigger" id="gioHdDateTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn mốc ngày báo cáo" onclick="toggleGioHdDropdown('gioHdDateDropdown', event)">
-                    <span id="gioHdDateLabel">Đang tải...</span>
-                    <svg class="gh-dd-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
-                  <div class="gh-dd-menu" id="gioHdDateMenu" role="listbox" aria-label="Chọn mốc ngày báo cáo"></div>
-                </div>
-                <button type="button" class="nav-arrow" id="btnNextGioHdDate" onclick="stepGioHdDate(1)" title="Ngày tiếp theo" aria-label="Ngày tiếp theo">→</button>
+        <div class="gh-dock-body">
+          <!-- HÀNG 1: TIÊU ĐỀ + HUY HIỆU & 4 NÚT HÀNH ĐỘNG -->
+          <div class="nhd-row gh-row-top">
+            <div class="nhd-head-left">
+              <div class="nhd-title-row">
+                <h1 class="nhd-title">GIỜ HOẠT ĐỘNG ĐỘI TÀU CANO</h1>
+                <span id="gioHdDateBadge" class="nhd-live"><span class="live-dot" aria-hidden="true"></span><span id="gioHdDateBadgeText">Đang tải...</span></span>
               </div>
+              <div class="nhd-sub">PILOT 05 · PILOT 07 · PILOT 08</div>
             </div>
-            <div class="ctrl-divider" aria-hidden="true"></div>
-            <div class="ctrl-group">
-              <span class="ctrl-lbl">Ngưỡng cảnh báo</span>
-              <div class="threshold-row">
-                <div class="stepper">
-                  <button type="button" class="step-btn" onclick="stepGioHdLimit(-10)" title="Giảm 10 giờ" aria-label="Giảm ngưỡng 10 giờ">−</button>
-                  <span class="step-input-wrap">
-                    <input type="number" id="gioHdLimitInput" class="step-input" min="20" max="500" step="10" value="140" aria-label="Ngưỡng mốc giờ" onchange="setGioHdLimit(this.value)" onkeydown="if(event.key==='Enter') setGioHdLimit(this.value)" />
-                    <span class="step-unit">h</span>
-                  </span>
-                  <button type="button" class="step-btn" onclick="stepGioHdLimit(10)" title="Tăng 10 giờ" aria-label="Tăng ngưỡng 10 giờ">+</button>
-                </div>
-                <div class="preset-chips" id="gioHdPresetChips">
-                  <button type="button" class="preset-chip active" data-limit="140" onclick="setGioHdLimit(140)">140h</button>
-                  <button type="button" class="preset-chip" data-limit="200" onclick="setGioHdLimit(200)">200h</button>
-                  <button type="button" class="preset-chip" data-limit="250" onclick="setGioHdLimit(250)">250h</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="ctrl-right">
-            <div class="meta-actions">
+            <div class="nhd-actions">
               <input type="hidden" id="gioHdSourceSelect" value="json" />
               <div class="gh-dd gh-source-dd" id="gioHdSourceDropdown">
                 <button type="button" class="gh-dd-trigger gh-source-trigger" id="gioHdSourceTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn nguồn dữ liệu" onclick="toggleGioHdDropdown('gioHdSourceDropdown', event)">
@@ -777,42 +749,94 @@
               <button type="button" id="btnTriggerSync" class="util-btn" onclick="triggerGitHubSyncAction()" title="Đồng bộ trực tiếp OneDrive">
                 <span aria-hidden="true">☁</span><span id="btnTriggerSyncLabel">Gọi OneDrive</span>
               </button>
+              <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
+                <span>Báo cáo</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
             </div>
-            <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
-              <span>Báo cáo</span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </button>
           </div>
-        </div>
-        <div class="report-drawer-wrap">
-          <div class="accordion" id="reportAccordion" aria-hidden="true">
-            <div class="accordion-inner">
-              <div class="report-drawer-box">
-                <div class="dock-report-grid" id="dockReportGrid">
-                  <div class="dock-report-card">
-                    <div class="drc-head">
-                      <span class="drc-title">1. Định kì (Kế toán)</span>
-                      <button type="button" class="btn btn-copy-dark btn-xs" onclick="copyZaloReport('ketoan', this)">Copy</button>
+
+          <div class="nhd-sep" aria-hidden="true"></div>
+
+          <!-- HÀNG 2: DẢI 7 NGÀY + HÔM QUA + NGƯỠNG & TRẠNG THÁI ĐỒNG BỘ -->
+          <div class="nhd-row gh-row-bottom">
+            <div class="nhd-bottom-left">
+              <div class="day-pills" id="gioHdDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
+              <button type="button" id="btnGioHdYesterday" class="btn-yesterday" onclick="selectGioHdYesterday()">Hôm qua</button>
+              <span class="gh-row-vsep" aria-hidden="true"></span>
+              <div class="gh-dd gh-limit-dd" id="gioHdLimitDropdown">
+                <button type="button" class="gh-dd-trigger gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
+                  <span id="gioHdLimitLabel">Ngưỡng: 140h</span>
+                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="gh-dd-menu gh-limit-menu" id="gioHdLimitMenu" role="menu" aria-label="Chọn ngưỡng cảnh báo giờ" onclick="event.stopPropagation()">
+                  <button type="button" class="gh-dd-item is-selected" role="menuitemradio" aria-checked="true" data-limit="140" onclick="selectGioHdLimitPreset(140)">
+                    <span class="gh-dd-check">✓</span>
+                    <div>
+                      <div class="gh-dd-title">140 giờ</div>
+                      <div class="gh-dd-meta">Mức chuẩn mặc định</div>
                     </div>
-                    <pre class="drc-body" id="zaloPreviewDinhKi">Đang tải dữ liệu...</pre>
-                  </div>
-                  <div class="dock-report-card">
-                    <div class="drc-head">
-                      <span class="drc-title">2. Hàng ngày (Báo sếp)</span>
-                      <button type="button" class="btn btn-copy-dark btn-xs" onclick="copyZaloReport('sep', this)">Copy</button>
+                  </button>
+                  <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="200" onclick="selectGioHdLimitPreset(200)">
+                    <span class="gh-dd-check"></span>
+                    <div>
+                      <div class="gh-dd-title">200 giờ</div>
+                      <div class="gh-dd-meta">Mức cao điểm</div>
                     </div>
-                    <pre class="drc-body" id="zaloPreviewHangNgay">Đang tải dữ liệu...</pre>
+                  </button>
+                  <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="250" onclick="selectGioHdLimitPreset(250)">
+                    <span class="gh-dd-check"></span>
+                    <div>
+                      <div class="gh-dd-title">250 giờ</div>
+                      <div class="gh-dd-meta">Mức mở rộng</div>
+                    </div>
+                  </button>
+                  <div class="gh-limit-menu-sep" aria-hidden="true"></div>
+                  <div class="gh-limit-custom">
+                    <span class="gh-limit-custom-lbl">Tùy ý (20–500h)</span>
+                    <div class="stepper">
+                      <button type="button" class="step-btn" onclick="stepGioHdLimit(-10)" title="Giảm 10 giờ" aria-label="Giảm ngưỡng 10 giờ">−</button>
+                      <span class="step-input-wrap">
+                        <input type="number" id="gioHdLimitInput" class="step-input" min="20" max="500" step="10" value="140" aria-label="Ngưỡng mốc giờ" onchange="setGioHdLimit(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); setGioHdLimit(this.value); }" />
+                        <span class="step-unit">h</span>
+                      </span>
+                      <button type="button" class="step-btn" onclick="stepGioHdLimit(10)" title="Tăng 10 giờ" aria-label="Tăng ngưỡng 10 giờ">+</button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
+            <span class="nhd-sync-wrap">
+              <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
+              <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
+            </span>
           </div>
         </div>
-        <!-- Strip kỹ thuật mảnh bên trong Dock Navy -->
-        <div class="ctrl-meta" id="ctrlMetaBar">
-          <div class="meta-status">
-            <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
-            <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
+
+        <div class="report-drawer-wrap">
+          <div class="accordion" id="reportAccordion" aria-hidden="true">
+            <div class="accordion-inner">
+              <div class="report-drawer-pad">
+                <div class="report-drawer-box">
+                  <div class="dock-report-grid" id="dockReportGrid">
+                    <div class="dock-report-card">
+                      <div class="drc-head">
+                        <span class="drc-title">1. Định kì (Kế toán)</span>
+                        <button type="button" class="btn btn-copy-dark btn-xs" onclick="copyZaloReport('ketoan', this)">Copy</button>
+                      </div>
+                      <pre class="drc-body" id="zaloPreviewDinhKi">Đang tải dữ liệu...</pre>
+                    </div>
+                    <div class="dock-report-card">
+                      <div class="drc-head">
+                        <span class="drc-title">2. Hàng ngày (Báo sếp)</span>
+                        <button type="button" class="btn btn-copy-dark btn-xs" onclick="copyZaloReport('sep', this)">Copy</button>
+                      </div>
+                      <pre class="drc-body" id="zaloPreviewHangNgay">Đang tải dữ liệu...</pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -131,8 +131,9 @@
     }
 
     #pageGioHD .gh-inner {
-      max-width: 1240px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: none;
+      margin: 0;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -140,7 +141,12 @@
     }
 
     #pageGioHD .exec-banner {
-      margin-bottom: 0;
+      margin-bottom: 2px;
+    }
+
+    html[data-theme="dark"] #pageGioHD .card {
+      background: var(--gh-surface);
+      border-color: var(--line-strong);
     }
 
     #pageGioHD button:not(#btnScrollTop):active {
@@ -165,82 +171,202 @@
     #pageGioHD .accordion-inner {
       overflow: hidden;
     }
-    /* === 2. DOCK NAVY ĐẬM + STRIP KỸ THUẬT MẢNH (PA 2) === */
+    /* === 2. DOCK NAVY 2 HÀNG (ĐỒNG BỘ .navy-head-dock BÊN LỊCH TRỰC) === */
     #pageGioHD .control-deck {
       position: relative;
       z-index: 30;
-      border-radius: var(--gh-radius);
+      border-radius: 13px;
       overflow: visible;
-      background: linear-gradient(90deg, var(--navy-850) 0%, var(--navy-800) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(95deg, #0f2038 0%, #172642 60%, #294574 100%);
+      border: none;
       border-bottom: 3px solid var(--gh-accent);
+      padding: 13px 17px;
       box-shadow: var(--gh-shadow-md);
       color: #f8fafc;
     }
-    #pageGioHD .ctrl-primary {
+    html[data-theme="dark"] #pageGioHD .control-deck {
+      background: linear-gradient(95deg, #091526 0%, #0d1d34 60%, #1f3b64 100%);
+      border: 1px solid #234069;
+      border-bottom: 3px solid var(--gh-accent);
+    }
+    #pageGioHD .gh-dock-body {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    #pageGioHD .nhd-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
-      padding: 11px 16px;
+      gap: 10px 14px;
     }
-    #pageGioHD .ctrl-right {
+    #pageGioHD .nhd-sep {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    #pageGioHD .nhd-head-left {
+      min-width: 0;
+    }
+    #pageGioHD .nhd-title-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-    #pageGioHD .ctrl-left {
-      display: flex;
+      gap: 9px;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 16px;
     }
-    #pageGioHD .ctrl-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    #pageGioHD .ctrl-lbl {
-      font-size: 9.8px;
+    #pageGioHD .nhd-title {
+      margin: 0;
+      font-size: 17px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.55px;
-      color: #b8c9e0;
+      letter-spacing: 0.25px;
+      color: #ffffff;
+      line-height: 1.25;
     }
-    #pageGioHD .ctrl-divider {
-      width: 1px;
-      height: 32px;
-      background: rgba(255, 255, 255, 0.16);
-    }
-
-    #pageGioHD .date-stepper {
+    #pageGioHD .nhd-live {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-    }
-    #pageGioHD .nav-arrow {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.10);
-      color: #f8fafc;
-      font-size: 14px;
+      font-size: 10.5px;
       font-weight: 800;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: background 0.14s ease, border-color 0.14s ease;
+      padding: 2px 8.5px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      white-space: nowrap;
     }
-    #pageGioHD .nav-arrow:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.4);
+    #pageGioHD .nhd-live.archive {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.42);
+    }
+    #pageGioHD .nhd-live .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    #pageGioHD .nhd-live.archive .live-dot {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    #pageGioHD .nhd-sub {
+      font-size: 11.6px;
+      color: #bdd0e8;
+      margin-top: 2px;
+    }
+    #pageGioHD .nhd-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    #pageGioHD .nhd-bottom-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    #pageGioHD .gh-row-vsep {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
     }
 
-    /* Custom dropdown menus (.gh-dd) giống .month-dd / .month-dd-menu */
+    /* Dải 7 nút ngày theo tuần T2 -> CN (đồng bộ .day-pill bên Lịch trực) */
+    #pageGioHD .day-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    #pageGioHD button.day-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      height: 38px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      cursor: pointer;
+      box-shadow: none;
+      transition: all 0.14s ease;
+    }
+    #pageGioHD button.day-pill:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #ffffff;
+    }
+    #pageGioHD button.day-pill.is-weekend {
+      border-color: rgba(251, 191, 36, 0.26);
+    }
+    #pageGioHD button.day-pill.is-key-pill:not(.active) {
+      border-color: rgba(245, 213, 101, 0.65);
+      color: var(--gold-date);
+      background: rgba(245, 213, 101, 0.10);
+    }
+    #pageGioHD button.day-pill:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+    #pageGioHD button.day-pill.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #0b1628;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.38);
+      opacity: 1;
+    }
+    #pageGioHD .day-pill small {
+      font-size: 9.2px;
+      font-weight: 700;
+      opacity: 0.9;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    #pageGioHD .day-pill b {
+      font-family: var(--gh-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.8px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    #pageGioHD button.btn-yesterday {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 11.8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: none;
+      transition: all 0.14s ease;
+    }
+    #pageGioHD button.btn-yesterday:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+    #pageGioHD button.btn-yesterday.is-yesterday {
+      border-color: var(--gold-date);
+      color: var(--gold-date);
+      background: rgba(245, 213, 101, 0.10);
+    }
+
+    /* Custom dropdown menus (.gh-dd) dùng chung cho Nguồn & Ngưỡng */
     #pageGioHD .gh-dd {
       position: relative;
       display: inline-block;
@@ -249,7 +375,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 7px;
       cursor: pointer;
       white-space: nowrap;
       transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
@@ -261,46 +387,43 @@
     #pageGioHD .gh-dd.open .gh-dd-chev {
       transform: rotate(180deg);
     }
-    #pageGioHD .gh-date-trigger {
-      height: 32px;
-      min-width: 196px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(9, 20, 38, 0.55);
-      color: var(--gold-date);
-      font-family: var(--gh-sans);
-      font-size: 12.6px;
-      font-weight: 800;
-    }
-    #pageGioHD .gh-date-trigger:hover,
-    #pageGioHD .gh-date-trigger:focus,
-    #pageGioHD .gh-date-dd.open .gh-date-trigger {
-      border-color: var(--gold-date);
-      background: rgba(9, 20, 38, 0.68);
-      color: var(--gold-date);
-      outline: none;
-    }
-    #pageGioHD .gh-date-trigger .gh-dd-chev {
-      color: #cbd5e1;
-    }
     #pageGioHD .gh-source-trigger {
-      height: 32px;
-      padding: 0 10px;
+      height: 33px;
+      padding: 0 11px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.09);
       color: #e2e8f0;
       font-family: var(--gh-sans);
-      font-size: 11.6px;
+      font-size: 11.8px;
       font-weight: 700;
     }
     #pageGioHD .gh-source-trigger:hover,
     #pageGioHD .gh-source-trigger:focus,
     #pageGioHD .gh-source-dd.open .gh-source-trigger {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       border-color: rgba(255, 255, 255, 0.36);
       color: #ffffff;
+      outline: none;
+    }
+    #pageGioHD .gh-limit-trigger {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 213, 101, 0.55);
+      background: rgba(9, 20, 38, 0.55);
+      color: var(--gold-date);
+      font-family: var(--gh-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    #pageGioHD .gh-limit-trigger:hover,
+    #pageGioHD .gh-limit-trigger:focus,
+    #pageGioHD .gh-limit-dd.open .gh-limit-trigger {
+      border-color: var(--gold-date);
+      background: rgba(9, 20, 38, 0.72);
+      color: #fde68a;
       outline: none;
     }
     #pageGioHD .gh-dd-menu {
@@ -328,6 +451,10 @@
       left: auto;
       right: 0;
       min-width: 244px;
+    }
+    #pageGioHD .gh-limit-dd .gh-dd-menu {
+      min-width: 226px;
+      overflow-y: visible;
     }
     #pageGioHD .gh-dd.open .gh-dd-menu {
       display: flex;
@@ -374,23 +501,31 @@
       margin-top: 1px;
       font-weight: 500;
     }
-    #pageGioHD button.gh-dd-item.is-tag .gh-dd-meta {
-      color: var(--run);
-      font-weight: 700;
-    }
 
-    #pageGioHD .threshold-row {
+    #pageGioHD .gh-limit-menu-sep {
+      height: 1px;
+      background: var(--line);
+      margin: 4px 6px;
+    }
+    #pageGioHD .gh-limit-custom {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px 4px;
+    }
+    #pageGioHD .gh-limit-custom-lbl {
+      font-size: 11.4px;
+      font-weight: 700;
+      color: var(--gh-muted);
+      white-space: nowrap;
     }
     #pageGioHD .stepper {
       display: inline-flex;
       align-items: center;
       height: 32px;
-      background: rgba(9, 20, 38, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: var(--gh-surface-2);
+      border: 1px solid var(--line-strong);
       border-radius: 8px;
       padding: 2px;
       gap: 2px;
@@ -400,8 +535,8 @@
       height: 26px;
       border: none;
       border-radius: 6px;
-      background: rgba(255, 255, 255, 0.10);
-      color: #f1f5f9;
+      background: var(--gh-surface-3);
+      color: var(--gh-text);
       font-size: 15px;
       font-weight: 800;
       line-height: 1;
@@ -411,7 +546,7 @@
       transition: background 0.14s ease;
     }
     #pageGioHD .step-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
+      background: var(--line-strong);
     }
     #pageGioHD .step-input-wrap {
       display: inline-flex;
@@ -422,7 +557,7 @@
       width: 44px;
       border: none;
       background: transparent;
-      color: var(--gold-date);
+      color: var(--gh-text);
       font-family: var(--gh-mono);
       font-size: 13.5px;
       font-weight: 800;
@@ -440,50 +575,30 @@
       font-family: var(--gh-mono);
       font-size: 11.5px;
       font-weight: 700;
-      color: #cbd5e1;
-    }
-    #pageGioHD .preset-chips {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    #pageGioHD .preset-chip {
-      height: 32px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.07);
-      color: #cbd5e1;
-      font-family: var(--gh-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 0 8.5px;
-      border-radius: 7px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    #pageGioHD .preset-chip:hover {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-    }
-    #pageGioHD .preset-chip.active {
-      background: rgba(245, 213, 101, 0.20);
-      border-color: var(--gold-date);
-      color: var(--gold-date);
+      color: var(--gh-muted);
     }
 
     #pageGioHD .btn-report {
-      height: 36px;
-      padding: 0 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 33px;
+      padding: 0 13px;
       border-radius: 8px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f8fafc;
       white-space: nowrap;
+      cursor: pointer;
       transition: all 0.14s ease;
     }
     #pageGioHD .btn-report:hover {
       background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
     }
     #pageGioHD .btn-report.is-open {
       background: rgba(245, 213, 101, 0.18);
@@ -533,11 +648,14 @@
     }
 
     #pageGioHD .report-drawer-wrap {
-      padding: 0 16px;
+      padding: 0;
+    }
+    #pageGioHD .report-drawer-pad {
+      padding-top: 11px;
     }
     #pageGioHD .report-drawer-box {
-      padding: 13px 0 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 12px 0 1px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
     #pageGioHD .dock-report-grid {
       display: grid;
@@ -576,28 +694,11 @@
       user-select: all;
     }
 
-    /* Strip kỹ thuật mảnh bên trong Dock Navy */
-    #pageGioHD .ctrl-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px 14px;
-      margin-top: 0;
-      padding: 8px 16px;
-      background: rgba(6, 15, 29, 0.28);
-      border: none;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 0 0 calc(var(--gh-radius) - 1px) calc(var(--gh-radius) - 1px);
-      box-shadow: none;
-      font-size: 11.4px;
-    }
-    #pageGioHD .meta-status {
+    /* Trạng thái đồng bộ đặt cùng hàng 2 bên phải (giống .nhd-sync-wrap) */
+    #pageGioHD .nhd-sync-wrap {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      color: #c8d8ec;
-      font-weight: 400;
       min-width: 0;
     }
     #pageGioHD .meta-dot {
@@ -622,16 +723,10 @@
       font-size: 11px;
       color: #9eb5d3;
       font-weight: 400;
-      word-break: break-word;
+      white-space: nowrap;
     }
     html[data-theme="dark"] #pageGioHD #gioHdStatusText {
       color: #9eb5d3;
-    }
-    #pageGioHD .meta-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
     }
     #pageGioHD .util-btn,
     #pageGioHD #btnTriggerSync,
@@ -640,7 +735,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 32px;
+      height: 33px;
       padding: 0 11px;
       margin-left: 0;
       border-radius: 8px;
@@ -648,7 +743,7 @@
       background: rgba(255, 255, 255, 0.09);
       color: #e2e8f0;
       font-family: var(--gh-sans);
-      font-size: 11.6px;
+      font-size: 11.8px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -718,7 +813,7 @@
     #pageGioHD .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 11px;
+      gap: 12px;
       align-items: stretch;
     }
     #pageGioHD .v-card {
@@ -1201,55 +1296,15 @@
     }
 
     /* === RESPONSIVE === */
-    @media (min-width: 1280px) {
-      #pageGioHD .ctrl-primary {
+    @media (min-width: 1181px) {
+      #pageGioHD .gh-row-top {
         flex-wrap: nowrap;
-        gap: 10px 8px;
-        padding: 11px 12px;
       }
-      #pageGioHD .ctrl-left {
+      #pageGioHD .gh-row-top .nhd-actions {
         flex-wrap: nowrap;
-        gap: 10px 8px;
-        min-width: 0;
-      }
-      #pageGioHD .ctrl-right {
-        flex-wrap: nowrap;
-        flex-shrink: 0;
-        gap: 6px;
-      }
-      #pageGioHD .meta-actions {
-        flex-wrap: nowrap;
-        gap: 5px;
-      }
-      #pageGioHD .date-stepper {
-        gap: 4px;
-      }
-      #pageGioHD .nav-arrow {
-        width: 28px;
-      }
-      #pageGioHD .gh-date-trigger {
-        min-width: 176px;
-        padding: 0 8px;
-      }
-      #pageGioHD .threshold-row {
-        flex-wrap: nowrap;
-        gap: 5px;
-      }
-      #pageGioHD .preset-chip {
-        padding: 0 7px;
-      }
-      #pageGioHD .gh-source-trigger {
-        padding: 0 8px;
-      }
-      #pageGioHD #btnRefreshGioHd,
-      #pageGioHD #btnTriggerSync {
-        padding: 0 9px;
-      }
-      #pageGioHD .btn-report {
-        padding: 0 11px;
       }
     }
-    @media (max-width: 1100px) {
+    @media (max-width: 1180px) {
       #pageGioHD .cards-grid { grid-template-columns: 1fr; }
       #pageGioHD .dock-report-grid { grid-template-columns: 1fr; }
     }
@@ -1257,49 +1312,45 @@
       #pageGioHD .gh-inner {
         gap: 10px;
       }
-      #pageGioHD .ctrl-primary {
-        padding: 10px 12px;
+    }
+    @media (max-width: 720px) {
+      #pageGioHD .control-deck {
+        padding: 11px 12px;
       }
-      #pageGioHD .ctrl-meta {
-        padding: 8px 12px;
+      #pageGioHD .gh-dock-body {
+        gap: 9px;
+      }
+      #pageGioHD .nhd-title {
+        font-size: 15px;
+      }
+      #pageGioHD #gioHdStatusText {
+        white-space: normal;
+        line-height: 1.35;
+      }
+      #pageGioHD .nhd-bottom-left {
+        width: 100%;
+      }
+      #pageGioHD .day-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        padding-bottom: 2px;
+        -webkit-overflow-scrolling: touch;
+      }
+      #pageGioHD button.day-pill {
+        flex-shrink: 0;
+        min-width: 52px;
       }
     }
     @media (max-width: 680px) {
       #pageGioHD .step-input {
         font-size: 16px;
       }
-      #pageGioHD .ctrl-meta {
-        justify-content: flex-start;
-      }
-      #pageGioHD .ctrl-divider {
+      #pageGioHD .gh-row-vsep {
         display: none;
       }
-      #pageGioHD .ctrl-left {
+      #pageGioHD .nhd-actions {
         width: 100%;
-        gap: 10px;
-      }
-      #pageGioHD .ctrl-group {
-        width: 100%;
-      }
-      #pageGioHD .date-stepper {
-        width: 100%;
-        flex-wrap: nowrap;
-      }
-      #pageGioHD .gh-date-dd {
-        flex: 1;
-        min-width: 0;
-      }
-      #pageGioHD .gh-date-trigger {
-        width: 100%;
-        min-width: 0;
-      }
-      #pageGioHD .ctrl-right {
-        width: 100%;
-        justify-content: flex-start;
-      }
-      #pageGioHD .meta-actions {
-        width: 100%;
-        flex-wrap: wrap;
       }
       #pageGioHD .gh-source-dd {
         flex: 1 1 170px;
@@ -1311,10 +1362,6 @@
       #pageGioHD .gh-source-dd .gh-dd-menu {
         left: 0;
         right: auto;
-      }
-      #pageGioHD .ctrl-right .btn-report {
-        width: 100%;
-        justify-content: center;
       }
       #pageGioHD .h-row {
         grid-template-columns: 1fr;

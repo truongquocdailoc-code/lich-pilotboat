@@ -85,17 +85,30 @@ function toggleGioHdReportDrawer() {
 }
 
 function syncGioHdLimitUI() {
+  var labelEl = document.getElementById("gioHdLimitLabel");
+  if (labelEl) {
+    labelEl.textContent = "Ngưỡng: " + gioHdCache.limitHours + "h";
+  }
   var input = document.getElementById("gioHdLimitInput");
   if (input && document.activeElement !== input) {
     input.value = String(gioHdCache.limitHours);
   }
-  var chipsWrap = document.getElementById("gioHdPresetChips");
-  if (chipsWrap) {
-    chipsWrap.querySelectorAll(".preset-chip").forEach(function (chip) {
-      var val = parseInt(chip.getAttribute("data-limit"), 10);
-      chip.classList.toggle("active", val === gioHdCache.limitHours);
+  var menu = document.getElementById("gioHdLimitMenu");
+  if (menu) {
+    menu.querySelectorAll(".gh-dd-item").forEach(function (btn) {
+      var val = parseInt(btn.getAttribute("data-limit"), 10);
+      var isSel = val === gioHdCache.limitHours;
+      btn.classList.toggle("is-selected", isSel);
+      btn.setAttribute("aria-checked", isSel ? "true" : "false");
+      var chk = btn.querySelector(".gh-dd-check");
+      if (chk) chk.textContent = isSel ? "✓" : "";
     });
   }
+}
+
+function selectGioHdLimitPreset(val) {
+  setGioHdLimit(val);
+  closeAllGioHdDropdowns();
 }
 
 function setGioHdLimit(val) {
@@ -224,27 +237,162 @@ function selectDatePill(idx) {
   applySelectedGioHdDate();
 }
 
-function syncGioHdDateDropdownUI() {
-  var sel = document.getElementById("gioHdReportDate");
-  var idx = gioHdCache.selectedIdx;
-  if (sel) sel.value = String(idx);
-  var menu = document.getElementById("gioHdDateMenu");
-  var labelEl = document.getElementById("gioHdDateLabel");
-  if (!menu) return;
-  var activeText = "";
-  menu.querySelectorAll(".gh-dd-item").forEach(function (btn) {
-    var isSel = parseInt(btn.getAttribute("data-idx"), 10) === idx;
-    btn.classList.toggle("is-selected", isSel);
-    btn.setAttribute("aria-selected", isSel ? "true" : "false");
-    var chk = btn.querySelector(".gh-dd-check");
-    if (chk) chk.textContent = isSel ? "✓" : "";
-    if (isSel) {
-      activeText = btn.getAttribute("data-label") || "";
-    }
-  });
-  if (labelEl && activeText) {
-    labelEl.textContent = activeText;
+function pad2GioHd(n) {
+  return (n < 10 ? "0" : "") + n;
+}
+
+function parseGioHdRowDate(dateStr) {
+  var s = String(dateStr || "").trim();
+  var m = s.match(/^0*(\d{1,2})\/0*(\d{1,2})(?:\/(\d{2,4}))?/);
+  if (!m) return null;
+  var day = parseInt(m[1], 10);
+  var month = parseInt(m[2], 10);
+  var now = new Date();
+  var year = now.getFullYear();
+  if (m[3]) {
+    year = parseInt(m[3], 10);
+    if (year < 100) year += 2000;
+  } else {
+    var curMonth = now.getMonth() + 1;
+    if (curMonth === 1 && month === 12) year -= 1;
+    else if (curMonth === 12 && month === 1) year += 1;
   }
+  var dt = new Date(year, month - 1, day);
+  if (isNaN(dt.getTime())) return null;
+  return dt;
+}
+
+function getGioHdRefDates() {
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  return {
+    todayNorm: today.getDate() + "/" + (today.getMonth() + 1),
+    yestNorm: yesterday.getDate() + "/" + (yesterday.getMonth() + 1)
+  };
+}
+
+function findGioHdYesterdayIdx() {
+  var rows = gioHdCache.rows || [];
+  if (!rows.length) return -1;
+  var refs = getGioHdRefDates();
+  for (var i = 0; i < rows.length; i++) {
+    if (normalizeShortDate(rows[i].date) === refs.yestNorm) {
+      return i;
+    }
+  }
+  return rows.length - 1;
+}
+
+function selectGioHdYesterday() {
+  var idx = findGioHdYesterdayIdx();
+  if (idx < 0) return;
+  selectGioHdRow(idx);
+}
+
+function syncGioHdDateBadge() {
+  var badge = document.getElementById("gioHdDateBadge");
+  var badgeText = document.getElementById("gioHdDateBadgeText");
+  if (!badge) return;
+  var row = gioHdCache.rows[gioHdCache.selectedIdx];
+  if (!row) {
+    badge.classList.remove("archive");
+    if (badgeText) badgeText.textContent = "Đang tải...";
+    return;
+  }
+  var refs = getGioHdRefDates();
+  var rNorm = normalizeShortDate(row.date);
+  var dt = parseGioHdRowDate(row.date);
+  var padded = dt ? (pad2GioHd(dt.getDate()) + "/" + pad2GioHd(dt.getMonth() + 1)) : row.date;
+  var label;
+  var isArchive = false;
+  if (rNorm === refs.yestNorm) {
+    label = "Chốt hôm qua";
+  } else if (rNorm === refs.todayNorm) {
+    label = "Chốt hôm nay";
+  } else {
+    label = "Ngày " + padded;
+    isArchive = true;
+  }
+  badge.classList.toggle("archive", isArchive);
+  if (badgeText) badgeText.textContent = label;
+  else badge.textContent = label;
+}
+
+function renderGioHdDayPills() {
+  var wrap = document.getElementById("gioHdDayPills");
+  var btnYest = document.getElementById("btnGioHdYesterday");
+  var rows = gioHdCache.rows || [];
+  var selRow = rows[gioHdCache.selectedIdx];
+  var refs = getGioHdRefDates();
+
+  if (btnYest) {
+    var selNorm = selRow ? normalizeShortDate(selRow.date) : "";
+    btnYest.classList.toggle("is-yesterday", Boolean(selRow && selNorm === refs.yestNorm));
+    btnYest.disabled = rows.length === 0;
+  }
+
+  if (!wrap) return;
+  if (!selRow) {
+    wrap.innerHTML = "";
+    return;
+  }
+
+  var selDt = parseGioHdRowDate(selRow.date);
+  if (!selDt) {
+    wrap.innerHTML = "";
+    return;
+  }
+
+  var rowIdxByNorm = {};
+  rows.forEach(function (r, idx) {
+    rowIdxByNorm[normalizeShortDate(r.date)] = idx;
+  });
+
+  var dow = selDt.getDay();
+  var mondayOffset = dow === 0 ? -6 : (1 - dow);
+  var wdNames = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
+  var wdFull = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+  var html = "";
+
+  for (var i = 0; i < 7; i++) {
+    var dt = new Date(selDt.getFullYear(), selDt.getMonth(), selDt.getDate() + mondayOffset + i);
+    var dy = dt.getDate();
+    var dm = dt.getMonth() + 1;
+    var norm = dy + "/" + dm;
+    var shortDate = pad2GioHd(dy) + "/" + pad2GioHd(dm);
+    var fullDate = shortDate + "/" + dt.getFullYear();
+    var matchedIdx = Object.prototype.hasOwnProperty.call(rowIdxByNorm, norm) ? rowIdxByNorm[norm] : -1;
+    var hasData = matchedIdx >= 0;
+    var isSelected = hasData && matchedIdx === gioHdCache.selectedIdx;
+    var isYesterday = norm === refs.yestNorm;
+    var isToday = norm === refs.todayNorm;
+    var isWeekend = i >= 5;
+
+    var cls = ["day-pill"];
+    if (isSelected) cls.push("active");
+    if (isWeekend) cls.push("is-weekend");
+    if (isYesterday || isToday) cls.push("is-key-pill");
+
+    var wdLabel = wdNames[i] + (isYesterday ? " · QUA" : (isToday ? " · NAY" : ""));
+    var titleText = wdFull[i] + ", " + fullDate + (hasData ? "" : " (Chưa có dữ liệu)");
+    var attr = hasData
+      ? ' onclick="selectGioHdRow(' + matchedIdx + ')" aria-selected="' + (isSelected ? "true" : "false") + '"'
+      : ' disabled aria-selected="false"';
+
+    html += '<button type="button" role="tab" class="' + cls.join(" ") + '"' + attr +
+      ' title="' + escapeHtml(titleText) + '">' +
+      '<small>' + escapeHtml(wdLabel) + '</small>' +
+      '<b>' + escapeHtml(shortDate) + '</b>' +
+    '</button>';
+  }
+
+  wrap.innerHTML = html;
+}
+
+function syncGioHdDateDropdownUI() {
+  syncGioHdDateBadge();
+  renderGioHdDayPills();
 }
 
 document.addEventListener("click", function (ev) {
@@ -309,49 +457,8 @@ document.addEventListener("keydown", function (ev) {
   var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows.slice(0, 5);
   gioHdCache.rows = activeRows;
 
-  // Mặc định chọn đúng "Hết ngày hôm qua" (N-1)
-  var now = new Date();
-  var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  var yNorm = yesterday.getDate() + "/" + (yesterday.getMonth() + 1);
-
-  var defaultIdx = activeRows.length - 1;
-  for (var i = 0; i < activeRows.length; i++) {
-    if (normalizeShortDate(activeRows[i].date) === yNorm) {
-      defaultIdx = i;
-      break;
-    }
-  }
-  gioHdCache.selectedIdx = defaultIdx;
+  gioHdCache.selectedIdx = findGioHdYesterdayIdx();
   gioHdCache.showAllRows = false;
-
-  // Nạp danh sách ngày vào custom dropdown chọn mốc báo cáo
-  var dateMenu = document.getElementById("gioHdDateMenu");
-  var dateSel = document.getElementById("gioHdReportDate");
-  if (dateSel) dateSel.value = String(defaultIdx);
-  if (dateMenu) {
-    var todayNorm = now.getDate() + "/" + (now.getMonth() + 1);
-    dateMenu.innerHTML = "";
-    activeRows.forEach(function (r, idx) {
-      var rNorm = normalizeShortDate(r.date);
-      var suffix = rNorm === yNorm ? " (Hôm qua)" : (rNorm === todayNorm ? " (Hôm nay)" : "");
-      var fullLabel = "Hết ngày " + r.date + suffix;
-      var metaText = rNorm === yNorm ? "Mốc hôm qua" : (rNorm === todayNorm ? "Mốc hôm nay" : "Ngày có dữ liệu");
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "gh-dd-item" + (suffix ? " is-tag" : "");
-      btn.setAttribute("role", "option");
-      btn.setAttribute("data-idx", String(idx));
-      btn.setAttribute("data-label", fullLabel);
-      btn.innerHTML =
-        '<span class="gh-dd-check"></span>' +
-        '<div>' +
-          '<div class="gh-dd-title">' + escapeHtml(fullLabel) + '</div>' +
-          '<div class="gh-dd-meta">' + escapeHtml(metaText) + '</div>' +
-        '</div>';
-      btn.onclick = function () { selectDatePill(idx); };
-      dateMenu.appendChild(btn);
-    });
-  }
 
   syncGioHdLimitUI();
   applySelectedGioHdDate();
@@ -792,8 +899,11 @@ function loadGioHdFromSheet(isRetryFallback) {
  function onSelectGioHdDate() {
    var sel = document.getElementById("gioHdReportDate");
    if (!sel) return;
-   gioHdCache.selectedIdx = parseInt(sel.value, 10);
-   applySelectedGioHdDate();
+   var idx = parseInt(sel.value, 10);
+   if (!isNaN(idx) && idx >= 0 && idx < gioHdCache.rows.length) {
+     gioHdCache.selectedIdx = idx;
+     applySelectedGioHdDate();
+   }
  }
 
  function stepGioHdDate(delta) {
@@ -806,6 +916,7 @@ function loadGioHdFromSheet(isRetryFallback) {
  }
 
  function selectGioHdRow(idx) {
+   if (typeof idx !== "number" || idx < 0 || idx >= gioHdCache.rows.length) return;
    gioHdCache.selectedIdx = idx;
    applySelectedGioHdDate();
  }
@@ -819,11 +930,8 @@ function loadGioHdFromSheet(isRetryFallback) {
      gioHdCache.showAllRows = true;
    }
 
-   syncGioHdDateDropdownUI();
-   var prevBtn = document.getElementById("btnPrevGioHdDate");
-   var nextBtn = document.getElementById("btnNextGioHdDate");
-   if (prevBtn) prevBtn.disabled = idx <= 0;
-   if (nextBtn) nextBtn.disabled = idx >= rows.length - 1;
+   syncGioHdDateBadge();
+   renderGioHdDayPills();
 
    syncGioHdLimitUI();
    renderGioHdCards();
