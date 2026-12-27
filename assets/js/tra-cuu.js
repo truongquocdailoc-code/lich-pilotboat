@@ -2041,8 +2041,15 @@
      return;
    }
    var aiInp = document.getElementById("geminiPromptInput");
-   if (searchState.dockMode === "AI" || (aiInp && document.activeElement === aiInp)) {
-     clearGeminiPrompt();
+   var aiPanel = document.getElementById("geminiAnswerPanel");
+   var isAiPanelOpen = Boolean(aiPanel && aiPanel.classList.contains("show"));
+   if (searchState.dockMode === "AI" || (aiInp && document.activeElement === aiInp) || isAiPanelOpen) {
+     if (searchState.dockMode === "AI" || (aiInp && document.activeElement === aiInp)) {
+       clearGeminiPrompt();
+     } else if (aiInp) {
+       aiInp.value = "";
+     }
+     if (aiPanel) aiPanel.classList.remove("show");
      return;
    }
    var inp = document.getElementById("globalSearchInput");
