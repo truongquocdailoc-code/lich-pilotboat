@@ -471,26 +471,27 @@
       user-select: all;
     }
 
-    /* Strip kỹ thuật mảnh bên dưới Dock Navy */
+    /* Strip kỹ thuật mảnh bên trong Dock Navy */
     #pageGioHD .ctrl-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px 14px;
-      margin-top: 8px;
-      padding: 7px 14px;
-      background: var(--gh-surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      box-shadow: var(--gh-shadow-sm);
+      margin-top: 0;
+      padding: 8px 16px;
+      background: rgba(6, 15, 29, 0.28);
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 0;
+      box-shadow: none;
       font-size: 11.4px;
     }
     #pageGioHD .meta-status {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      color: var(--gh-text-2);
+      color: #c8d8ec;
       font-weight: 600;
       min-width: 0;
     }
@@ -512,7 +513,7 @@
     }
     #pageGioHD #gioHdStatusText {
       font-size: 11.5px;
-      color: var(--gh-text-2);
+      color: #e2e8f0;
       font-weight: 600;
       word-break: break-word;
     }
@@ -523,32 +524,43 @@
       gap: 6px;
     }
     #pageGioHD .util-select {
-      height: 27px;
-      padding: 0 8px;
-      border-radius: 6px;
-      border: 1px solid var(--line-strong);
-      background: var(--gh-surface);
-      color: var(--gh-text-2);
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
       font-family: var(--gh-sans);
       font-size: 11.2px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    #pageGioHD .util-select:hover,
+    #pageGioHD .util-select:focus {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      outline: none;
+    }
+    #pageGioHD .util-select option {
+      background: #12233d;
+      color: #f8fafc;
     }
     #pageGioHD .util-btn,
     #pageGioHD #btnTriggerSync,
-    #pageGioHD #btnRefreshGioHd,
-    #pageGioHD #btnToggleGioHdRows {
+    #pageGioHD #btnRefreshGioHd {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      height: 27px;
+      height: 28px;
       padding: 0 10px;
       margin-left: 0;
-      border-radius: 6px;
-      border: 1px solid var(--line-strong);
-      background: var(--gh-surface);
-      color: var(--gh-text-2);
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
       font-family: var(--gh-sans);
       font-size: 11.2px;
       font-weight: 700;
@@ -559,12 +571,48 @@
     }
     #pageGioHD .util-btn:hover:not(:disabled),
     #pageGioHD #btnTriggerSync:hover:not(:disabled),
-    #pageGioHD #btnRefreshGioHd:hover:not(:disabled),
-    #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
-      border-color: var(--p08);
-      color: var(--p08-text);
-      background: var(--p08-soft);
+    #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
       filter: none;
+    }
+    /* Nút Mở rộng / Thu gọn bảng Giờ HĐ Cano (kiểu pill viền xám chuẩn chung) */
+    #pageGioHD #btnToggleGioHdRows {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      margin-left: 0;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-family: var(--gh-sans);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      filter: none;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+      filter: none;
+    }
+    html[data-theme="dark"] #pageGioHD #btnToggleGioHdRows {
+      background: var(--surface-2, #132846);
+      border-color: var(--border, #2d4c75);
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
+      background: var(--surface-3, #183256);
+      border-color: var(--border, #2d4c75);
+      color: #f8fafc;
     }
     #pageGioHD #btnRefreshGioHd.is-done {
       background: #15803d;

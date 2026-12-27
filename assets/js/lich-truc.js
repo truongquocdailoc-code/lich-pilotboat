@@ -396,10 +396,14 @@
     function toggleLtStatCols() {
       ltCache.compactCols = !ltCache.compactCols;
       var btn = document.getElementById("btnToggleLtCols");
+      var lbl = document.getElementById("btnToggleLtColsLabel");
+      if (lbl) {
+        lbl.textContent = ltCache.compactCols
+          ? "Hiện đủ bảng lịch trực"
+          : "Thu gọn bảng lịch trực";
+      }
       if (btn) {
-        btn.textContent = ltCache.compactCols
-          ? "↔ Hiện đủ bảng lịch trực"
-          : "⇥ Thu gọn bảng lịch trực";
+        btn.setAttribute("aria-expanded", ltCache.compactCols ? "false" : "true");
         btn.classList.toggle("active", !ltCache.compactCols);
       }
       var m = getSelectedLtMonth();

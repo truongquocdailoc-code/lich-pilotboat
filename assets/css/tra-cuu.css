@@ -515,38 +515,45 @@
     }
     .section-toggle-btn {
       height: 30px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      color: #1e3a8a;
+      background: #ffffff;
+      color: #334155;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: all 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .section-toggle-btn:hover {
-      background: #eff6ff;
-      border-color: #93c5fd;
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
     }
     .section-toggle-btn .toggle-chevron {
       width: 14px;
       height: 14px;
-      transform: rotate(180deg);
+      flex-shrink: 0;
+      transform: rotate(0deg);
       transition: transform 0.2s ease;
     }
-    .section-block.is-collapsed .section-toggle-btn {
-      background: #eff6ff;
-      border-color: #93c5fd;
-      color: #1d4ed8;
+    .section-toggle-btn[aria-expanded="true"] .toggle-chevron {
+      transform: rotate(180deg);
     }
-    .section-block.is-collapsed .section-toggle-btn .toggle-chevron {
-      transform: rotate(0deg);
+    .section-block.is-collapsed .section-toggle-btn {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #334155;
+    }
+    .section-block.is-collapsed .section-toggle-btn:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
     }
 
     /* Thanh nút Thu gọn / Mở rộng tất cả */
@@ -558,10 +565,36 @@
       gap: 8px;
       margin-bottom: 12px;
     }
-    .sections-collapse-bar .action-btn {
+    .sections-collapse-bar .action-btn,
+    #btnToggleAllSections {
       height: 30px;
       padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
       font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    #btnToggleAllSections:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    #btnToggleAllSections .toggle-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transform: rotate(0deg);
+      transition: transform 0.2s ease;
+    }
+    #btnToggleAllSections[aria-expanded="true"] .toggle-chevron {
+      transform: rotate(180deg);
     }
 
     /* Chế độ Tối (Dark Mode) cho thanh tiêu đề & nút thu gọn */
@@ -579,19 +612,19 @@
       background: var(--surface-1);
       border-color: var(--navy);
     }
-    html[data-theme="dark"] .section-toggle-btn {
-      background: var(--surface-2);
-      border-color: var(--border);
-      color: #7dd3fc;
+    html[data-theme="dark"] .section-toggle-btn,
+    html[data-theme="dark"] .section-block.is-collapsed .section-toggle-btn,
+    html[data-theme="dark"] #btnToggleAllSections {
+      background: var(--surface-2, #132846);
+      border-color: var(--border, #2d4c75);
+      color: #cbd5e1;
     }
-    html[data-theme="dark"] .section-toggle-btn:hover {
-      background: var(--surface-3);
-      border-color: var(--navy);
-    }
-    html[data-theme="dark"] .section-block.is-collapsed .section-toggle-btn {
-      background: #172554;
-      border-color: #2563eb;
-      color: #93c5fd;
+    html[data-theme="dark"] .section-toggle-btn:hover,
+    html[data-theme="dark"] .section-block.is-collapsed .section-toggle-btn:hover,
+    html[data-theme="dark"] #btnToggleAllSections:hover {
+      background: var(--surface-3, #183256);
+      border-color: var(--border, #2d4c75);
+      color: #f8fafc;
     }
 
     .table-wrap {
@@ -1686,9 +1719,22 @@ html[data-theme="dark"] tbody tr.group-hover td {
       z-index: 40;
       flex-wrap: nowrap;
     }
+    #mainAppContainer .tc-dock-bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      width: 100%;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 9px;
+    }
     #mainAppContainer .tc-dock-bottom {
       justify-content: flex-start;
       gap: 6px;
+      width: auto;
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     /* Cụm chuyển 2 chế độ liền khối nền tối */
@@ -2299,6 +2345,9 @@ html[data-theme="dark"] tbody tr.group-hover td {
       #mainAppContainer .tc-status-text {
         flex: 1 1 100%;
         text-align: left;
+      }
+      #mainAppContainer .tc-dock-bottom-bar {
+        align-items: flex-start;
       }
       #mainAppContainer .tc-dock-mid {
         flex-wrap: wrap;

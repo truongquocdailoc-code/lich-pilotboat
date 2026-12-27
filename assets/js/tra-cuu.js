@@ -1403,6 +1403,7 @@
     function updateCollapseAllBtnState() {
       var barBtn = document.getElementById("btnToggleAllSections");
       if (!barBtn) return;
+      var barLbl = document.getElementById("btnToggleAllSectionsLabel");
       var visibleBlocks = Object.keys(sectionCollapsed).map(function (id) {
         return document.getElementById(id);
       }).filter(function (el) {
@@ -1411,8 +1412,14 @@
       var anyExpanded = visibleBlocks.some(function (el) {
         return !el.classList.contains("is-collapsed");
       });
-      barBtn.textContent = anyExpanded ? "Thu gọn tất cả" : "Mở rộng tất cả";
+      var nextLabel = anyExpanded ? "Thu gọn tất cả" : "Mở rộng tất cả";
+      if (barLbl) {
+        barLbl.textContent = nextLabel;
+      } else {
+        barBtn.textContent = nextLabel;
+      }
       barBtn.setAttribute("data-action", anyExpanded ? "collapse" : "expand");
+      barBtn.setAttribute("aria-expanded", anyExpanded ? "true" : "false");
     }
 
     function toggleAllVisibleSections() {

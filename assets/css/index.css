@@ -1760,6 +1760,38 @@
       color: var(--soft-active-fg);
       border-color: var(--soft-active-border);
     }
+    /* Nút Mở rộng / Thu gọn bảng Lịch trực (kiểu pill viền xám chuẩn chung) */
+    #ltViewLichTruc button#btnToggleLtCols,
+    #ltViewLichTruc button#btnToggleLtCols.active {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    #ltViewLichTruc button#btnToggleLtCols:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+    #ltViewLichTruc button#btnToggleLtCols .toggle-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    #ltViewLichTruc button#btnToggleLtCols[aria-expanded="true"] .toggle-chevron {
+      transform: rotate(180deg);
+    }
     .lt-step-btn {
       width: 34px;
       height: 34px;
@@ -2018,6 +2050,17 @@
       color: var(--soft-active-fg);
       border-color: var(--soft-active-border);
     }
+    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols,
+    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols.active {
+      background: var(--surface-2, #132846);
+      border-color: var(--border, #2d4c75);
+      color: #cbd5e1;
+    }
+    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols:hover {
+      background: var(--surface-3, #183256);
+      border-color: var(--border, #2d4c75);
+      color: #f8fafc;
+    }
     html[data-theme="dark"] .lt-source-badge {
       background: #14532d;
       color: #bbf7d0;
@@ -2225,7 +2268,8 @@
   @media (prefers-reduced-motion: reduce) {
       #gioHdTable tbody tr,
       #gioHdTable tbody td,
-      #btnToggleGioHdRows .giohd-toggle-chevron {
+      #btnToggleGioHdRows .giohd-toggle-chevron,
+      #btnToggleLtCols .toggle-chevron {
         transition: none;
       }
     }

@@ -358,8 +358,9 @@
               💡 Bấm vào <strong>tên thuyền viên</strong> để làm nổi bật riêng dòng đó • Bấm <strong>số ngày</strong> trên đầu cột để xem chi tiết ở Tầng 2.
             </div>
             <div class="toolbar">
-              <button type="button" id="btnToggleLtCols" class="lt-btn-soft" onclick="toggleLtStatCols()">
-                ↔ Hiện đủ bảng lịch trực
+              <button type="button" id="btnToggleLtCols" class="lt-btn-soft" aria-expanded="false" onclick="toggleLtStatCols()">
+                <span id="btnToggleLtColsLabel">Hiện đủ bảng lịch trực</span>
+                <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
               <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
             </div>
@@ -766,25 +767,24 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- Strip kỹ thuật mảnh bên dưới Dock Navy -->
-      <div class="ctrl-meta" id="ctrlMetaBar">
-        <div class="meta-status">
-          <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
-          <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
-        </div>
-        <div class="meta-actions">
-          <select id="gioHdSourceSelect" class="util-select" aria-label="Chọn nguồn dữ liệu" onchange="selectGioHdSource(this.value)">
-            <option value="json">Nguồn: data.json (Nhanh)</option>
-            <option value="sheet">Nguồn: Google Sheets (Dự trù)</option>
-          </select>
-          <button type="button" id="btnRefreshGioHd" class="util-btn" onclick="loadGioHdFromSheet()" title="Đọc lại dữ liệu nguồn">
-            <span aria-hidden="true">↻</span><span>Làm mới</span>
-          </button>
-          <button type="button" id="btnTriggerSync" class="util-btn" onclick="triggerGitHubSyncAction()" title="Đồng bộ trực tiếp OneDrive">
-            <span aria-hidden="true">☁</span><span id="btnTriggerSyncLabel">Gọi OneDrive</span>
-          </button>
+        <!-- Strip kỹ thuật mảnh bên trong Dock Navy -->
+        <div class="ctrl-meta" id="ctrlMetaBar">
+          <div class="meta-status">
+            <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
+            <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
+          </div>
+          <div class="meta-actions">
+            <select id="gioHdSourceSelect" class="util-select" aria-label="Chọn nguồn dữ liệu" onchange="selectGioHdSource(this.value)">
+              <option value="json">Nguồn: data.json (Nhanh)</option>
+              <option value="sheet">Nguồn: Google Sheets (Dự trù)</option>
+            </select>
+            <button type="button" id="btnRefreshGioHd" class="util-btn" onclick="loadGioHdFromSheet()" title="Đọc lại dữ liệu nguồn">
+              <span aria-hidden="true">↻</span><span>Làm mới</span>
+            </button>
+            <button type="button" id="btnTriggerSync" class="util-btn" onclick="triggerGitHubSyncAction()" title="Đồng bộ trực tiếp OneDrive">
+              <span aria-hidden="true">☁</span><span id="btnTriggerSyncLabel">Gọi OneDrive</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>
