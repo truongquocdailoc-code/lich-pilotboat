@@ -2784,13 +2784,10 @@ function setButtonState(btn, state, text) {
 
     function updateScrollTopVisibility() {
       var btn = document.getElementById("btnScrollTop");
-      var gioHdPage = document.getElementById("pageGioHD");
       var appShell = document.querySelector(".app-shell");
-      if (!btn || !gioHdPage) return;
+      if (!btn) return;
       var isAppVisible = !appShell || window.getComputedStyle(appShell).display !== "none";
-      var isGioHdActive = gioHdPage.classList.contains("active") ||
-        document.documentElement.getAttribute("data-init-tab") === "gio-hd";
-      btn.classList.toggle("show", Boolean(isAppVisible && isGioHdActive && window.scrollY > 220));
+      btn.classList.toggle("show", Boolean(isAppVisible && window.scrollY > 220));
     }
 
     (function initScrollTopBtn() {
