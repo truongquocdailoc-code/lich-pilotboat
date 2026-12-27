@@ -2328,28 +2328,6 @@ function setButtonState(btn, state, text) {
       var yVal = String(document.getElementById("yearInput").value || "2026");
       var cVal = String(document.getElementById("focusCrewSelect").value || "");
 
-      var mLabel = document.getElementById("monthPillLabel");
-      if (mLabel) mLabel.textContent = "Tháng " + mVal;
-      var mMenu = document.getElementById("monthPillMenu");
-      if (mMenu) {
-        mMenu.querySelectorAll(".pill-item").forEach(function (btn) {
-          var isSel = btn.getAttribute("data-val") === mVal;
-          btn.classList.toggle("active", isSel);
-          btn.querySelector(".pill-check").textContent = isSel ? "✓" : "";
-        });
-      }
-
-      var yLabel = document.getElementById("yearPillLabel");
-      if (yLabel) yLabel.textContent = "Năm " + yVal;
-      var yMenu = document.getElementById("yearPillMenu");
-      if (yMenu) {
-        yMenu.querySelectorAll(".pill-item").forEach(function (btn) {
-          var isSel = btn.getAttribute("data-val") === yVal;
-          btn.classList.toggle("active", isSel);
-          btn.querySelector(".pill-check").textContent = isSel ? "✓" : "";
-        });
-      }
-
       var xlLabel = document.getElementById("xlMonthYearLabel");
       if (xlLabel) {
         var mPad = parseInt(mVal, 10) < 10 ? "0" + parseInt(mVal, 10) : String(parseInt(mVal, 10) || 12);
@@ -2376,52 +2354,6 @@ function setButtonState(btn, state, text) {
     }
 
     function initPage1PillMenus() {
-      var mMenu = document.getElementById("monthPillMenu");
-      if (mMenu) {
-        mMenu.innerHTML = "";
-        for (var m = 1; m <= 12; m++) {
-          (function (monthNum) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "pill-item";
-            btn.setAttribute("data-val", String(monthNum));
-            btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">Tháng ' + monthNum + '</span>';
-            btn.onclick = function () {
-              document.getElementById("monthSelect").value = String(monthNum);
-              syncMonthYearCrewPills();
-              closeAllPillDropdowns();
-              saveDraftToLocal();
-              renderScGrid();
-              runSchedule();
-            };
-            mMenu.appendChild(btn);
-          })(m);
-        }
-      }
-
-      var yMenu = document.getElementById("yearPillMenu");
-      if (yMenu) {
-        yMenu.innerHTML = "";
-        for (var y = 2025; y <= 2030; y++) {
-          (function (yearNum) {
-            var btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "pill-item";
-            btn.setAttribute("data-val", String(yearNum));
-            btn.innerHTML = '<span class="pill-check"></span><span class="pill-item-title">Năm ' + yearNum + '</span>';
-            btn.onclick = function () {
-              document.getElementById("yearInput").value = String(yearNum);
-              syncMonthYearCrewPills();
-              closeAllPillDropdowns();
-              saveDraftToLocal();
-              renderScGrid();
-              runSchedule();
-            };
-            yMenu.appendChild(btn);
-          })(y);
-        }
-      }
-
       var cMenu = document.getElementById("crewPillMenu");
       if (cMenu) {
         cMenu.innerHTML = "";

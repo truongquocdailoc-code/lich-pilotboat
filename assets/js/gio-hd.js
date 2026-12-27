@@ -404,7 +404,6 @@ function triggerGitHubSyncAction() {
   var btn = document.getElementById("btnTriggerSync");
   var btnLabel = document.getElementById("btnTriggerSyncLabel");
   var statusEl = document.getElementById("gioHdStatusText");
-  var webAppUrl = "https://script.google.com/macros/s/AKfycbwpbXwT6sb-aKDR8QUU1yCHd5IafFHCrePoLui7o-Fc9-cP8fKrWiiIEv6U-FcPU_5S/exec";
   var repoApiBase = "https://api.github.com/repos/truongquocdailoc-code/lich-pilotboat";
   var runsApi = repoApiBase + "/actions/workflows/sync.yml/runs?per_page=1";
   var contentsApi = repoApiBase + "/contents/data.json";
@@ -516,7 +515,7 @@ function triggerGitHubSyncAction() {
   }
 
   Promise.all(prepareTasks).finally(function () {
-    fetch(webAppUrl, {
+    fetch(WEB_APP_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },

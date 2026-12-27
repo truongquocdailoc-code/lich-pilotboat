@@ -82,23 +82,6 @@
         searchState.status = "ALL";
         highlightActiveKpiCard("");
       }
-      var map = {
-        scope: { label: "scopePillLabel", menu: "scopePillMenu" }
-      };
-      var cfg = map[type];
-      if (cfg) {
-        var lbl = document.getElementById(cfg.label);
-        if (lbl) lbl.textContent = labelText;
-        var menu = document.getElementById(cfg.menu);
-        if (menu) {
-          menu.querySelectorAll(".pill-item").forEach(function (btn) {
-            var active = btn.getAttribute("data-val") === val;
-            btn.classList.toggle("active", active);
-            var chk = btn.querySelector(".pill-check");
-            if (chk) chk.textContent = active ? "✓" : "";
-          });
-        }
-      }
       document.querySelectorAll(".pill-dropdown.open").forEach(function (d) { d.classList.remove("open"); });
       renderAllTables();
     }
@@ -191,17 +174,6 @@
       searchState.scope = "ALL";
       searchState.status = "ALL";
       highlightActiveKpiCard("");
-      var lbl = document.getElementById("scopePillLabel");
-      if (lbl) lbl.textContent = "Phạm vi: Tất cả (5 bảng)";
-      var menu = document.getElementById("scopePillMenu");
-      if (menu) {
-        menu.querySelectorAll(".pill-item").forEach(function (btn) {
-          var active = btn.getAttribute("data-val") === "ALL";
-          btn.classList.toggle("active", active);
-          var chk = btn.querySelector(".pill-check");
-          if (chk) chk.textContent = active ? "✓" : "";
-        });
-      }
       syncShipChipsUI();
       syncAlertRibbonUI();
       renderAllTables();
