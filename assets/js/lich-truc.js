@@ -1074,5 +1074,11 @@
       }
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") closeLtMonthMenu();
+      if (ev.key !== "Escape") return;
+      var dd = document.getElementById("ltMonthDropdown");
+      if (dd && dd.classList.contains("open")) {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        closeLtMonthMenu();
+      }
     });

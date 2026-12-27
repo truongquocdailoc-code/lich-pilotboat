@@ -253,7 +253,12 @@ document.addEventListener("click", function (ev) {
   }
 });
 document.addEventListener("keydown", function (ev) {
-  if (ev.key === "Escape") closeAllGioHdDropdowns();
+  if (ev.key !== "Escape") return;
+  if (document.querySelector("#pageGioHD .gh-dd.open")) {
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    closeAllGioHdDropdowns();
+  }
 });
 
  function parseDurationToMinutes(val) {

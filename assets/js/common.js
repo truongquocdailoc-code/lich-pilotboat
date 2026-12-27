@@ -237,8 +237,13 @@
     var confirmModal = document.getElementById("confirmModal");
     if (confirmModal && confirmModal.classList.contains("show")) return true;
 
-    var monthMenu = document.getElementById("xlMonthYearMenu");
-    if (monthMenu && monthMenu.classList.contains("open")) return true;
+    var monthWrap = document.getElementById("xlMonthYearWrap");
+    if (monthWrap && monthWrap.classList.contains("open")) return true;
+
+    var ltMonthDd = document.getElementById("ltMonthDropdown");
+    if (ltMonthDd && ltMonthDd.classList.contains("open")) return true;
+
+    if (document.querySelector("#pageGioHD .gh-dd.open")) return true;
 
     var helpPop = document.getElementById("xlHelpPopover");
     if (helpPop && helpPop.classList.contains("open")) return true;

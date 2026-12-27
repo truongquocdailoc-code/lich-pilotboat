@@ -77,6 +77,15 @@ document.addEventListener("click", function (e) {
   }
 });
 
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  if (document.querySelector(".pill-dropdown.open")) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeAllPillDropdowns();
+  }
+});
+
 
 var BTN_SPINNER_SVG = '<svg class="btn-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 var BTN_CHECK_SVG = '<svg class="btn-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -692,6 +701,7 @@ function setButtonState(btn, state, text) {
       document.addEventListener("keydown", function(e) {
         if (e.key === "Escape" && activeBrush !== null) {
           e.preventDefault();
+          e.stopImmediatePropagation();
           var selectBtn = bar.querySelector('.brush-btn[data-brush=""]');
           if (selectBtn) selectBtn.click();
           showStatus("🖱️ Đã chuyển về chế độ Chọn vùng (Excel).", false);
@@ -1736,6 +1746,16 @@ function setButtonState(btn, state, text) {
         }
       });
 
+      document.addEventListener("keydown", function(e) {
+        if (e.key !== "Escape") return;
+        var pop = document.getElementById("quickShiftPopover");
+        if (pop && pop.style.display === "block") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          closeQuickShiftPopover();
+        }
+      });
+
       var resWrap = document.querySelector(".result-table-wrap");
       if (resWrap) {
         resWrap.addEventListener("scroll", closeQuickShiftPopover, { passive: true });
@@ -2582,9 +2602,21 @@ function setButtonState(btn, state, text) {
       });
 
       document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape") {
+        if (e.key !== "Escape") return;
+        var monthWrap = document.getElementById("xlMonthYearWrap");
+        var helpPopEl = document.getElementById("xlHelpPopover");
+        var handled = false;
+        if (monthWrap && monthWrap.classList.contains("open")) {
           closeXlMonthYearMenu();
+          handled = true;
+        }
+        if (helpPopEl && helpPopEl.classList.contains("open")) {
           closeXlHelpPopover();
+          handled = true;
+        }
+        if (handled) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
         }
       });
 
@@ -2733,7 +2765,11 @@ function setButtonState(btn, state, text) {
         if (e.target === modal) closeConfirmModal();
       });
       document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape" && modal.classList.contains("show")) closeConfirmModal();
+        if (e.key === "Escape" && modal.classList.contains("show")) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          closeConfirmModal();
+        }
       });
     })();
 

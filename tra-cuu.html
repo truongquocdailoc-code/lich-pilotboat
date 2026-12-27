@@ -678,7 +678,7 @@
       <h3 id="geminiKeyModalTitle">🔑 Cài đặt Gemini API Key</h3>
       <p>Nhập Gemini API Key (bắt đầu bằng <code>AIzaSy...</code>, lấy miễn phí tại <b>aistudio.google.com</b>). Key chỉ lưu trên trình duyệt máy này.</p>
       <div class="ai-modal-input-row">
-        <input type="password" id="geminiKeyModalInput" placeholder="Dán API Key vào đây..." autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveGeminiKeyModal(); } else if(event.key==='Escape'){ closeGeminiKeyModal(); }" />
+        <input type="password" id="geminiKeyModalInput" placeholder="Dán API Key vào đây..." autocomplete="off" onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveGeminiKeyModal(); } else if(event.key==='Escape'){ event.preventDefault(); event.stopPropagation(); closeGeminiKeyModal(); }" />
         <button type="button" class="action-btn" id="btnToggleGeminiKeyVis" onclick="toggleGeminiKeyVisibility()">👁️</button>
       </div>
       <div class="ai-modal-actions">
