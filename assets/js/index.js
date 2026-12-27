@@ -982,7 +982,7 @@ function setButtonState(btn, state, text) {
       saveDraftToLocal();
       renderScGrid();
       runSchedule();
-      showStatus("🚩Đã dán sườn cứng vào bảng lưới và xuất lịch trực tự động!", false);
+      showStatus("Đã dán sườn cứng vào bảng lưới và xuất lịch trực tự động!", false);
     }
 
     function getRowsFromScGrid() {
@@ -1084,7 +1084,7 @@ function setButtonState(btn, state, text) {
 
       var headerNote = isManualEdited
         ? "✏️ ĐÃ CHỈNH SỬA CA TRỰC TRỰC TIẾP (ĐỔI CA NÓNG) - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n"
-        : "🚩 ĐÃ CẬP NHẬT LỊCH TRỰC SHEET " + sheetName + " - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n";
+        : "ĐÃ CẬP NHẬT LỊCH TRỰC SHEET " + sheetName + " - THÁNG " + targetMonth + "/" + targetYear + " (" + numDays + " NGÀY)\n\n";
 
       return headerNote +
         "1. Kiểm tra chéo an toàn định biên & Giải trình kẹt người:\n" +
@@ -1837,7 +1837,7 @@ function setButtonState(btn, state, text) {
       lastPushSucceeded = false;
       renderResult(cloneRows(res.outputRows), res.numDays, m, y, res.reportText);
       document.getElementById("statusText").textContent =
-        "🚩 Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu.";
+        "Đã xuất lịch trực Tháng " + m + "/" + y + " (" + res.numDays + " ngày) chuẩn bảng màu.";
       updateXepLichWorkflowUI();
     }
 
@@ -1868,7 +1868,7 @@ function setButtonState(btn, state, text) {
 
       var btn = document.getElementById("btnPushSheets");
       setButtonState(btn, "loading", "Đang đẩy SC...");
-      document.getElementById("statusText").textContent = "⏳ Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
+      document.getElementById("statusText").textContent = "Đang gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC (A53:AF62)...";
 
       var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
       var abortTimer = controller ? setTimeout(function() { controller.abort(); }, 15000) : null;
@@ -1892,7 +1892,7 @@ function setButtonState(btn, state, text) {
         pushSucceeded = true;
         lastPushSucceeded = true;
         updateXepLichWorkflowUI();
-        showStatus("🚩 Đã gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
+        showStatus("Đã gửi dữ liệu lịch trực Tháng " + m + "/" + y + " vào sheet SC!A53:AF62 (tiêu đề tại ô F51)!", false);
       } catch (err) {
         var errMsg = (err && err.name === "AbortError") ? "Quá thời gian chờ phản hồi (15s)" : err.message;
         showStatus("⚠️ Lỗi kết nối khi đẩy lên Google Sheets (" + errMsg + ").", true);
@@ -2173,7 +2173,7 @@ function setButtonState(btn, state, text) {
 
     function fetchQuickFromSheets() {
       var sheetName = "SC";
-      document.getElementById("statusText").textContent = "⏳ Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
+      document.getElementById("statusText").textContent = "Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
 
       var cbName = "gsheetCb_" + Date.now();
       var scriptTag = document.createElement("script");
@@ -2236,7 +2236,7 @@ function setButtonState(btn, state, text) {
           saveDraftToLocal();
           renderScGrid();
           runSchedule();
-          showStatus("🚩 Đã nạp sườn cứng nhanh từ sheet " + sheetName + " và xuất lịch thành công!", false);
+          showStatus("Đã nạp sườn cứng nhanh từ sheet " + sheetName + " và xuất lịch thành công!", false);
         } catch (err) {
           showStatus("⚠️ " + err.message, true);
         }
@@ -2261,7 +2261,7 @@ function setButtonState(btn, state, text) {
         lines.push(cols.join("\t"));
       });
       var text = lines.join("\n");
-      var doneMsg = "🚩 Đã copy 9 dòng lịch trực chuẩn (A12–AF20, giữ nguyên \"A \") vào clipboard!";
+      var doneMsg = "Đã copy 9 dòng lịch trực chuẩn (A12–AF20, giữ nguyên \"A \") vào clipboard!";
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(text);

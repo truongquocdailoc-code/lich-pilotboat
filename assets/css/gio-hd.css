@@ -581,7 +581,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: flex-end;
       gap: 8px 14px;
       margin-top: 0;
       padding: 8px 16px;
@@ -597,7 +597,7 @@
       align-items: center;
       gap: 7px;
       color: #c8d8ec;
-      font-weight: 600;
+      font-weight: 400;
       min-width: 0;
     }
     #pageGioHD .meta-dot {
@@ -621,7 +621,7 @@
       font-variant-numeric: tabular-nums;
       font-size: 11px;
       color: #9eb5d3;
-      font-weight: 600;
+      font-weight: 400;
       word-break: break-word;
     }
     html[data-theme="dark"] #pageGioHD #gioHdStatusText {
@@ -1231,6 +1231,9 @@
       }
     }
     @media (max-width: 680px) {
+      #pageGioHD .ctrl-meta {
+        justify-content: flex-start;
+      }
       #pageGioHD .ctrl-divider {
         display: none;
       }

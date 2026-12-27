@@ -518,6 +518,8 @@
           renderAllTables();
         }
       } else if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         closeSuggestPanel();
       }
     }
@@ -1984,6 +1986,30 @@
    updateVisibility();
  })();
  updateGeminiKeyButtonLabel();
+ document.addEventListener("keydown", function (e) {
+   if (e.key !== "Escape") return;
+   var modal = document.getElementById("geminiKeyModal");
+   if (modal && modal.classList.contains("show")) {
+     closeGeminiKeyModal();
+     return;
+   }
+   var openDropdowns = document.querySelectorAll(".pill-dropdown.open");
+   if (openDropdowns.length) {
+     openDropdowns.forEach(function (d) { d.classList.remove("open"); });
+     return;
+   }
+   var wrap = document.getElementById("searchBoxWrap");
+   var panel = document.getElementById("searchSuggestPanel");
+   if (wrap && panel && wrap.classList.contains("has-suggestions")) {
+     closeSuggestPanel();
+     return;
+   }
+   var inp = document.getElementById("globalSearchInput");
+   var hasKeyword = Boolean((searchState.keyword && searchState.keyword.trim() !== "") || (inp && inp.value.trim() !== ""));
+   if (hasKeyword || searchState.scope !== "ALL" || searchState.status !== "ALL" || searchState.ship !== "ALL") {
+     resetAllSearchAndFilters();
+   }
+ });
     // Khởi chạy kiểm tra đăng nhập dùng chung
     if (typeof initPilotAuth === "function") {
       initPilotAuth({
