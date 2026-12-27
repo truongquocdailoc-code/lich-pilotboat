@@ -1034,16 +1034,45 @@
       '</td></tr>';
     }
 
+    function setSearchStatusText(text, mode) {
+      var statusEl = document.getElementById("searchStatusText");
+      if (!statusEl) return;
+      var dotBg = "#10b981";
+      var dotGlow = "rgba(16, 185, 129, 0.18)";
+      var textColor = "#9eb5d3";
+      if (mode === "loading") {
+        dotBg = "#f59e0b";
+        dotGlow = "rgba(245, 158, 11, 0.22)";
+        textColor = "#9eb5d3";
+      } else if (mode === "warn") {
+        dotBg = "#f59e0b";
+        dotGlow = "rgba(245, 158, 11, 0.22)";
+        textColor = "#fcd34d";
+      } else if (mode === "error") {
+        dotBg = "#ef4444";
+        dotGlow = "rgba(239, 68, 68, 0.22)";
+        textColor = "#fca5a5";
+      } else if (mode === "ok") {
+        dotBg = "#10b981";
+        dotGlow = "rgba(16, 185, 129, 0.18)";
+        textColor = "#9eb5d3";
+      }
+      var clean = String(text || "").replace(/^(?:●|🚩|⏳|📦|⚠️|❌|✅|\s)+/gu, "").trim();
+      statusEl.style.color = textColor;
+      statusEl.style.display = "inline-flex";
+      statusEl.style.alignItems = "center";
+      statusEl.style.gap = "7px";
+      statusEl.innerHTML =
+        '<span aria-hidden="true" style="width:7.5px;height:7.5px;border-radius:50%;flex-shrink:0;display:inline-block;background:' + dotBg + ';box-shadow:0 0 0 3px ' + dotGlow + ';"></span>' +
+        '<span>' + escapeHtml(clean) + '</span>';
+    }
+
     function loadAllSearchData() {
       if (isLoadingSearchData) return;
       isLoadingSearchData = true;
       var refreshBtn = document.getElementById("btnRefreshSearch");
       setButtonState(refreshBtn, "loading", "Đang tải...");
-      var statusEl = document.getElementById("searchStatusText");
-      if (statusEl) {
-        statusEl.style.color = "#9eb5d3";
-        statusEl.textContent = "Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...";
-      }
+      setSearchStatusText("Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...", "loading");
       if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0 && searchState.filemau.length === 0) {
         renderTableSkeleton("tbodyHosoCrew", 9, 5);
         renderTableSkeleton("tbodyHosoShip", 8, 5);
@@ -1085,39 +1114,31 @@
           setButtonState(refreshBtn, "done", "Đã đồng bộ");
         }
 
-        if (statusEl) {
-          if (allFailed) {
-            statusEl.style.color = "#fca5a5";
-            statusEl.textContent = "Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).";
+        if (allFailed) {
+          setSearchStatusText("Không tải được dữ liệu từ Google Sheets (kiểm tra kết nối mạng).", "error");
+        } else {
+          var uniqueDocs = {};
+          searchState.vanban.forEach(function (v) {
+            var key = v.code || v.title;
+            if (key) uniqueDocs[key] = true;
+          });
+          var docCnt = Object.keys(uniqueDocs).length;
+          var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "VANBAN chưa tải được";
+          var fmNote = resArr[3].ok ? (searchState.filemau.length + " biểu mẫu") : "FILEMAU chưa tải được";
+          var failedTabs = [];
+          if (!resArr[0].ok) failedTabs.push("HOSO");
+          if (!resArr[1].ok) failedTabs.push("VATTU");
+          if (!resArr[2].ok) failedTabs.push("VANBAN");
+          if (!resArr[3].ok) failedTabs.push("FILEMAU");
+          if (failedTabs.length) {
+            setSearchStatusText("Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote, "warn");
           } else {
-            var uniqueDocs = {};
-            searchState.vanban.forEach(function (v) {
-              var key = v.code || v.title;
-              if (key) uniqueDocs[key] = true;
-            });
-            var docCnt = Object.keys(uniqueDocs).length;
-            var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "VANBAN chưa tải được";
-            var fmNote = resArr[3].ok ? (searchState.filemau.length + " biểu mẫu") : "FILEMAU chưa tải được";
-            var failedTabs = [];
-            if (!resArr[0].ok) failedTabs.push("HOSO");
-            if (!resArr[1].ok) failedTabs.push("VATTU");
-            if (!resArr[2].ok) failedTabs.push("VANBAN");
-            if (!resArr[3].ok) failedTabs.push("FILEMAU");
-            if (failedTabs.length) {
-              statusEl.style.color = "#fcd34d";
-              statusEl.textContent = "Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
-            } else {
-              statusEl.style.color = "#6ee7b7";
-              statusEl.textContent = "● " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote;
-            }
+            setSearchStatusText(searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote, "ok");
           }
         }
       }).catch(function (err) {
         setButtonState(refreshBtn, "reset");
-        if (statusEl) {
-          statusEl.style.color = "#fca5a5";
-          statusEl.textContent = "Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.";
-        }
+        setSearchStatusText("Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.", "error");
         console.error("Không thể xử lý dữ liệu tra cứu từ Google Sheets:", err);
       }).finally(function () {
         isLoadingSearchData = false;

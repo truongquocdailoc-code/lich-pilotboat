@@ -167,8 +167,10 @@
     }
     /* === 2. DOCK NAVY ĐẬM + STRIP KỸ THUẬT MẢNH (PA 2) === */
     #pageGioHD .control-deck {
+      position: relative;
+      z-index: 30;
       border-radius: var(--gh-radius);
-      overflow: hidden;
+      overflow: visible;
       background: linear-gradient(90deg, var(--navy-850) 0%, var(--navy-800) 100%);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: 3px solid var(--gh-accent);
@@ -182,6 +184,13 @@
       justify-content: space-between;
       gap: 10px 16px;
       padding: 11px 16px;
+    }
+    #pageGioHD .ctrl-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
     }
     #pageGioHD .ctrl-left {
       display: flex;
@@ -231,16 +240,31 @@
       border-color: rgba(255, 255, 255, 0.4);
     }
 
-    #pageGioHD .date-select-wrap {
+    /* Custom dropdown menus (.gh-dd) giống .month-dd / .month-dd-menu */
+    #pageGioHD .gh-dd {
       position: relative;
+      display: inline-block;
+    }
+    #pageGioHD .gh-dd-trigger {
       display: inline-flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
     }
-    #pageGioHD .date-select {
-      appearance: none;
-      -webkit-appearance: none;
+    #pageGioHD .gh-dd-chev {
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    #pageGioHD .gh-dd.open .gh-dd-chev {
+      transform: rotate(180deg);
+    }
+    #pageGioHD .gh-date-trigger {
       height: 32px;
-      padding: 0 30px 0 11px;
+      min-width: 196px;
+      padding: 0 11px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.24);
       background: rgba(9, 20, 38, 0.55);
@@ -248,30 +272,111 @@
       font-family: var(--gh-sans);
       font-size: 12.6px;
       font-weight: 800;
-      cursor: pointer;
-      outline: none;
-      min-width: 196px;
-      transition: border-color 0.14s ease;
     }
-    #pageGioHD .date-select option {
-      background: #12233d;
-      color: #f8fafc;
-    }
-    #pageGioHD .date-select:focus,
-    #pageGioHD .date-select:hover {
+    #pageGioHD .gh-date-trigger:hover,
+    #pageGioHD .gh-date-trigger:focus,
+    #pageGioHD .gh-date-dd.open .gh-date-trigger {
       border-color: var(--gold-date);
+      background: rgba(9, 20, 38, 0.68);
+      color: var(--gold-date);
+      outline: none;
     }
-    #pageGioHD .date-select-wrap::after {
-      content: "";
+    #pageGioHD .gh-date-trigger .gh-dd-chev {
+      color: #cbd5e1;
+    }
+    #pageGioHD .gh-source-trigger {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #e2e8f0;
+      font-family: var(--gh-sans);
+      font-size: 11.6px;
+      font-weight: 700;
+    }
+    #pageGioHD .gh-source-trigger:hover,
+    #pageGioHD .gh-source-trigger:focus,
+    #pageGioHD .gh-source-dd.open .gh-source-trigger {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      outline: none;
+    }
+    #pageGioHD .gh-dd-menu {
       position: absolute;
-      right: 11px;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      border-right: 2px solid #cbd5e1;
-      border-bottom: 2px solid #cbd5e1;
-      transform: translateY(-65%) rotate(45deg);
-      pointer-events: none;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 236px;
+      max-width: calc(100vw - 32px);
+      max-height: 320px;
+      overflow-y: auto;
+      background: var(--gh-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(15, 32, 56, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 95;
+    }
+    html[data-theme="dark"] #pageGioHD .gh-dd-menu {
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+    }
+    #pageGioHD .gh-source-dd .gh-dd-menu {
+      left: auto;
+      right: 0;
+      min-width: 244px;
+    }
+    #pageGioHD .gh-dd.open .gh-dd-menu {
+      display: flex;
+    }
+    #pageGioHD button.gh-dd-item {
+      display: grid;
+      grid-template-columns: 20px minmax(0, 1fr);
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--gh-text);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: none;
+      transition: background 0.13s ease;
+    }
+    #pageGioHD button.gh-dd-item:hover {
+      background: var(--gh-surface-2);
+      color: var(--gh-text);
+    }
+    #pageGioHD button.gh-dd-item.is-selected {
+      background: var(--gh-surface-3);
+      color: var(--gh-text);
+    }
+    #pageGioHD .gh-dd-check {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--p08-text);
+      text-align: center;
+    }
+    #pageGioHD .gh-dd-title {
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--gh-text);
+      line-height: 1.25;
+    }
+    #pageGioHD .gh-dd-meta {
+      font-size: 11px;
+      color: var(--gh-muted);
+      margin-top: 1px;
+      font-weight: 500;
+    }
+    #pageGioHD button.gh-dd-item.is-tag .gh-dd-meta {
+      color: var(--run);
+      font-weight: 700;
     }
 
     #pageGioHD .threshold-row {
@@ -476,14 +581,14 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 8px 14px;
       margin-top: 0;
       padding: 8px 16px;
       background: rgba(6, 15, 29, 0.28);
       border: none;
       border-top: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 0;
+      border-radius: 0 0 calc(var(--gh-radius) - 1px) calc(var(--gh-radius) - 1px);
       box-shadow: none;
       font-size: 11.4px;
     }
@@ -512,10 +617,15 @@
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
     }
     #pageGioHD #gioHdStatusText {
-      font-size: 11.5px;
-      color: #e2e8f0;
+      font-family: var(--gh-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: #9eb5d3;
       font-weight: 600;
       word-break: break-word;
+    }
+    html[data-theme="dark"] #pageGioHD #gioHdStatusText {
+      color: #9eb5d3;
     }
     #pageGioHD .meta-actions {
       display: flex;
@@ -553,16 +663,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 10px;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
       margin-left: 0;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.09);
       color: #e2e8f0;
       font-family: var(--gh-sans);
-      font-size: 11.2px;
+      font-size: 11.6px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -1133,27 +1243,38 @@
       }
       #pageGioHD .date-stepper {
         width: 100%;
+        flex-wrap: nowrap;
       }
-      #pageGioHD .date-select-wrap {
+      #pageGioHD .gh-date-dd {
         flex: 1;
         min-width: 0;
       }
-      #pageGioHD .date-select {
+      #pageGioHD .gh-date-trigger {
         width: 100%;
         min-width: 0;
       }
       #pageGioHD .ctrl-right {
         width: 100%;
-      }
-      #pageGioHD .ctrl-right .btn-report {
-        width: 100%;
+        justify-content: flex-start;
       }
       #pageGioHD .meta-actions {
         width: 100%;
+        flex-wrap: wrap;
       }
-      #pageGioHD .util-select {
-        flex: 1;
-        min-width: 150px;
+      #pageGioHD .gh-source-dd {
+        flex: 1 1 170px;
+        min-width: 0;
+      }
+      #pageGioHD .gh-source-trigger {
+        width: 100%;
+      }
+      #pageGioHD .gh-source-dd .gh-dd-menu {
+        left: 0;
+        right: auto;
+      }
+      #pageGioHD .ctrl-right .btn-report {
+        width: 100%;
+        justify-content: center;
       }
       #pageGioHD .h-row {
         grid-template-columns: 1fr;

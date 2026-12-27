@@ -163,16 +163,54 @@ function gioHdBoatMiniIcon() {
   '</svg>';
 }
 
-function selectGioHdSource(val) {
-  syncSourcePillUI(val);
-  loadGioHdFromSheet();
+function toggleGioHdDropdown(dropdownId, ev) {
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  var target = document.getElementById(dropdownId);
+  if (!target) return;
+  var willOpen = !target.classList.contains("open");
+  closeAllGioHdDropdowns();
+  if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
+  if (willOpen) {
+    target.classList.add("open");
+    var trig = target.querySelector(".gh-dd-trigger");
+    if (trig) trig.setAttribute("aria-expanded", "true");
+  }
 }
 
+function closeAllGioHdDropdowns() {
+  document.querySelectorAll("#pageGioHD .gh-dd.open").forEach(function (dd) {
+    dd.classList.remove("open");
+    var trig = dd.querySelector(".gh-dd-trigger");
+    if (trig) trig.setAttribute("aria-expanded", "false");
+  });
+}
+
+function selectGioHdSource(val) {
+  syncSourcePillUI(val);
+  closeAllGioHdDropdowns();
+  loadGioHdFromSheet();
+}
 
 function syncSourcePillUI(val) {
   var sel = document.getElementById("gioHdSourceSelect");
   var normalized = (val === "sheet") ? "sheet" : "json";
   if (sel) sel.value = normalized;
+  var labelEl = document.getElementById("gioHdSourceLabel");
+  if (labelEl) {
+    labelEl.textContent = normalized === "sheet"
+      ? "Nguồn: Google Sheets (Dự trù)"
+      : "Nguồn: data.json (Nhanh)";
+  }
+  var menu = document.getElementById("gioHdSourceMenu");
+  if (menu) {
+    menu.querySelectorAll(".gh-dd-item").forEach(function (btn) {
+      var isSel = btn.getAttribute("data-val") === normalized;
+      btn.classList.toggle("is-selected", isSel);
+      btn.setAttribute("aria-selected", isSel ? "true" : "false");
+      var chk = btn.querySelector(".gh-dd-check");
+      if (chk) chk.textContent = isSel ? "✓" : "";
+    });
+  }
 }
 
 function selectSourcePill(val) {
@@ -181,9 +219,42 @@ function selectSourcePill(val) {
 
 function selectDatePill(idx) {
   gioHdCache.selectedIdx = idx;
-  closeAllPillDropdowns();
+  closeAllGioHdDropdowns();
+  if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
   applySelectedGioHdDate();
 }
+
+function syncGioHdDateDropdownUI() {
+  var sel = document.getElementById("gioHdReportDate");
+  var idx = gioHdCache.selectedIdx;
+  if (sel) sel.value = String(idx);
+  var menu = document.getElementById("gioHdDateMenu");
+  var labelEl = document.getElementById("gioHdDateLabel");
+  if (!menu) return;
+  var activeText = "";
+  menu.querySelectorAll(".gh-dd-item").forEach(function (btn) {
+    var isSel = parseInt(btn.getAttribute("data-idx"), 10) === idx;
+    btn.classList.toggle("is-selected", isSel);
+    btn.setAttribute("aria-selected", isSel ? "true" : "false");
+    var chk = btn.querySelector(".gh-dd-check");
+    if (chk) chk.textContent = isSel ? "✓" : "";
+    if (isSel) {
+      activeText = btn.getAttribute("data-label") || "";
+    }
+  });
+  if (labelEl && activeText) {
+    labelEl.textContent = activeText;
+  }
+}
+
+document.addEventListener("click", function (ev) {
+  if (!ev.target || !ev.target.closest || !ev.target.closest("#pageGioHD .gh-dd")) {
+    closeAllGioHdDropdowns();
+  }
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Escape") closeAllGioHdDropdowns();
+});
 
  function parseDurationToMinutes(val) {
    if (!val) return 0;
@@ -248,18 +319,32 @@ function selectDatePill(idx) {
   gioHdCache.selectedIdx = defaultIdx;
   gioHdCache.showAllRows = false;
 
-  // Nạp danh sách ngày vào dropdown chọn mốc báo cáo
+  // Nạp danh sách ngày vào custom dropdown chọn mốc báo cáo
+  var dateMenu = document.getElementById("gioHdDateMenu");
   var dateSel = document.getElementById("gioHdReportDate");
-  if (dateSel) {
+  if (dateSel) dateSel.value = String(defaultIdx);
+  if (dateMenu) {
     var todayNorm = now.getDate() + "/" + (now.getMonth() + 1);
-    dateSel.innerHTML = "";
+    dateMenu.innerHTML = "";
     activeRows.forEach(function (r, idx) {
       var rNorm = normalizeShortDate(r.date);
       var suffix = rNorm === yNorm ? " (Hôm qua)" : (rNorm === todayNorm ? " (Hôm nay)" : "");
-      var opt = document.createElement("option");
-      opt.value = String(idx);
-      opt.textContent = "Hết ngày " + r.date + suffix;
-      dateSel.appendChild(opt);
+      var fullLabel = "Hết ngày " + r.date + suffix;
+      var metaText = rNorm === yNorm ? "Mốc hôm qua" : (rNorm === todayNorm ? "Mốc hôm nay" : "Ngày có dữ liệu");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gh-dd-item" + (suffix ? " is-tag" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("data-idx", String(idx));
+      btn.setAttribute("data-label", fullLabel);
+      btn.innerHTML =
+        '<span class="gh-dd-check"></span>' +
+        '<div>' +
+          '<div class="gh-dd-title">' + escapeHtml(fullLabel) + '</div>' +
+          '<div class="gh-dd-meta">' + escapeHtml(metaText) + '</div>' +
+        '</div>';
+      btn.onclick = function () { selectDatePill(idx); };
+      dateMenu.appendChild(btn);
     });
   }
 
@@ -326,7 +411,8 @@ function triggerGitHubSyncAction() {
     btn.style.cursor = "wait";
   }
   if (btnLabel) btnLabel.textContent = "Đang gửi lệnh...";
-  if (statusEl) statusEl.textContent = "⏳ Đang gửi lệnh Gọi OneDrive...";
+  setGioHdMetaState("loading");
+  if (statusEl) statusEl.textContent = "Đang gửi lệnh Gọi OneDrive...";
 
   var oldUpdatedAt = gioHdCache.updatedAt || "";
   var prevRunId = 0;
@@ -371,7 +457,7 @@ function triggerGitHubSyncAction() {
     finalizeGioHdRows(parsed.parsedRows, note);
     resetSyncBtn();
     if (typeof showStatus === "function") {
-      showStatus("🚩 " + note, false);
+      showStatus(note, false);
     }
   }
 
@@ -440,7 +526,8 @@ function triggerGitHubSyncAction() {
         var contentAttempts = 0;
 
         if (btnLabel) btnLabel.textContent = "Đang đồng bộ (0s)...";
-        if (statusEl) statusEl.textContent = "⏳ Đang chờ GitHub Actions khởi chạy (0s)...";
+        setGioHdMetaState("loading");
+        if (statusEl) statusEl.textContent = "Đang chờ GitHub Actions khởi chạy (0s)...";
 
         if (syncCountdownTimer) clearInterval(syncCountdownTimer);
         syncCountdownTimer = setInterval(function () {
@@ -449,13 +536,13 @@ function triggerGitHubSyncAction() {
 
           if (actionSucceeded) {
             if (btnLabel) btnLabel.textContent = "Đang nạp số mới (" + elapsed + "s)...";
-            if (statusEl) statusEl.textContent = "⏳ Đang đọc thẳng commit mới từ GitHub (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "Đang đọc thẳng commit mới từ GitHub (" + elapsed + "s)...";
           } else if (apiRateLimited) {
             if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
-            if (statusEl) statusEl.textContent = "⏳ Chạm giới hạn GitHub API — đang canh data.json (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "Chạm giới hạn GitHub API — đang canh data.json (" + elapsed + "s)...";
           } else {
             if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
-            if (statusEl) statusEl.textContent = "⏳ Đang kéo dữ liệu OneDrive (" + elapsed + "s)...";
+            if (statusEl) statusEl.textContent = "Đang kéo dữ liệu OneDrive (" + elapsed + "s)...";
           }
 
           if (!actionSucceeded && !apiRateLimited && !checkingRun && elapsed >= 10 && (elapsed - 10) % 4 === 0) {
@@ -482,7 +569,8 @@ function triggerGitHubSyncAction() {
                     actionSucceeded = true;
                   } else {
                     resetSyncBtn();
-                    var failMsg = "❌ Lỗi chạy sync.yml (" + (run.conclusion || "failed") + "). Hãy kiểm tra tab Actions.";
+                    setGioHdMetaState("error");
+                    var failMsg = "Lỗi chạy sync.yml (" + (run.conclusion || "failed") + "). Hãy kiểm tra tab Actions.";
                     if (statusEl) statusEl.textContent = failMsg;
                     if (typeof showStatus === "function") showStatus(failMsg, true);
                   }
@@ -526,9 +614,10 @@ function triggerGitHubSyncAction() {
 
           if (elapsed >= 75 && !syncFinished) {
             resetSyncBtn();
-            if (statusEl) statusEl.textContent = "⚠️ Quá thời gian chờ (75s) — đang tải lại bản mới nhất hiện có.";
+            setGioHdMetaState("error");
+            if (statusEl) statusEl.textContent = "Quá thời gian chờ (75s) — đang tải lại bản mới nhất hiện có.";
             if (typeof showStatus === "function") {
-              showStatus("⚠️ Quá thời gian chờ (75s). Kiểm tra tab Actions trên GitHub nếu số chưa đổi.", true);
+              showStatus("Quá thời gian chờ (75s). Kiểm tra tab Actions trên GitHub nếu số chưa đổi.", true);
             }
             if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
             loadGioHdFromSheet();
@@ -537,8 +626,9 @@ function triggerGitHubSyncAction() {
       })
       .catch(function (err) {
         resetSyncBtn();
-        if (statusEl) statusEl.textContent = "❌ Lỗi kết nối: " + err.message;
-        if (typeof showStatus === "function") showStatus("❌ Lỗi kết nối: " + err.message, true);
+        setGioHdMetaState("error");
+        if (statusEl) statusEl.textContent = "Lỗi kết nối: " + err.message;
+        if (typeof showStatus === "function") showStatus("Lỗi kết nối: " + err.message, true);
       });
   });
 }
@@ -574,7 +664,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       .then(function (payload) {
         var parsed = parseGioHdJsonPayload(payload);
         gioHdCache.updatedAt = parsed.updatedAt;
-        var note = "data.json" + (parsed.updatedAt ? " · " + parsed.updatedAt : "");
+        var note = "Đã đồng bộ từ data.json" + (parsed.updatedAt ? " • Cập nhật: " + parsed.updatedAt : "");
         gioHdIsLoading = false;
         finalizeGioHdRows(parsed.parsedRows, note);
       })
@@ -725,8 +815,7 @@ function loadGioHdFromSheet(isRetryFallback) {
      gioHdCache.showAllRows = true;
    }
 
-   var sel = document.getElementById("gioHdReportDate");
-   if (sel) sel.value = String(idx);
+   syncGioHdDateDropdownUI();
    var prevBtn = document.getElementById("btnPrevGioHdDate");
    var nextBtn = document.getElementById("btnNextGioHdDate");
    if (prevBtn) prevBtn.disabled = idx <= 0;

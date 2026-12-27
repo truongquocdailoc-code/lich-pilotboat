@@ -1098,7 +1098,9 @@
       font-size: 13px;
       font-weight: 700;
       line-height: 1.2;
-      border: 1px solid transparent;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
       white-space: nowrap;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
     }
@@ -1107,90 +1109,156 @@
       height: 15px;
       flex-shrink: 0;
     }
-    /* 1) In / Lưu PDF A4 ngang */
-    #ltViewXepLich .result-header button.res-btn-print {
+    /* Đồng bộ cả 4 nút thao tác theo style nút In / Lưu PDF A4 ngang */
+    #ltViewXepLich .result-header button.res-btn-print,
+    #ltViewXepLich .result-header button.res-btn-push,
+    #ltViewXepLich .result-header button.res-btn-copy,
+    #ltViewXepLich .result-header button.res-btn-excel {
       background: #ffffff;
       color: #334155;
       border-color: #cbd5e1;
     }
-    #ltViewXepLich .result-header button.res-btn-print:hover:not(:disabled) {
+    #ltViewXepLich .result-header button.res-btn-print:hover:not(:disabled),
+    #ltViewXepLich .result-header button.res-btn-push:hover:not(:disabled),
+    #ltViewXepLich .result-header button.res-btn-copy:hover:not(:disabled),
+    #ltViewXepLich .result-header button.res-btn-excel:hover:not(:disabled) {
       background: #f1f5f9;
       color: #0f172a;
       border-color: #94a3b8;
+      box-shadow: none;
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-print {
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-print,
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-push,
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-copy,
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-excel {
       background: var(--surface-3);
       color: #e2e8f0;
       border-color: #475569;
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-print:hover:not(:disabled) {
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-print:hover:not(:disabled),
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-push:hover:not(:disabled),
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-copy:hover:not(:disabled),
+    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-excel:hover:not(:disabled) {
       background: #334155;
       color: #f8fafc;
       border-color: #64748b;
+      box-shadow: none;
     }
-    /* 2) Đẩy kết quả vào SC! */
-    #ltViewXepLich .result-header button.res-btn-push {
-      background: #f59e0b;
-      color: #0b1628;
-      border-color: #f59e0b;
-    }
-    #ltViewXepLich .result-header button.res-btn-push:hover:not(:disabled) {
-      background: #fbbf24;
-      border-color: #fbbf24;
-      color: #0b1628;
-      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
-    }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-push {
-      background: #f59e0b;
-      color: #0b1628;
-      border-color: #f59e0b;
-    }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-push:hover:not(:disabled) {
-      background: #fbbf24;
-      border-color: #fbbf24;
-      color: #0b1628;
-    }
-    /* 3) Copy 9 dòng (A12–AF20) */
-    #ltViewXepLich .result-header button.res-btn-copy {
-      background: #1e314b;
+
+    /* Dải tiêu đề navy Bảng Kết Quả kèm nút chọn thuyền viên bên trái */
+    #ltViewXepLich .xl-result-banner {
+      position: relative;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 10px 14px;
+      background: var(--banner-bg);
       color: #ffffff;
-      border-color: #1e314b;
+      padding: 8px 12px;
+      border-radius: 12px 12px 0 0;
+      overflow: visible;
     }
-    #ltViewXepLich .result-header button.res-btn-copy:hover:not(:disabled) {
-      background: #284162;
-      border-color: #284162;
-      color: #ffffff;
+    #ltViewXepLich .xl-result-banner-left {
+      display: flex;
+      align-items: center;
+      justify-self: start;
+      min-width: 0;
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-copy {
-      background: #243852;
-      color: #f8fafc;
-      border-color: #3b5578;
+    #ltViewXepLich .xl-result-banner-spacer {
+      min-width: 0;
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-copy:hover:not(:disabled) {
-      background: #304a6d;
-      border-color: #4f6f99;
-      color: #ffffff;
+    #ltViewXepLich .xl-result-banner #resultHeading.banner-title {
+      background: transparent;
+      padding: 2px 4px;
+      border-radius: 0;
+      margin: 0;
+      text-align: center;
     }
-    /* 4) Tải file Excel (.xlsx) */
-    #ltViewXepLich .result-header button.res-btn-excel {
-      background: #ffffff;
-      color: #059669;
-      border-color: #059669;
+    /* Kiểu pill vàng kem cho #crewPillDropdown giống .month-dd-trigger */
+    #ltViewXepLich #crewPillDropdown {
+      position: relative;
+      z-index: 30;
     }
-    #ltViewXepLich .result-header button.res-btn-excel:hover:not(:disabled) {
-      background: #ecfdf5;
-      color: #047857;
-      border-color: #047857;
+    #ltViewXepLich #crewPillDropdown .pill-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px solid #fde68a;
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      color: #0f172a;
+      font-size: 12.6px;
+      font-weight: 800;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.28);
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-excel {
-      background: rgba(16, 185, 129, 0.12);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.55);
+    #ltViewXepLich #crewPillDropdown .pill-trigger:hover:not(:disabled),
+    html[data-theme="dark"] #ltViewXepLich #crewPillDropdown .pill-trigger:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ffffff 0%, #fef08a 100%);
+      color: #0f172a;
+      border-color: #fde68a;
+      transform: translateY(-0.5px);
     }
-    html[data-theme="dark"] #ltViewXepLich .result-header button.res-btn-excel:hover:not(:disabled) {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border-color: #34d399;
+    html[data-theme="dark"] #ltViewXepLich #crewPillDropdown .pill-trigger {
+      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      color: #0f172a;
+      border-color: #fde68a;
+    }
+    #ltViewXepLich #crewPillDropdown .crew-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #059669;
+      flex-shrink: 0;
+    }
+    #ltViewXepLich #crewPillDropdown .pill-chevron {
+      width: 14px;
+      height: 14px;
+      color: #0f172a;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    #ltViewXepLich #crewPillDropdown.open .pill-chevron {
+      transform: rotate(180deg);
+    }
+    #ltViewXepLich #crewPillDropdown .pill-menu {
+      z-index: 100;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px rgba(15, 32, 56, 0.24);
+    }
+    @media (max-width: 900px) {
+      #ltViewXepLich .xl-result-banner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 12px;
+      }
+      #ltViewXepLich .xl-result-banner-left {
+        order: 1;
+      }
+      #ltViewXepLich .xl-result-banner #resultHeading.banner-title {
+        order: 0;
+        width: 100%;
+        font-size: 14.5px;
+      }
+      #ltViewXepLich .xl-result-banner-spacer {
+        display: none;
+      }
+    }
+    @media print {
+      #ltViewXepLich .xl-result-banner {
+        display: block;
+        padding: 8px 12px;
+      }
+      #ltViewXepLich .xl-result-banner #resultHeading.banner-title {
+        background: transparent;
+      }
     }
     @media (max-width: 768px) {
       #ltViewXepLich .result-header .toolbar {
@@ -2777,6 +2845,28 @@
       background: rgba(245, 213, 101, 0.10);
     }
 
+    #ltViewLichTruc .nhd-sync-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    #ltViewLichTruc .lt-sync-dot {
+      width: 7.5px;
+      height: 7.5px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+      flex-shrink: 0;
+    }
+    #ltViewLichTruc .lt-sync-dot.is-loading {
+      background: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    #ltViewLichTruc .lt-sync-dot.is-error {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
     #ltViewLichTruc .nhd-sync {
       font-family: var(--v4-mono);
       font-variant-numeric: tabular-nums;

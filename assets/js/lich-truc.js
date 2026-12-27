@@ -221,6 +221,14 @@
       if (statusEl && statusLabel) statusEl.textContent = statusLabel;
     }
 
+    function setLtSyncDotState(mode) {
+      var dot = document.getElementById("ltSyncDot");
+      if (!dot) return;
+      dot.classList.remove("is-loading", "is-error");
+      if (mode === "loading") dot.classList.add("is-loading");
+      else if (mode === "error") dot.classList.add("is-error");
+    }
+
     function loadLichTrucFromApi(forceRefresh) {
       if (ltCache.isLoading) return;
       var statusEl = document.getElementById("ltStatusText");
@@ -233,16 +241,17 @@
           hadData = true;
           applyLtNormalizedData(
             cached,
-            "📦 Đang hiện bản lưu tạm" + (cached.updatedAt ? " (" + cached.updatedAt + ")" : "") + " — đang đồng bộ mới...",
+            "Đang hiện bản lưu tạm" + (cached.updatedAt ? " (" + cached.updatedAt + ")" : "") + " — đang đồng bộ mới...",
             false
           );
         }
       }
 
       ltCache.isLoading = true;
+      setLtSyncDotState("loading");
       if (forceRefresh) setButtonState(btn, "loading", "Đang tải...");
       if (statusEl && !hadData) {
-        statusEl.textContent = "⏳ Đang đọc dữ liệu trực tiếp từ tab LichTruc...";
+        statusEl.textContent = "Đang đọc dữ liệu trực tiếp từ tab LichTruc...";
       }
 
       var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -267,8 +276,9 @@
             throw new Error("Không tìm thấy tháng dữ liệu nào trên tab LichTruc.");
           }
           saveLichTrucCache(payload);
-          var note = "🚩 Đã đồng bộ " + normalized.months.length + " tháng từ tab LichTruc" +
+          var note = "Đã đồng bộ từ tab LichTruc" +
             (normalized.updatedAt ? " • Cập nhật: " + normalized.updatedAt : "");
+          setLtSyncDotState("ok");
           applyLtNormalizedData(normalized, note, forceRefresh === true);
           if (forceRefresh) {
             setButtonState(btn, "done", "Đã cập nhật");
@@ -277,19 +287,20 @@
         })
         .catch(function (err) {
           var msg = (err && err.name === "AbortError") ? "Quá thời gian chờ (12s)" : err.message;
+          setLtSyncDotState("error");
           if (forceRefresh) setButtonState(btn, "reset");
           if (statusEl) {
             statusEl.textContent = hadData
-              ? "⚠️ Không làm mới được (" + msg + "). Đang giữ dữ liệu gần nhất."
-              : "⚠️ Lỗi tải tab LichTruc: " + msg;
+              ? "Không làm mới được (" + msg + "). Đang giữ dữ liệu gần nhất."
+              : "Lỗi tải tab LichTruc: " + msg;
           }
           if (!hadData) {
             var tc = document.getElementById("ltTableContainer");
             if (tc) {
-              tc.innerHTML = '<div style="padding:14px; color:#b91c1c; font-weight:600;">⚠️ Chưa tải được dữ liệu LichTruc (' + escapeHtml(msg) + '). Vui lòng bấm nút Làm mới.</div>';
+              tc.innerHTML = '<div style="padding:14px; color:#b91c1c; font-weight:600;">Chưa tải được dữ liệu LichTruc (' + escapeHtml(msg) + '). Vui lòng bấm nút Làm mới.</div>';
             }
           }
-          if (forceRefresh) showStatus("⚠️ Lỗi tải tab LichTruc: " + msg, true);
+          if (forceRefresh) showStatus("Lỗi tải tab LichTruc: " + msg, true);
         })
         .finally(function () {
           if (timer) clearTimeout(timer);

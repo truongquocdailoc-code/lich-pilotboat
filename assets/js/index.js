@@ -197,32 +197,23 @@ function setButtonState(btn, state, text) {
     let scGridCollapsed = false;
     let xlMenuViewYear = 2026;
 
-    function hasLeadingToastEmoji(text) {
+    function stripLeadingToastEmoji(text) {
       var s = String(text || "").trimStart();
-      if (!s) return false;
-      var known = /^(?:⚡|🚩|📥|📋|✏️|↩️|🧹|🚀|🖱️|⚠️|✅|ℹ️|❌|🔒|⏳|📤)/;
-      if (known.test(s)) return true;
-      try {
-        return /^\p{Extended_Pictographic}/u.test(s);
-      } catch (e) {
-        return false;
-      }
+      if (!s) return "";
+      var stripped = s.replace(/^(?:[\u2600-\u27BF\u2B00-\u2BFF\u2300-\u23FF\u25A0-\u25FF\u2190-\u21FF\u3030\u303D\u3297\u3299\uFE0E\uFE0F\u200D]|[\uD83C-\uDBFF][\uDC00-\uDFFF]|\u25CF|⚡|🚩|📥|📋|✏️|↩️|🧹|🚀|🖱️|⚠️|✅|ℹ️|❌|🔒|⏳|📤|📦|\s)+/gu, "");
+      return stripped.trim();
     }
 
     function showStatus(msg, isWarn) {
+      var cleanText = stripLeadingToastEmoji(msg);
       var statusEl = document.getElementById("statusText");
-      if (statusEl) statusEl.textContent = msg;
+      if (statusEl) statusEl.textContent = cleanText;
 
       var pop = document.getElementById("toastPopup");
       var msgEl = document.getElementById("toastMessage");
-      var iconEl = document.getElementById("toastIcon");
       if (!pop || !msgEl) return;
 
-      var text = String(msg || "");
-      msgEl.textContent = text;
-      if (iconEl) {
-        iconEl.textContent = hasLeadingToastEmoji(text) ? "" : (isWarn ? "⚠️" : "✅");
-      }
+      msgEl.textContent = cleanText;
       pop.classList.toggle("warn", Boolean(isWarn));
       pop.classList.add("show");
 
