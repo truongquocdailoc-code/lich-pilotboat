@@ -156,7 +156,7 @@ function getGioHdItemStats(dayStr, sumStr) {
 }
 
 function gioHdBoatMiniIcon() {
-  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  return '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M2 17l2.5 3h15l2.5-3-10-4-10 4z"></path>' +
     '<path d="M6 15V9h12v6"></path>' +
     '<path d="M10 9V5h4v4"></path>' +
@@ -414,7 +414,7 @@ function triggerGitHubSyncAction() {
     btn.style.opacity = "0.85";
     btn.style.cursor = "wait";
   }
-  if (btnLabel) btnLabel.textContent = "Đang gửi lệnh...";
+  if (btnLabel) btnLabel.textContent = "Đang gửi...";
   setGioHdMetaState("loading");
   if (statusEl) statusEl.textContent = "Đang gửi lệnh Gọi OneDrive...";
 
@@ -529,7 +529,7 @@ function triggerGitHubSyncAction() {
         var actionSucceeded = false;
         var contentAttempts = 0;
 
-        if (btnLabel) btnLabel.textContent = "Đang đồng bộ (0s)...";
+        if (btnLabel) btnLabel.textContent = "Đồng bộ 0s";
         setGioHdMetaState("loading");
         if (statusEl) statusEl.textContent = "Đang chờ GitHub Actions khởi chạy (0s)...";
 
@@ -539,13 +539,13 @@ function triggerGitHubSyncAction() {
           elapsed++;
 
           if (actionSucceeded) {
-            if (btnLabel) btnLabel.textContent = "Đang nạp số mới (" + elapsed + "s)...";
+            if (btnLabel) btnLabel.textContent = "Nạp số " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Đang đọc thẳng commit mới từ GitHub (" + elapsed + "s)...";
           } else if (apiRateLimited) {
-            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
+            if (btnLabel) btnLabel.textContent = "Đồng bộ " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Chạm giới hạn GitHub API — đang canh data.json (" + elapsed + "s)...";
           } else {
-            if (btnLabel) btnLabel.textContent = "Đang đồng bộ (" + elapsed + "s)...";
+            if (btnLabel) btnLabel.textContent = "Đồng bộ " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Đang kéo dữ liệu OneDrive (" + elapsed + "s)...";
           }
 

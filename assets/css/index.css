@@ -1759,8 +1759,8 @@
       transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
     }
     #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 20px;
+      height: 20px;
       flex-shrink: 0;
     }
     #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn:hover:not(.active) {
