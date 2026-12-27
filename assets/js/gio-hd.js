@@ -372,7 +372,7 @@ function renderGioHdDayPills() {
     var cls = ["day-pill"];
     if (isSelected) cls.push("active");
     if (isWeekend) cls.push("is-weekend");
-    if (isYesterday || isToday) cls.push("is-key-pill");
+    if (isYesterday) cls.push("is-key-pill");
 
     var wdLabel = wdNames[i] + (isYesterday ? " · QUA" : (isToday ? " · NAY" : ""));
     var titleText = wdFull[i] + ", " + fullDate + (hasData ? "" : " (Chưa có dữ liệu)");
