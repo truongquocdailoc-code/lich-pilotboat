@@ -12,6 +12,49 @@
       focusCrew: "",
       isLoading: false
     };
+    var ltAutoResetTimer = null;
+
+    function clearLtAutoReset() {
+      if (ltAutoResetTimer) {
+        clearTimeout(ltAutoResetTimer);
+        ltAutoResetTimer = null;
+      }
+    }
+
+    function findRealTodayLtMonthIdx() {
+      var now = new Date();
+      return ltCache.months.findIndex(function (m) {
+        return isCurrentRealLtMonth(m, now);
+      });
+    }
+
+    function isLtOnRealToday(m, day) {
+      if (!m) return false;
+      var now = new Date();
+      return isCurrentRealLtMonth(m, now) && day === Math.min(m.numDays, now.getDate());
+    }
+
+    function resetLtToRealToday() {
+      clearLtAutoReset();
+      var idx = findRealTodayLtMonthIdx();
+      if (idx === -1) return;
+      var now = new Date();
+      ltCache.selectedMonthIdx = idx;
+      ltCache.selectedDay = Math.min(ltCache.months[idx].numDays, now.getDate());
+      syncLtMonthPillUI();
+      renderLichTrucAll();
+    }
+
+    function scheduleLtAutoReset() {
+      clearLtAutoReset();
+      var m = getSelectedLtMonth();
+      if (isLtOnRealToday(m, ltCache.selectedDay)) return;
+      if (findRealTodayLtMonthIdx() === -1) return;
+      ltAutoResetTimer = setTimeout(function () {
+        ltAutoResetTimer = null;
+        resetLtToRealToday();
+      }, 15000);
+    }
 
     function switchLichTrucSubtab(mode) {
       var isEdit = mode === "edit";
@@ -231,6 +274,7 @@
 
     function loadLichTrucFromApi(forceRefresh) {
       if (ltCache.isLoading) return;
+      if (forceRefresh) clearLtAutoReset();
       var statusEl = document.getElementById("ltStatusText");
       var btn = document.getElementById("btnRefreshLt");
       var hadData = ltCache.months.length > 0;
@@ -279,8 +323,9 @@
           var note = "Đã đồng bộ từ tab LichTruc" +
             (normalized.updatedAt ? " • Cập nhật: " + normalized.updatedAt : "");
           setLtSyncDotState("ok");
-          applyLtNormalizedData(normalized, note, forceRefresh === true);
+          applyLtNormalizedData(normalized, note, false);
           if (forceRefresh) {
+            clearLtAutoReset();
             setButtonState(btn, "done", "Đã cập nhật");
             showStatus(note, false);
           }
@@ -380,6 +425,7 @@
       } else {
         ltCache.selectedDay = Math.min(m.numDays, ltCache.selectedDay || 1);
       }
+      clearLtAutoReset();
       closeLtMonthMenu();
       if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
       syncLtMonthPillUI();
@@ -396,6 +442,8 @@
       closeLtMonthMenu();
       syncLtMonthPillUI();
       renderLichTrucAll();
+      if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
+      else scheduleLtAutoReset();
     }
 
     function selectLtCrew(name) {
@@ -431,6 +479,8 @@
       ltCache.selectedDay = Math.max(1, Math.min(m.numDays, day));
       renderLtTodayCards(m);
       renderLtTable(m);
+      if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
+      else scheduleLtAutoReset();
     }
 
     function stepLtDay(delta) {
@@ -558,16 +608,10 @@
 
     function renderLtDayPills(m) {
       var wrap = document.getElementById("ltDayPills");
-      var btnToday = document.getElementById("btnLtPresetToday");
       var now = new Date();
       var realDay = now.getDate();
       var realMonth = now.getMonth() + 1;
       var realYear = now.getFullYear();
-
-      if (btnToday) {
-        var isOnRealToday = isCurrentRealLtMonth(m, now) && ltCache.selectedDay === realDay;
-        btnToday.classList.toggle("is-today", isOnRealToday);
-      }
 
       if (!wrap) return;
       var selDate = new Date(m.year, m.month - 1, ltCache.selectedDay);

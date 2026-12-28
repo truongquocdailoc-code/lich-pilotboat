@@ -2506,11 +2506,12 @@
     #ltViewLichTruc .navy-head-dock {
       position: relative;
       z-index: 30;
+      overflow: visible;
       background: linear-gradient(95deg, var(--v4-navy-900) 0%, var(--v4-navy-850) 60%, var(--v4-navy-700) 100%);
       color: #f8fafc;
       border-radius: 13px;
       border-bottom: 3px solid var(--v4-accent);
-      padding: 13px 17px;
+      padding: 14px 17px;
       box-shadow: var(--v4-shadow-md);
       display: flex;
       flex-direction: column;
@@ -2526,6 +2527,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
+    }
+    #ltViewLichTruc .nhd-row-top {
+      align-items: flex-start;
+    }
+    #ltViewLichTruc .nhd-row-bottom {
+      min-height: 38px;
+    }
+    #ltViewLichTruc .nhd-head-left {
+      min-width: 0;
+    }
+    #ltViewLichTruc .nhd-pill-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     #ltViewLichTruc .nhd-sep {
       height: 1px;
@@ -2648,13 +2664,13 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      height: 38px;
-      padding: 0 14px;
+      height: 33px;
+      padding: 0 13px;
       border-radius: 999px;
       border: 1.5px solid #fde68a;
       background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
       color: #0f172a;
-      font-size: 12.6px;
+      font-size: 12.2px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
@@ -2696,7 +2712,7 @@
       display: none;
       flex-direction: column;
       gap: 2px;
-      z-index: 90;
+      z-index: 120;
     }
     #ltViewLichTruc .month-dd.open .month-dd-menu {
       display: flex;
@@ -2867,6 +2883,21 @@
       font-size: 11px;
       color: #9eb5d3;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 1024px) {
+      #ltViewLichTruc .nhd-row-bottom {
+        flex-wrap: nowrap;
+      }
+      #ltViewLichTruc .nhd-bottom-left {
+        flex-wrap: nowrap;
+        flex-shrink: 0;
+      }
+      #ltViewLichTruc .day-pills {
+        flex-wrap: nowrap;
+      }
     }
 
     /* 2. LƯỚI 3 THẺ TÀU (.grid-3: P05 -> P07 -> P08) */
@@ -3216,16 +3247,19 @@
 
     /* 1. NAVY CONTROL DOCK */
     #ltViewXepLich .xl-navy-dock {
+      position: relative;
+      z-index: 30;
+      overflow: visible;
       background: linear-gradient(95deg, var(--xl-navy-900) 0%, var(--xl-navy-850) 60%, var(--xl-navy-700) 100%);
       color: #f8fafc;
       border-radius: 13px;
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-bottom: 3px solid var(--xl-accent);
-      padding: 13px 16px;
+      padding: 14px 17px;
       box-shadow: var(--xl-shadow-md);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       margin-bottom: 12px;
     }
     html[data-theme="dark"] #ltViewXepLich .xl-navy-dock {
@@ -3239,6 +3273,21 @@
       justify-content: space-between;
       gap: 10px 14px;
     }
+    #ltViewXepLich .xl-nd-row-top {
+      align-items: flex-start;
+    }
+    #ltViewXepLich .xl-nd-row-bottom {
+      min-height: 38px;
+    }
+    #ltViewXepLich .xl-nd-head-left {
+      min-width: 0;
+    }
+    #ltViewXepLich .xl-nd-pill-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     #ltViewXepLich .xl-nd-sep {
       height: 1px;
       background: rgba(255, 255, 255, 0.12);
@@ -3251,7 +3300,7 @@
     }
     #ltViewXepLich .xl-nd-title {
       margin: 0;
-      font-size: 15.8px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.25px;
       color: #ffffff;
@@ -3365,29 +3414,35 @@
       color: #ffffff;
     }
 
-    /* Nháp A / Nháp B */
+    /* Nháp A / Nháp B (kiểu viên thuốc đồng bộ .xl-sheet-pill) */
     #ltViewXepLich .xl-snap-group {
       display: inline-flex;
-      background: rgba(5, 12, 23, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 8px;
-      padding: 2px;
+      align-items: center;
+      height: 33px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px;
       gap: 2px;
+      box-sizing: border-box;
     }
     #ltViewXepLich button.xl-snap-btn {
-      height: 26px;
-      padding: 0 9px;
-      border-radius: 6px;
+      height: 100%;
+      padding: 0 11px;
+      border-radius: 999px;
       border: none;
       background: transparent;
-      color: #cbd5e1;
+      color: #dbeafe;
       font-family: var(--xl-mono);
-      font-size: 10.8px;
+      font-size: 11px;
       font-weight: 800;
+      line-height: 1;
       cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease;
     }
     #ltViewXepLich button.xl-snap-btn:hover:not(.active) {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
     }
     #ltViewXepLich button.xl-snap-btn.active {
@@ -3458,7 +3513,7 @@
       border-radius: 12px;
       box-shadow: var(--xl-shadow-lg);
       padding: 10px;
-      z-index: 90;
+      z-index: 120;
       display: none;
     }
     #ltViewXepLich .xl-my-wrap.open .xl-my-dropdown {

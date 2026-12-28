@@ -19,6 +19,37 @@ var gioHdCache = {
 };
 var gioHdIsLoading = false;
 var gioHdResizeTimer = null;
+var gioHdAutoResetTimer = null;
+
+function clearGioHdAutoReset() {
+  if (gioHdAutoResetTimer) {
+    clearTimeout(gioHdAutoResetTimer);
+    gioHdAutoResetTimer = null;
+  }
+}
+
+function scheduleGioHdAutoReset() {
+  clearGioHdAutoReset();
+  var defaultIdx = findGioHdYesterdayIdx();
+  if (defaultIdx < 0 || gioHdCache.selectedIdx === defaultIdx) return;
+  gioHdAutoResetTimer = setTimeout(function () {
+    gioHdAutoResetTimer = null;
+    var dIdx = findGioHdYesterdayIdx();
+    if (dIdx >= 0 && gioHdCache.selectedIdx !== dIdx) {
+      gioHdCache.selectedIdx = dIdx;
+      applySelectedGioHdDate();
+    }
+  }, 15000);
+}
+
+function syncGioHdAutoResetForSelection() {
+  var defaultIdx = findGioHdYesterdayIdx();
+  if (defaultIdx < 0 || gioHdCache.selectedIdx === defaultIdx) {
+    clearGioHdAutoReset();
+  } else {
+    scheduleGioHdAutoReset();
+  }
+}
 
 var GIOHD_VESSEL_GROUPS = [
   {
@@ -235,6 +266,7 @@ function selectDatePill(idx) {
   closeAllGioHdDropdowns();
   if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
   applySelectedGioHdDate();
+  syncGioHdAutoResetForSelection();
 }
 
 function pad2GioHd(n) {
@@ -290,9 +322,81 @@ function selectGioHdYesterday() {
   selectGioHdRow(idx);
 }
 
+function extractYearFromUpdatedAt(str) {
+  var s = String(str || "").trim();
+  if (!s) return 0;
+  var mIso = s.match(/(\d{4})[-/]\d{1,2}[-/]\d{1,2}/);
+  if (mIso) return parseInt(mIso[1], 10);
+  var mDmy = s.match(/\d{1,2}[-/]\d{1,2}[-/](\d{4})/);
+  if (mDmy) return parseInt(mDmy[1], 10);
+  return 0;
+}
+
+function extractMonthYearFromUpdatedAt(str) {
+  var s = String(str || "").trim();
+  if (!s) return null;
+  var mIso = s.match(/(\d{4})[-/](\d{1,2})[-/]\d{1,2}/);
+  if (mIso) {
+    var mo1 = parseInt(mIso[2], 10);
+    var yr1 = parseInt(mIso[1], 10);
+    if (mo1 >= 1 && mo1 <= 12 && yr1 >= 2000) return { month: mo1, year: yr1 };
+  }
+  var mDmy = s.match(/\d{1,2}[-/](\d{1,2})[-/](\d{4})/);
+  if (mDmy) {
+    var mo2 = parseInt(mDmy[1], 10);
+    var yr2 = parseInt(mDmy[2], 10);
+    if (mo2 >= 1 && mo2 <= 12 && yr2 >= 2000) return { month: mo2, year: yr2 };
+  }
+  return null;
+}
+
+function syncGioHdMonthPill() {
+  var labelEl = document.getElementById("gioHdMonthPillLabel");
+  if (!labelEl) return;
+  var rows = gioHdCache.rows || [];
+  var row = rows[gioHdCache.selectedIdx] || (rows.length ? rows[rows.length - 1] : null);
+  var month = 0;
+  var year = 0;
+
+  if (row && row.date) {
+    var raw = String(row.date).trim();
+    var mRow = raw.match(/^0*(\d{1,2})\/0*(\d{1,2})(?:\/(\d{2,4}))?/);
+    if (mRow) {
+      month = parseInt(mRow[2], 10);
+      if (mRow[3]) {
+        year = parseInt(mRow[3], 10);
+        if (year < 100) year += 2000;
+      } else {
+        year = extractYearFromUpdatedAt(gioHdCache.updatedAt);
+        if (!year) {
+          var dtFallback = parseGioHdRowDate(raw);
+          year = dtFallback ? dtFallback.getFullYear() : new Date().getFullYear();
+        }
+      }
+    }
+  }
+
+  if (!month || !year) {
+    var upd = extractMonthYearFromUpdatedAt(gioHdCache.updatedAt);
+    if (upd) {
+      month = upd.month;
+      year = upd.year;
+    }
+  }
+
+  if (!month || !year) {
+    var now = new Date();
+    month = now.getMonth() + 1;
+    year = now.getFullYear();
+  }
+
+  labelEl.textContent = "Tháng " + pad2GioHd(month) + "/" + year;
+}
+
 function syncGioHdDateBadge() {
   var badge = document.getElementById("gioHdDateBadge");
   var badgeText = document.getElementById("gioHdDateBadgeText");
+  syncGioHdMonthPill();
   if (!badge) return;
   var row = gioHdCache.rows[gioHdCache.selectedIdx];
   if (!row) {
@@ -321,16 +425,9 @@ function syncGioHdDateBadge() {
 
 function renderGioHdDayPills() {
   var wrap = document.getElementById("gioHdDayPills");
-  var btnYest = document.getElementById("btnGioHdYesterday");
   var rows = gioHdCache.rows || [];
   var selRow = rows[gioHdCache.selectedIdx];
   var refs = getGioHdRefDates();
-
-  if (btnYest) {
-    var selNorm = selRow ? normalizeShortDate(selRow.date) : "";
-    btnYest.classList.toggle("is-yesterday", Boolean(selRow && selNorm === refs.yestNorm));
-    btnYest.disabled = rows.length === 0;
-  }
 
   if (!wrap) return;
   if (!selRow) {
@@ -457,10 +554,12 @@ document.addEventListener("keydown", function (ev) {
   var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows.slice(0, 5);
   gioHdCache.rows = activeRows;
 
+  clearGioHdAutoReset();
   gioHdCache.selectedIdx = findGioHdYesterdayIdx();
   gioHdCache.showAllRows = false;
 
   syncGioHdLimitUI();
+  syncGioHdMonthPill();
   applySelectedGioHdDate();
   setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
   setGioHdMetaState("ok");
@@ -746,6 +845,7 @@ function triggerGitHubSyncAction() {
 
 function loadGioHdFromSheet(isRetryFallback) {
   if (gioHdIsLoading && !isRetryFallback) return;
+  if (!isRetryFallback) clearGioHdAutoReset();
   gioHdIsLoading = true;
   var refreshBtn = document.getElementById("btnRefreshGioHd");
   if (!isRetryFallback) {
@@ -877,6 +977,7 @@ function loadGioHdFromSheet(isRetryFallback) {
       });
     });
 
+    gioHdCache.updatedAt = "";
     finalizeGioHdRows(parsedRows, "Đã đồng bộ từ Google Sheets");
   };
 
@@ -903,6 +1004,7 @@ function loadGioHdFromSheet(isRetryFallback) {
    if (!isNaN(idx) && idx >= 0 && idx < gioHdCache.rows.length) {
      gioHdCache.selectedIdx = idx;
      applySelectedGioHdDate();
+     syncGioHdAutoResetForSelection();
    }
  }
 
@@ -913,12 +1015,14 @@ function loadGioHdFromSheet(isRetryFallback) {
    if (next >= gioHdCache.rows.length) next = gioHdCache.rows.length - 1;
    gioHdCache.selectedIdx = next;
    applySelectedGioHdDate();
+   syncGioHdAutoResetForSelection();
  }
 
  function selectGioHdRow(idx) {
    if (typeof idx !== "number" || idx < 0 || idx >= gioHdCache.rows.length) return;
    gioHdCache.selectedIdx = idx;
    applySelectedGioHdDate();
+   syncGioHdAutoResetForSelection();
  }
 
  function applySelectedGioHdDate() {

@@ -274,13 +274,23 @@
         <!-- TẦNG 1 & TẦNG 2 (BẢN RÁP V4): BANNER NAVY + 3 THẺ TÀU P05/P07/P08 + DẢI NGHỈ/DỰ PHÒNG -->
         <div id="ltTopDockV4" class="lt-v4-dock no-print">
           <header class="navy-head-dock">
-            <div class="nhd-row">
-              <div>
+            <div class="nhd-row nhd-row-top">
+              <div class="nhd-head-left">
                 <div class="nhd-title-row">
                   <h1 class="nhd-title">LỊCH TRỰC ĐỘI TÀU PILOTBOAT</h1>
                   <span id="ltSourceBadge" class="nhd-live"><span class="live-dot"></span>Đang tải...</span>
                 </div>
                 <div class="nhd-sub">Phân công 3 trạm Cam Ranh · Vân Phong · Nha Trang</div>
+                <div class="nhd-pill-row">
+                  <div class="month-dd" id="ltMonthDropdown">
+                    <button type="button" class="month-dd-trigger" id="ltMonthDdTrigger" aria-expanded="false" onclick="toggleLtMonthMenu(event)">
+                      <span class="m-dot" id="ltMonthDdDot" aria-hidden="true" style="display:none;"></span>
+                      <span id="ltMonthPillLabel">Tháng --/----</span>
+                      <svg class="m-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                    <div class="month-dd-menu" id="ltMonthPillMenu" role="listbox" aria-label="Chọn tháng lịch trực"></div>
+                  </div>
+                </div>
               </div>
               <div class="nhd-actions">
                 <span id="ltStatBadge" class="nhd-stat-badge">TRỰC <b>--/--</b> · NGHỈ <b>--</b></span>
@@ -291,19 +301,9 @@
 
             <div class="nhd-sep"></div>
 
-            <div class="nhd-row">
+            <div class="nhd-row nhd-row-bottom">
               <div class="nhd-bottom-left">
-                <div class="month-dd" id="ltMonthDropdown">
-                  <button type="button" class="month-dd-trigger" id="ltMonthDdTrigger" aria-expanded="false" onclick="toggleLtMonthMenu(event)">
-                    <span class="m-dot" id="ltMonthDdDot" aria-hidden="true" style="display:none;"></span>
-                    <span id="ltMonthPillLabel">Tháng --/----</span>
-                    <svg class="m-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                  </button>
-                  <div class="month-dd-menu" id="ltMonthPillMenu" role="listbox" aria-label="Chọn tháng lịch trực"></div>
-                </div>
-
                 <div class="day-pills" id="ltDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
-                <button type="button" id="btnLtPresetToday" class="btn-today" onclick="selectLtDayPreset(0)">Hôm nay</button>
               </div>
               <span class="nhd-sync-wrap"><span class="lt-sync-dot is-loading" id="ltSyncDot" aria-hidden="true"></span><span class="nhd-sync" id="ltStatusText">Đang kết nối tab LichTruc trên Google Sheets...</span></span>
             </div>
@@ -404,19 +404,36 @@
       <div id="ltViewXepLich" class="lt-subview">
         <!-- 1. NAVY CONTROL DOCK -->
         <section class="xl-navy-dock no-print" aria-label="Thanh điều khiển xếp lịch trực">
-          <div class="xl-nd-row">
-            <div class="xl-nd-title-wrap">
-              <h2 class="xl-nd-title">XẾP LỊCH TRỰC TỰ ĐỘNG</h2>
-              <span class="xl-status-pill" id="xlDockStatusPill">
-                <span class="xl-dot-live" aria-hidden="true"></span>
-                <span id="xlDockStatusText">Đang khởi tạo...</span>
-              </span>
+          <div class="xl-nd-row xl-nd-row-top">
+            <div class="xl-nd-head-left">
+              <div class="xl-nd-title-wrap">
+                <h2 class="xl-nd-title">XẾP LỊCH TRỰC TỰ ĐỘNG</h2>
+                <span class="xl-status-pill" id="xlDockStatusPill">
+                  <span class="xl-dot-live" aria-hidden="true"></span>
+                  <span id="xlDockStatusText">Đang khởi tạo...</span>
+                </span>
+              </div>
+              <div class="xl-nd-pill-row">
+                <input type="hidden" id="monthSelect" value="12" />
+                <input type="hidden" id="yearInput" value="2026" />
+                <div class="xl-my-wrap" id="xlMonthYearWrap">
+                  <button type="button" class="xl-month-pill" id="xlMonthYearTrigger" aria-expanded="false" aria-haspopup="dialog" title="Chọn tháng và năm xếp lịch">
+                    <span class="xl-month-dot" aria-hidden="true"></span>
+                    <span id="xlMonthYearLabel">Tháng 12/2026</span>
+                    <svg class="xl-month-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="xl-my-dropdown" id="xlMonthYearMenu" role="dialog" aria-label="Chọn tháng và năm">
+                    <div class="xl-my-year-row">
+                      <button type="button" class="xl-my-nav" id="xlYearPrev" aria-label="Năm trước" title="Năm trước">‹</button>
+                      <span class="xl-my-year-label" id="xlMenuYearLabel">2026</span>
+                      <button type="button" class="xl-my-nav" id="xlYearNext" aria-label="Năm sau" title="Năm sau">›</button>
+                    </div>
+                    <div class="xl-my-grid" id="xlMenuMonthGrid"></div>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="xl-nd-actions">
-              <div class="xl-snap-group" role="group" aria-label="Chuyển bản nháp sườn cứng">
-                <button type="button" class="xl-snap-btn active" id="btnSnapA" data-snap="A" aria-pressed="true" title="Chuyển sang Bản nháp A">Nháp A</button>
-                <button type="button" class="xl-snap-btn" id="btnSnapB" data-snap="B" aria-pressed="false" title="Chuyển sang Bản nháp B">Nháp B</button>
-              </div>
               <button type="button" class="xl-btn xl-btn-ghost-dark" id="btnFetchQuick">⚡ Lấy sườn cứng nhanh</button>
               <button type="button" class="xl-btn xl-btn-gold" id="btnRun">▶ Tính &amp; Xuất Lịch Trực</button>
               <button type="button" class="xl-btn xl-btn-icon-danger" id="btnSample" title="Xóa trắng bảng sườn cứng" aria-label="Xóa trắng bảng sườn cứng">
@@ -435,27 +452,14 @@
 
           <div class="xl-nd-row xl-nd-row-bottom">
             <div class="xl-nd-bottom-left">
-              <input type="hidden" id="monthSelect" value="12" />
-              <input type="hidden" id="yearInput" value="2026" />
-              <div class="xl-my-wrap" id="xlMonthYearWrap">
-                <button type="button" class="xl-month-pill" id="xlMonthYearTrigger" aria-expanded="false" aria-haspopup="dialog" title="Chọn tháng và năm xếp lịch">
-                  <span class="xl-month-dot" aria-hidden="true"></span>
-                  <span id="xlMonthYearLabel">Tháng 12/2026</span>
-                  <svg class="xl-month-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="xl-my-dropdown" id="xlMonthYearMenu" role="dialog" aria-label="Chọn tháng và năm">
-                  <div class="xl-my-year-row">
-                    <button type="button" class="xl-my-nav" id="xlYearPrev" aria-label="Năm trước" title="Năm trước">‹</button>
-                    <span class="xl-my-year-label" id="xlMenuYearLabel">2026</span>
-                    <button type="button" class="xl-my-nav" id="xlYearNext" aria-label="Năm sau" title="Năm sau">›</button>
-                  </div>
-                  <div class="xl-my-grid" id="xlMenuMonthGrid"></div>
-                </div>
-              </div>
               <label class="xl-sheet-pill" title="Khóa cố định duy nhất sheet SC">
                 <span>Sheet:</span>
                 <input type="text" id="sheetInput" value="SC" readonly aria-label="Tên sheet" />
               </label>
+              <div class="xl-snap-group" role="group" aria-label="Chuyển bản nháp sườn cứng">
+                <button type="button" class="xl-snap-btn active" id="btnSnapA" data-snap="A" aria-pressed="true" title="Chuyển sang Bản nháp A">Nháp A</button>
+                <button type="button" class="xl-snap-btn" id="btnSnapB" data-snap="B" aria-pressed="false" title="Chuyển sang Bản nháp B">Nháp B</button>
+              </div>
             </div>
             <div class="nd-sync xl-nd-sync">
               <span class="xl-sync-dot" aria-hidden="true">●</span>
@@ -717,6 +721,12 @@
                 <span id="gioHdDateBadge" class="nhd-live"><span class="live-dot" aria-hidden="true"></span><span id="gioHdDateBadgeText">Đang tải...</span></span>
               </div>
               <div class="nhd-sub">PILOT 05 · PILOT 07 · PILOT 08</div>
+              <div class="nhd-pill-row">
+                <span class="gh-month-pill" id="gioHdMonthPill" aria-label="Tháng dữ liệu hiện hành">
+                  <span class="m-dot" aria-hidden="true"></span>
+                  <span id="gioHdMonthPillLabel">Tháng --/----</span>
+                </span>
+              </div>
             </div>
             <div class="nhd-actions">
               <input type="hidden" id="gioHdSourceSelect" value="json" />
@@ -758,11 +768,10 @@
 
           <div class="nhd-sep" aria-hidden="true"></div>
 
-          <!-- HÀNG 2: DẢI 7 NGÀY + HÔM QUA + NGƯỠNG & TRẠNG THÁI ĐỒNG BỘ -->
+          <!-- HÀNG 2: DẢI 7 NGÀY + NGƯỠNG & TRẠNG THÁI ĐỒNG BỘ -->
           <div class="nhd-row gh-row-bottom">
             <div class="nhd-bottom-left">
               <div class="day-pills" id="gioHdDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
-              <button type="button" id="btnGioHdYesterday" class="btn-yesterday" onclick="selectGioHdYesterday()">Hôm qua</button>
               <span class="gh-row-vsep" aria-hidden="true"></span>
               <div class="gh-dd gh-limit-dd" id="gioHdLimitDropdown">
                 <button type="button" class="gh-dd-trigger gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
