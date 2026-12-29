@@ -30,8 +30,26 @@
     (function () {
       var h = window.location.hash;
       var saved = "";
+      var isGuest = false;
       try { saved = sessionStorage.getItem("pilotboat_active_page_v1") || ""; } catch (e) {}
-      if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
+      try {
+        var auth = JSON.parse(localStorage.getItem("pilotboat_auth_session_12h") || "null");
+        if (auth && auth.userId === "khach" && Date.now() < auth.expiresAt) {
+          isGuest = true;
+        }
+      } catch (e) {}
+      if (isGuest && (h === "#gio-hd" || (h !== "#thoi-tiet" && h !== "#lich-truc" && saved === "pageGioHD"))) {
+        document.documentElement.setAttribute("data-init-tab", "lich-truc");
+        try {
+          sessionStorage.setItem("pilotboat_active_page_v1", "pageLichTruc");
+          if (h === "#gio-hd") {
+            window.__pilotGuestBlockedInitHash = true;
+            if (history.replaceState) {
+              history.replaceState(null, "", "#lich-truc");
+            }
+          }
+        } catch (e) {}
+      } else if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
         document.documentElement.setAttribute("data-init-tab", "thoi-tiet");
       } else if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
         document.documentElement.setAttribute("data-init-tab", "gio-hd");
@@ -136,9 +154,28 @@
       (function () {
         var h = window.location.hash;
         var saved = "";
+        var isGuest = false;
         try { saved = sessionStorage.getItem("pilotboat_active_page_v1") || ""; } catch (e) {}
+        try {
+          var auth = JSON.parse(localStorage.getItem("pilotboat_auth_session_12h") || "null");
+          if (auth && auth.userId === "khach" && Date.now() < auth.expiresAt) {
+            isGuest = true;
+          }
+        } catch (e) {}
         var targetPage = "";
-        if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
+        if (isGuest && (h === "#gio-hd" || (h !== "#thoi-tiet" && h !== "#lich-truc" && saved === "pageGioHD"))) {
+          targetPage = "pageLichTruc";
+          document.documentElement.setAttribute("data-init-tab", "lich-truc");
+          try {
+            sessionStorage.setItem("pilotboat_active_page_v1", "pageLichTruc");
+            if (h === "#gio-hd") {
+              window.__pilotGuestBlockedInitHash = true;
+              if (history.replaceState) {
+                history.replaceState(null, "", "#lich-truc");
+              }
+            }
+          } catch (e) {}
+        } else if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
           targetPage = "pageThoiTiet";
         } else if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
           targetPage = "pageGioHD";

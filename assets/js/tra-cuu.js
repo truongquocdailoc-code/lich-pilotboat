@@ -4,6 +4,16 @@
     const SPREADSHEET_ID = "16X1aMgL1Q5B9wmmfkqIFz45mK6wuUaGt6XLvscUIWsQ";
 
     function goToIndexTab(tabName) {
+      if (
+        tabName === "gio-hd" &&
+        typeof canAccessPilotFeature === "function" &&
+        !canAccessPilotFeature("gio-hd")
+      ) {
+        if (typeof showPilotAccessDenied === "function") {
+          showPilotAccessDenied("Giờ hoạt động cano");
+        }
+        return;
+      }
       window.location.href = "./index.html#" + tabName;
     }
 

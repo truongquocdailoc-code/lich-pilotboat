@@ -3,6 +3,17 @@
     const ACTIVE_PAGE_KEY = "pilotboat_active_page_v1";
 
     function switchMainPage(pageId) {
+      if (
+        pageId === "pageGioHD" &&
+        typeof canAccessPilotFeature === "function" &&
+        !canAccessPilotFeature("gio-hd")
+      ) {
+        if (typeof showPilotAccessDenied === "function") {
+          showPilotAccessDenied("Giờ hoạt động cano");
+        }
+        return;
+      }
+
       document.documentElement.removeAttribute("data-init-tab");
       const pages = document.querySelectorAll(".app-page-view");
       pages.forEach(function (p) {
@@ -2718,6 +2729,9 @@ function setButtonState(btn, state, text) {
           if (typeof updateNavSlidingIndicator === "function") {
             requestAnimationFrame(updateNavSlidingIndicator);
           }
+          var guestBlockedHash = Boolean(window.__pilotGuestBlockedInitHash);
+          window.__pilotGuestBlockedInitHash = false;
+          var isGuest = typeof isPilotGuest === "function" && isPilotGuest();
           if (typeof switchMainPage === "function") {
             var hash = window.location.hash;
             var savedPage = "";
@@ -2726,6 +2740,33 @@ function setButtonState(btn, state, text) {
                 savedPage = sessionStorage.getItem(ACTIVE_PAGE_KEY) || "";
               }
             } catch (e) {}
+
+            if (isGuest) {
+              if (typeof switchLichTrucSubtab === "function") {
+                switchLichTrucSubtab("view");
+              }
+              if (hash === "#gio-hd" || guestBlockedHash) {
+                switchMainPage("pageLichTruc");
+                try {
+                  if (history.replaceState) {
+                    history.replaceState(null, "", "#lich-truc");
+                  }
+                } catch (e) {}
+                if (typeof showPilotAccessDenied === "function") {
+                  showPilotAccessDenied("Giờ hoạt động cano");
+                }
+              } else if (hash === "#thoi-tiet") {
+                switchMainPage("pageThoiTiet");
+              } else if (hash === "#lich-truc") {
+                switchMainPage("pageLichTruc");
+              } else if (savedPage === "pageThoiTiet") {
+                switchMainPage("pageThoiTiet");
+              } else {
+                switchMainPage("pageLichTruc");
+              }
+              return;
+            }
+
             if (hash === "#thoi-tiet") {
               switchMainPage("pageThoiTiet");
             } else if (hash === "#gio-hd") {
@@ -2757,6 +2798,29 @@ function setButtonState(btn, state, text) {
         }
       });
     }
+
+    window.addEventListener("hashchange", function () {
+      if (
+        window.location.hash === "#gio-hd" &&
+        typeof isPilotGuest === "function" &&
+        isPilotGuest()
+      ) {
+        if (typeof switchMainPage === "function") {
+          switchMainPage("pageLichTruc");
+        }
+        if (typeof switchLichTrucSubtab === "function") {
+          switchLichTrucSubtab("view");
+        }
+        try {
+          if (history.replaceState) {
+            history.replaceState(null, "", "#lich-truc");
+          }
+        } catch (e) {}
+        if (typeof showPilotAccessDenied === "function") {
+          showPilotAccessDenied("Giờ hoạt động cano");
+        }
+      }
+    });
 
     function scrollToTopPilot() {
       var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

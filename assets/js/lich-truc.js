@@ -58,6 +58,31 @@
 
     function switchLichTrucSubtab(mode) {
       var isEdit = mode === "edit";
+      if (
+        isEdit &&
+        typeof canAccessPilotFeature === "function" &&
+        !canAccessPilotFeature("xep-lich")
+      ) {
+        var viewElGuard = document.getElementById("ltViewLichTruc");
+        var editElGuard = document.getElementById("ltViewXepLich");
+        var btnViewGuard = document.getElementById("subtabBtnLichTruc");
+        var btnEditGuard = document.getElementById("subtabBtnXepLich");
+        if (viewElGuard) viewElGuard.classList.add("active");
+        if (editElGuard) editElGuard.classList.remove("active");
+        if (btnViewGuard) {
+          btnViewGuard.classList.add("active");
+          btnViewGuard.setAttribute("aria-selected", "true");
+        }
+        if (btnEditGuard) {
+          btnEditGuard.classList.remove("active");
+          btnEditGuard.setAttribute("aria-selected", "false");
+        }
+        if (typeof showPilotAccessDenied === "function") {
+          showPilotAccessDenied("Xếp lịch trực");
+        }
+        return;
+      }
+
       var viewEl = document.getElementById("ltViewLichTruc");
       var editEl = document.getElementById("ltViewXepLich");
       var btnView = document.getElementById("subtabBtnLichTruc");

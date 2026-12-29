@@ -6,12 +6,20 @@
 
   var ALLOWED_USERS = {
     "admin": "admin",
-    "thuyentruong1": "123456"
+    "thuyentruong1": "123456",
+    "khach": "khach"
   };
   var AUTH_SESSION_KEY = "pilotboat_auth_session_12h";
   var AUTH_LEGACY_SESSION_KEY = "pilotboat_auth_session_v1";
+  var ACTIVE_PAGE_SESSION_KEY = "pilotboat_active_page_v1";
+  var GUEST_USER_ID = "khach";
+  var GUEST_RESTRICTED_FEATURES = {
+    "gio-hd": true,
+    "xep-lich": true
+  };
   var SESSION_DURATION_MS = 12 * 60 * 60 * 1000;
   var THEME_STORAGE_KEY = "pilotboat_theme";
+  var accessDeniedTimer = null;
 
   var authConfig = {
     appSelector: ".app-shell",
@@ -100,6 +108,69 @@
     try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
   }
 
+  function getCurrentPilotUser() {
+    var session = getPilotAuthSession();
+    return session && session.userId ? String(session.userId) : "";
+  }
+
+  function isPilotGuest(userId) {
+    var uid = userId !== undefined && userId !== null ? String(userId) : getCurrentPilotUser();
+    return uid === GUEST_USER_ID;
+  }
+
+  function canAccessPilotFeature(feature) {
+    if (!isPilotGuest()) return true;
+    var key = String(feature || "");
+    return !Object.prototype.hasOwnProperty.call(GUEST_RESTRICTED_FEATURES, key);
+  }
+
+  function syncPilotRoleClass(userId) {
+    if (!document.body) return;
+    document.body.classList.toggle("pilot-role-guest", Boolean(userId && isPilotGuest(userId)));
+  }
+
+  function hidePilotAccessDenied() {
+    if (accessDeniedTimer) {
+      clearTimeout(accessDeniedTimer);
+      accessDeniedTimer = null;
+    }
+    var toast = document.getElementById("pilotAccessToast");
+    if (toast) toast.classList.remove("show");
+  }
+
+  function showPilotAccessDenied(featureLabel) {
+    if (!document.body) return;
+    var label = String(featureLabel || "chức năng này").trim();
+    var msg = 'Tài khoản khách chỉ được phép xem Lịch trực, Tra cứu tổng hợp và Thời tiết biển. Bạn không có quyền truy cập mục "' + label + '".';
+
+    var toast = document.getElementById("pilotAccessToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "pilotAccessToast";
+      toast.className = "pilot-access-toast no-print";
+      toast.setAttribute("role", "alert");
+      toast.setAttribute("aria-live", "assertive");
+      toast.setAttribute("title", "Bấm để đóng");
+      toast.innerHTML =
+        '<span class="pilot-access-toast-icon" aria-hidden="true">' +
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="4" y="11" width="16" height="10" rx="2"></rect>' +
+            '<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>' +
+          "</svg>" +
+        "</span>" +
+        '<span class="pilot-access-toast-msg"></span>';
+      toast.addEventListener("click", hidePilotAccessDenied);
+      document.body.appendChild(toast);
+    }
+
+    var msgEl = toast.querySelector(".pilot-access-toast-msg");
+    if (msgEl) msgEl.textContent = msg;
+
+    toast.classList.add("show");
+    if (accessDeniedTimer) clearTimeout(accessDeniedTimer);
+    accessDeniedTimer = setTimeout(hidePilotAccessDenied, 3500);
+  }
+
   function unlockPilotApp(userId, existingExpiresAt) {
     document.documentElement.setAttribute("data-auth", "ok");
     var gate = document.getElementById("loginGate");
@@ -112,6 +183,7 @@
     if (userLabel && userId) userLabel.textContent = userId;
 
     var expiresAt = savePilotAuthSession(userId, existingExpiresAt);
+    syncPilotRoleClass(userId);
 
     if (typeof authConfig.onUnlock === "function") {
       authConfig.onUnlock(userId, expiresAt);
@@ -148,7 +220,10 @@
   function logoutPilotApp() {
     clearPilotAuthSession();
     cleanupLegacyAuthSession();
+    try { sessionStorage.removeItem(ACTIVE_PAGE_SESSION_KEY); } catch (e) {}
     document.documentElement.removeAttribute("data-auth");
+    syncPilotRoleClass("");
+    hidePilotAccessDenied();
 
     if (typeof authConfig.onLogout === "function") {
       authConfig.onLogout();
@@ -196,6 +271,7 @@
       unlockPilotApp(saved.userId, saved.expiresAt);
     } else {
       document.documentElement.removeAttribute("data-auth");
+      syncPilotRoleClass("");
     }
   }
 
@@ -313,6 +389,11 @@
   global.setPilotFocusMode = setPilotFocusMode;
   global.togglePilotFocusMode = togglePilotFocusMode;
   global.getPilotAuthSession = getPilotAuthSession;
+  global.getCurrentPilotUser = getCurrentPilotUser;
+  global.isPilotGuest = isPilotGuest;
+  global.canAccessPilotFeature = canAccessPilotFeature;
+  global.showPilotAccessDenied = showPilotAccessDenied;
+  global.hidePilotAccessDenied = hidePilotAccessDenied;
   global.unlockPilotApp = unlockPilotApp;
   global.handlePilotLogin = handlePilotLogin;
   global.logoutPilotApp = logoutPilotApp;

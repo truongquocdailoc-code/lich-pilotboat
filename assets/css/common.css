@@ -1164,6 +1164,111 @@ html[data-theme="dark"] #btnScrollTop:hover {
   color: #f8fafc;
 }
 
+/* === PHÂN QUYỀN TÀI KHOẢN KHÁCH & TOAST NHẮC NHỞ DÙNG CHUNG === */
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[data-target="pageGioHD"],
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[onclick*="goToIndexTab('gio-hd')"] {
+  color: rgba(226, 232, 240, 0.74);
+  cursor: pointer;
+}
+
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[data-target="pageGioHD"] > .menu-tab-icon,
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[onclick*="goToIndexTab('gio-hd')"] > .menu-tab-icon {
+  opacity: 0.78;
+}
+
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[data-target="pageGioHD"]::after,
+body.pilot-role-guest .top-nav-shell .menu-tab-btn[onclick*="goToIndexTab('gio-hd')"]::after {
+  content: "";
+  display: inline-block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+}
+
+body.pilot-role-guest #pageLichTruc .exec-banner .lt-subtab-switch button#subtabBtnXepLich,
+html[data-theme="dark"] body.pilot-role-guest #pageLichTruc .exec-banner .lt-subtab-switch button#subtabBtnXepLich {
+  color: rgba(226, 232, 240, 0.78);
+  cursor: pointer;
+}
+
+body.pilot-role-guest #pageLichTruc .exec-banner .lt-subtab-switch button#subtabBtnXepLich:hover:not(.active),
+html[data-theme="dark"] body.pilot-role-guest #pageLichTruc .exec-banner .lt-subtab-switch button#subtabBtnXepLich:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.11);
+  color: #f8fafc;
+}
+
+body.pilot-role-guest #subtabBtnXepLich::after {
+  content: "";
+  display: inline-block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  margin-left: 2px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+}
+
+.pilot-access-toast {
+  position: fixed;
+  top: auto;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%) translateY(18px);
+  z-index: 9500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1.5px solid var(--p-accent);
+  background: #122644;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.42;
+  text-align: left;
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.4);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.pilot-access-toast.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.pilot-access-toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--p-accent-hi);
+}
+
+.pilot-access-toast-msg {
+  min-width: 0;
+}
+
+html[data-theme="dark"] .pilot-access-toast {
+  background: #192844;
+  color: #f8fafc;
+  border-color: var(--p-accent);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.56);
+}
+
 /* === CẢM ỨNG & RESPONSIVE DÙNG CHUNG === */
 @media (hover: none) {
   .pill-tooltip {
@@ -1278,6 +1383,22 @@ html[data-theme="dark"] #btnScrollTop:hover {
   .top-nav-shell .menu-tab-btn > span {
     white-space: normal;
     text-overflow: clip;
+  }
+
+  body.pilot-role-guest .top-nav-shell .menu-tab-btn[data-target="pageGioHD"],
+  body.pilot-role-guest .top-nav-shell .menu-tab-btn[onclick*="goToIndexTab('gio-hd')"] {
+    position: relative;
+    cursor: pointer;
+  }
+
+  body.pilot-role-guest .top-nav-shell .menu-tab-btn[data-target="pageGioHD"]::after,
+  body.pilot-role-guest .top-nav-shell .menu-tab-btn[onclick*="goToIndexTab('gio-hd')"]::after {
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    margin-left: 0;
+    width: 13px;
+    height: 13px;
   }
 
   .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
@@ -1430,11 +1551,19 @@ html[data-theme="dark"] #btnScrollTop:hover {
     width: 42px;
     height: 42px;
   }
+
+  .pilot-access-toast {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 24px);
+    font-size: 12.5px;
+    padding: 10px 13px;
+  }
 }
 
 @media print {
   #btnFocusToggle,
-  #btnScrollTop {
+  #btnScrollTop,
+  .pilot-access-toast {
     display: none !important;
   }
 }
@@ -1446,7 +1575,8 @@ html[data-theme="dark"] #btnScrollTop:hover {
   .btn-check-icon,
   #btnFocusToggle,
   #btnScrollTop,
-  .exec-toggle-btn {
+  .exec-toggle-btn,
+  .pilot-access-toast {
     transition: none;
     animation: none;
   }
