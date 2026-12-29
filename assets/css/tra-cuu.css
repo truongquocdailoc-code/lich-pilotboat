@@ -47,23 +47,6 @@
     /* ============================================================
        PHƯƠNG ÁN B: THANH TÌM KIẾM KIỂU GOOGLE + GỢI Ý TỰ ĐỘNG BÊN TRONG
        ============================================================ */
-    .search-toolbar {
-      padding: 14px 18px;
-      background: #f8fafc;
-      border-bottom: 1px solid #e2e8f0;
-      border-top-left-radius: 14px;
-      border-top-right-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-      position: relative;
-      z-index: 30;
-    }
-    .search-hero-row {
-      width: 100%;
-      position: relative;
-      z-index: 50;
-    }
     .search-box-wrap {
       position: relative;
       width: 100%;
@@ -229,14 +212,6 @@
       flex-shrink: 0;
     }
 
-    .search-filters-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-    }
-
     /* Pill Dropdowns moved to assets/css/common.css */
 
     .action-btn {
@@ -277,29 +252,6 @@
     }
 
     /* Khung Hỏi Đáp Gemini AI (Cách 2) */
- .ai-assistant-bar {
-   padding: 12px 18px;
-   background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
-   border-bottom: 1px solid #cbd5e1;
-   display: flex;
-   flex-direction: column;
-   gap: 10px;
- }
- .ai-ask-row {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   gap: 8px;
- }
- .ai-badge-title {
-   font-size: 13px;
-   font-weight: 800;
-   color: #1e3a8a;
-   display: inline-flex;
-   align-items: center;
-   gap: 5px;
-   white-space: nowrap;
- }
  .ai-ask-input {
    flex: 1 1 280px;
    height: 36px;
@@ -312,38 +264,8 @@
  }
  .ai-ask-input:focus {
    outline: none;
-   border-color: #1d4ed8;
-   box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
- }
- .ai-btn-send {
-   height: 36px;
-   padding: 0 16px;
-   border-radius: 999px;
-   border: none;
-   background: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
-   color: #ffffff;
-   font-size: 13px;
-   font-weight: 700;
-   cursor: pointer;
-   display: inline-flex;
-   align-items: center;
-   gap: 6px;
- }
-    .ai-btn-send:disabled { opacity: 0.6; cursor: not-allowed; }
- .ai-btn-key {
-   height: 36px;
-   padding: 0 12px;
-   border-radius: 999px;
-   border: 1px solid #cbd5e1;
-   background: #ffffff;
-   color: #334155;
-   font-size: 12.5px;
-   font-weight: 600;
-   cursor: pointer;
- }
- @media (hover: hover) {
-   .ai-btn-send:hover { opacity: 0.92; }
-   .ai-btn-key:hover { background: #f1f5f9; }
+   border-color: #0f766e;
+   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
  }
  .ai-answer-panel {
    display: none;
@@ -479,14 +401,21 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
-      padding-bottom: 6px;
+      padding: 6px 8px;
       border-bottom: 2px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .section-title {
+      flex: 1 1 auto;
+      min-width: 0;
       font-size: 15px;
       font-weight: 800;
       color: var(--navy);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
@@ -500,18 +429,6 @@
       font-variant-numeric: tabular-nums;
     }
     /* === NÚT THU GỌN / MỞ RỘNG TỪNG BẢNG === */
-    .section-header {
-      cursor: pointer;
-      user-select: none;
-      border-radius: 8px;
-      padding: 6px 8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .section-title {
-      flex: 1 1 auto;
-      min-width: 0;
-      flex-wrap: wrap;
-    }
     .section-block.is-collapsed {
       margin-bottom: 12px;
     }
@@ -1005,25 +922,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       .fm-preview-left { min-height: 220px; }
     }
 
-    @media print {
-      .top-nav-shell, .search-toolbar, .ai-assistant-bar, .tc-navy-dock, .tc-alert-ribbon, #geminiAnswerPanel, .kpi-grid, #loginGate, #geminiKeyModal, .fm-preview-panel, .section-toggle-btn, .sections-collapse-bar { display: none !important; }
-      .page-card, .tc-tables-card { border: none; box-shadow: none; background: #fff !important; }
-      .tc-workspace { gap: 0; margin-top: 0; }
-      .content-body { padding: 0; }
-      body { padding: 0; background: #fff; }
-      .table-wrap { overflow: visible; max-height: none; border: none; }
-      .section-block.is-collapsed .table-wrap { display: block; }
-      .section-block.is-collapsed .section-header {
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid #e2e8f0;
-        border-radius: 0;
-        padding: 0 0 6px;
-        margin-bottom: 10px;
-      }
-      .section-block.is-collapsed { margin-bottom: 24px; }
-    }
-
     /* Modal cài Gemini API Key thân thiện trên Mobile / PWA */
     .ai-modal-backdrop {
       position: fixed;
@@ -1074,52 +972,21 @@ html[data-theme="dark"] tbody tr.group-hover td {
       justify-content: flex-end;
       gap: 8px;
     }
-    .search-filters-actions {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
 
     /* Tối ưu giao diện Mobile & cảm ứng */
     @media (max-width: 768px) {
-      .search-toolbar, .ai-assistant-bar, .kpi-grid, .content-body { padding: 12px; }
+      .kpi-grid, .content-body { padding: 12px; }
       .search-input, .ai-ask-input, .login-field input, .ai-modal-input-row input { font-size: 16px; }
       .search-suggest-panel { max-height: 45vh; }
       .ai-ask-input { flex: 1 1 100%; }
-      .ai-btn-send, .ai-btn-key { flex: 1 1 auto; justify-content: center; }
       .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
-      .search-filters-actions {
-        margin-left: 0;
-        width: 100%;
-        justify-content: space-between;
-      }
     }
 
     /* === LUCIAN UX/UI UPGRADES: AI PROMPT CHIPS, THINKING STEPS, EMPTY STATE === */
-    /* AI Prompt Box + Quick Chips */
-    .ai-ask-input:focus {
-      outline: none;
-      border-color: #0f766e;
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
-    }
-    .ai-prompt-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-      align-items: center;
-    }
-    .ai-chips-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-right: 2px;
-    }
+    /* AI Quick Chips */
     .ai-chip-btn {
       background: #f1f5f9;
       color: #334155;
@@ -1197,9 +1064,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-color: #059669 !important;
       color: #ffffff !important;
     }
-    .ai-btn-send.is-done {
-      background: linear-gradient(135deg, #059669 0%, #0d9488 100%) !important;
-    }
 
     /* Empty State (#440) */
     .empty-state-icon {
@@ -1240,8 +1104,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
 
     /* === DARK MODE RIÊNG CHO TRA-CUU.HTML (biến :root/dark ở common.css) === */
     html[data-theme="dark"] .page-card,
-    html[data-theme="dark"] .search-toolbar,
-    html[data-theme="dark"] .ai-assistant-bar,
     html[data-theme="dark"] .section-block,
     html[data-theme="dark"] .kpi-card,
     html[data-theme="dark"] .ai-answer-panel,
@@ -1385,14 +1247,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       border-color: #991b1b;
     }
 
-    html[data-theme="dark"] .ai-badge-title {
-      color: #7dd3fc;
-    }
-    html[data-theme="dark"] .ai-btn-key {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border);
-    }
     html[data-theme="dark"] .ai-answer-header {
       color: #93c5fd;
       border-bottom-color: var(--card-border);
@@ -1411,9 +1265,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
       html[data-theme="dark"] .action-btn.reset-btn:hover {
         background: #7f1d1d;
-      }
-      html[data-theme="dark"] .ai-btn-key:hover {
-        background: var(--surface-3);
       }
       html[data-theme="dark"] .ai-answer-close:hover {
         background: var(--surface-3);
@@ -1499,33 +1350,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
       }
     }
 
-    @media print {
-      body {
-        padding: 0 !important;
-      }
-
-      .top-nav-shell {
-        display: none !important;
-      }
-
-      #mainAppContainer {
-        display: block !important;
-        min-height: 0 !important;
-        max-width: none !important;
-        margin: 0 !important;
-      }
-      th {
-        position: static;
-      }
-
-      .app-content {
-        min-height: 0;
-        padding: 0;
-        border-radius: 0;
-        background: #ffffff;
-        box-shadow: none;
-      }
-    }
     /* === PHẦN RIÊNG CHO BANNER & RADAR EMBLEM CỦA TRA-CUU.HTML === */
     .exec-banner-text {
       flex: 1;
@@ -1559,113 +1383,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
     .exec-rules-grid:last-child {
       margin-bottom: 0;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .exec-banner-emblem .a-radar {
-        animation: none;
-      }
-    }
-    @media print {
-      .exec-banner,
-      #btnScrollTop {
-        display: none;
-      }
-      html[data-theme="dark"] {
-        --text: #0f172a;
-        --muted: #475569;
-        --border: #cbd5e1;
-        --content-bg: #ffffff;
-        --shell-bg: #ffffff;
-      }
-      html,
-      body,
-      html[data-theme="dark"] body,
-      #mainAppContainer,
-      .app-content {
-        background: #ffffff;
-        color: #0f172a;
-      }
-      html[data-theme="dark"] .page-card,
-      html[data-theme="dark"] .section-block {
-        background: #ffffff;
-        color: #0f172a;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] .section-block.is-collapsed .section-header {
-        background: transparent;
-        border: none;
-        border-bottom: 2px solid #e2e8f0;
-        border-radius: 0;
-        padding: 0 0 6px;
-        margin-bottom: 10px;
-      }
-      html[data-theme="dark"] .section-title {
-        color: #1b365d;
-      }
-      html[data-theme="dark"] .count-badge {
-        background: #e2e8f0;
-        color: #1e293b;
-      }
-      html[data-theme="dark"] table th {
-        background: #1e3a8a;
-        color: #ffffff;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] table td,
-      html[data-theme="dark"] tbody tr.group-even td {
-        background: #ffffff;
-        color: #0f172a;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] tbody tr.group-odd td {
-        background: #f1f5f9;
-        color: #0f172a;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] tbody tr.group-end td {
-        border-bottom: 2.5px solid #1b365d !important;
-      }
-      html[data-theme="dark"] .section-header {
-        border-bottom-color: #e2e8f0;
-      }
-      html[data-theme="dark"] .section-header:hover {
-        background: transparent;
-      }
-      html[data-theme="dark"] tbody tr.group-hover td {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-      html[data-theme="dark"] .fm-name-btn {
-        color: #0f4c81;
-      }
-      html[data-theme="dark"] .fm-btn-preview {
-        background: #f1f5f9;
-        color: #1e293b;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] .fm-btn-download {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
-      }
-      html[data-theme="dark"] .fm-btn-copy {
-        background: #f0fdfa;
-        color: #0f766e;
-        border-color: #99f6e4;
-      }
-      html[data-theme="dark"] .vb-clause-ref {
-        color: #0f4c81;
-      }
-      html[data-theme="dark"] .doc-ref-tag {
-        background: #f8fafc;
-        color: #475569;
-        border-color: #cbd5e1;
-      }
-      html[data-theme="dark"] .doc-link-btn {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
-      }
     }
 
     /* =====================================================================
@@ -2479,12 +2196,167 @@ html[data-theme="dark"] tbody tr.group-hover td {
     }
 
     @media print {
+      .top-nav-shell,
+      .tc-navy-dock,
+      .tc-alert-ribbon,
+      #geminiAnswerPanel,
+      .kpi-grid,
+      #loginGate,
+      #geminiKeyModal,
+      .fm-preview-panel,
+      .section-toggle-btn,
+      .sections-collapse-bar,
       #mainAppContainer .tc-navy-dock,
       #mainAppContainer .tc-alert-ribbon,
       #mainAppContainer #geminiAnswerPanel,
       #mainAppContainer .kpi-grid,
       #mainAppContainer #sectionsCollapseBar {
         display: none !important;
+      }
+      .exec-banner,
+      #btnScrollTop {
+        display: none;
+      }
+      html[data-theme="dark"] {
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --content-bg: #ffffff;
+        --shell-bg: #ffffff;
+      }
+      body {
+        padding: 0 !important;
+        background: #ffffff;
+      }
+      html,
+      body,
+      html[data-theme="dark"] body,
+      #mainAppContainer,
+      .app-content {
+        background: #ffffff;
+        color: #0f172a;
+      }
+      #mainAppContainer {
+        display: block !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+      }
+      .app-content {
+        min-height: 0;
+        padding: 0;
+        border-radius: 0;
+        background: #ffffff;
+        box-shadow: none;
+      }
+      .page-card,
+      .tc-tables-card {
+        border: none;
+        box-shadow: none;
+        background: #ffffff !important;
+      }
+      .tc-workspace {
+        gap: 0;
+        margin-top: 0;
+      }
+      .content-body {
+        padding: 0;
+      }
+      .table-wrap {
+        overflow: visible;
+        max-height: none;
+        border: none;
+      }
+      th {
+        position: static;
+      }
+      .section-block.is-collapsed {
+        margin-bottom: 24px;
+      }
+      .section-block.is-collapsed .table-wrap {
+        display: block;
+      }
+      .section-block.is-collapsed .section-header,
+      html[data-theme="dark"] .section-block.is-collapsed .section-header {
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid #e2e8f0;
+        border-radius: 0;
+        padding: 0 0 6px;
+        margin-bottom: 10px;
+      }
+      html[data-theme="dark"] .page-card,
+      html[data-theme="dark"] .section-block {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .section-title {
+        color: #1b365d;
+      }
+      html[data-theme="dark"] .count-badge {
+        background: #e2e8f0;
+        color: #1e293b;
+      }
+      html[data-theme="dark"] table th {
+        background: #1e3a8a;
+        color: #ffffff;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] table td,
+      html[data-theme="dark"] tbody tr.group-even td {
+        background: #ffffff;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] tbody tr.group-odd td {
+        background: #f1f5f9;
+        color: #0f172a;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] tbody tr.group-end td {
+        border-bottom: 2.5px solid #1b365d !important;
+      }
+      html[data-theme="dark"] .section-header {
+        border-bottom-color: #e2e8f0;
+      }
+      html[data-theme="dark"] .section-header:hover {
+        background: transparent;
+      }
+      html[data-theme="dark"] tbody tr.group-hover td {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      html[data-theme="dark"] .fm-name-btn {
+        color: #0f4c81;
+      }
+      html[data-theme="dark"] .fm-btn-preview {
+        background: #f1f5f9;
+        color: #1e293b;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .fm-btn-download {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
+      }
+      html[data-theme="dark"] .fm-btn-copy {
+        background: #f0fdfa;
+        color: #0f766e;
+        border-color: #99f6e4;
+      }
+      html[data-theme="dark"] .vb-clause-ref {
+        color: #0f4c81;
+      }
+      html[data-theme="dark"] .doc-ref-tag {
+        background: #f8fafc;
+        color: #475569;
+        border-color: #cbd5e1;
+      }
+      html[data-theme="dark"] .doc-link-btn {
+        background: #eff6ff;
+        color: #1d4ed8;
+        border-color: #bfdbfe;
       }
       #mainAppContainer .section-block,
       html[data-theme="dark"] #mainAppContainer .section-block {

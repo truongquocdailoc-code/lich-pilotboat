@@ -377,17 +377,6 @@ function setButtonState(btn, state, text) {
       });
     }
 
-    function buildBlankGridData() {
-      var blank = {};
-      CREW_ORDER.forEach(function(name) {
-        blank[name] = {};
-        for (var d = 1; d <= 31; d++) {
-          blank[name][d] = "-";
-        }
-      });
-      return blank;
-    }
-
     function cloneExactGridData(src) {
       var copy = {};
       CREW_ORDER.forEach(function(name) {

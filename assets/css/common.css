@@ -874,11 +874,6 @@ html[data-theme="dark"] .exec-banner {
   z-index: 1005;
 }
 
-.pill-dropdown.align-right .pill-menu {
-  left: auto;
-  right: 0;
-}
-
 .pill-dropdown.open .pill-menu {
   display: block;
 }

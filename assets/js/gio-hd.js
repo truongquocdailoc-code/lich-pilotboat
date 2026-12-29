@@ -259,18 +259,6 @@ function syncSourcePillUI(val) {
   }
 }
 
-function selectSourcePill(val) {
-  selectGioHdSource(val);
-}
-
-function selectDatePill(idx) {
-  gioHdCache.selectedIdx = idx;
-  closeAllGioHdDropdowns();
-  if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
-  applySelectedGioHdDate();
-  syncGioHdAutoResetForSelection();
-}
-
 function pad2GioHd(n) {
   return (n < 10 ? "0" : "") + n;
 }
@@ -316,12 +304,6 @@ function findGioHdYesterdayIdx() {
     }
   }
   return rows.length - 1;
-}
-
-function selectGioHdYesterday() {
-  var idx = findGioHdYesterdayIdx();
-  if (idx < 0) return;
-  selectGioHdRow(idx);
 }
 
 function extractYearFromUpdatedAt(str) {
@@ -489,11 +471,6 @@ function renderGioHdDayPills() {
   wrap.innerHTML = html;
 }
 
-function syncGioHdDateDropdownUI() {
-  syncGioHdDateBadge();
-  renderGioHdDayPills();
-}
-
 document.addEventListener("click", function (ev) {
   if (!ev.target || !ev.target.closest || !ev.target.closest("#pageGioHD .gh-dd")) {
     closeAllGioHdDropdowns();
@@ -527,13 +504,6 @@ document.addEventListener("keydown", function (ev) {
    if (mins > 480) return "hd-over8";
    if (mins >= 240) return "hd-4to8";
    return "hd-under4";
- }
-
- function formatHourText(hhmm) {
-   if (!hhmm || hhmm === "0:00" || hhmm === "00:00") return "0h00'";
-   var parts = String(hhmm).split(":");
-   if (parts.length < 2) return hhmm;
-   return parseInt(parts[0], 10) + "h" + parts[1] + "'";
  }
 
  function normalizeShortDate(str) {
@@ -1087,27 +1057,6 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
   script.src = url;
   document.body.appendChild(script);
 }
-
- function onSelectGioHdDate() {
-   var sel = document.getElementById("gioHdReportDate");
-   if (!sel) return;
-   var idx = parseInt(sel.value, 10);
-   if (!isNaN(idx) && idx >= 0 && idx < gioHdCache.rows.length) {
-     gioHdCache.selectedIdx = idx;
-     applySelectedGioHdDate();
-     syncGioHdAutoResetForSelection();
-   }
- }
-
- function stepGioHdDate(delta) {
-   if (!gioHdCache.rows.length) return;
-   var next = gioHdCache.selectedIdx + delta;
-   if (next < 0) next = 0;
-   if (next >= gioHdCache.rows.length) next = gioHdCache.rows.length - 1;
-   gioHdCache.selectedIdx = next;
-   applySelectedGioHdDate();
-   syncGioHdAutoResetForSelection();
- }
 
  function selectGioHdRow(idx) {
    if (typeof idx !== "number" || idx < 0 || idx >= gioHdCache.rows.length) return;

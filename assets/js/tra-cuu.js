@@ -44,32 +44,6 @@
     var searchDebounceTimer = null;
     var isLoadingSearchData = false;
 
-    function togglePillDropdown(id, e) {
-      if (e) e.stopPropagation();
-      closeSuggestPanel();
-      var el = document.getElementById(id);
-      if (!el) return;
-      var willOpen = !el.classList.contains("open");
-      document.querySelectorAll(".pill-dropdown.open").forEach(function (d) { d.classList.remove("open"); });
-      if (willOpen) {
-        el.classList.add("open");
-        var menu = el.querySelector(".pill-menu");
-        if (menu) {
-          menu.style.left = "";
-          menu.style.right = "";
-          var rect = menu.getBoundingClientRect();
-          if (rect.right > window.innerWidth - 10) {
-            menu.style.left = "auto";
-            menu.style.right = "0";
-            rect = menu.getBoundingClientRect();
-            if (rect.left < 10) {
-              menu.style.right = (rect.left - 10) + "px";
-            }
-          }
-        }
-      }
-    }
-
     document.addEventListener("click", function (e) {
       if (!e.target.closest(".pill-dropdown")) {
         document.querySelectorAll(".pill-dropdown.open").forEach(function (d) { d.classList.remove("open"); });
@@ -86,7 +60,7 @@
       });
     }
 
-    function setFilter(type, val, labelText, keepKpi) {
+    function setFilter(type, val, keepKpi) {
       searchState[type] = val;
       if (!keepKpi) {
         searchState.status = "ALL";
@@ -214,15 +188,7 @@
       }
 
       searchState.ship = "ALL";
-      var scopeLabels = {
-        ALL: "Phạm vi: Tất cả (5 bảng)",
-        HOSO_CREW: "Phạm vi: Hồ sơ thuyền viên",
-        HOSO_SHIP: "Phạm vi: Hồ sơ tàu / cano",
-        VATTU: "Phạm vi: Vật tư cano",
-        VANBAN: "Phạm vi: Văn bản & Quy định",
-        FILEMAU: "Phạm vi: File mẫu & Biểu mẫu"
-      };
-      setFilter("scope", scopeVal, scopeLabels[scopeVal] || "Phạm vi: Tất cả (5 bảng)", true);
+      setFilter("scope", scopeVal, true);
       searchState.status = statusVal || "ALL";
       highlightActiveKpiCard(cardId);
       syncShipChipsUI();
@@ -268,7 +234,7 @@
       if (clearBtn) clearBtn.classList.remove("show");
       closeSuggestPanel();
 
-      setFilter("scope", "ALL", "Phạm vi: Tất cả (5 bảng)", true);
+      setFilter("scope", "ALL", true);
       closeFilemauPreview();
       closeVanbanPreview();
       searchState.status = "ALL";

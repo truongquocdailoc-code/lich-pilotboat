@@ -508,31 +508,6 @@
       else scheduleLtAutoReset();
     }
 
-    function stepLtDay(delta) {
-      var m = getSelectedLtMonth();
-      if (!m) return;
-      var next = Math.max(1, Math.min(m.numDays, ltCache.selectedDay + delta));
-      if (next !== ltCache.selectedDay) {
-        selectLtDay(next);
-      }
-    }
-
-    function selectLtDayPreset(offsetDays) {
-      if (!ltCache.months.length) return;
-      var base = new Date();
-      var target = new Date(base.getFullYear(), base.getMonth(), base.getDate() + offsetDays);
-      var targetKey = (target.getMonth() + 1) + "/" + target.getFullYear();
-      var idx = ltCache.months.findIndex(function (m) { return m.key === targetKey; });
-      if (idx === -1) {
-        showStatus("⚠️ Chưa có dữ liệu tháng " + targetKey + " trên tab LichTruc.", true);
-        return;
-      }
-      ltCache.selectedMonthIdx = idx;
-      ltCache.selectedDay = Math.min(ltCache.months[idx].numDays, target.getDate());
-      syncLtMonthPillUI();
-      renderLichTrucAll();
-    }
-
     function shortCrewName(fullName) {
       return String(fullName || "").trim().split(/\s+/).slice(-2).join(" ");
     }

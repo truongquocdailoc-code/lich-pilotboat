@@ -108,14 +108,6 @@
       background: var(--teal-hover);
     }
 
-    button.orange {
-      background: var(--orange);
-    }
-
-    button.orange:hover {
-      background: var(--orange-hover);
-    }
-
     button.secondary {
       background: var(--surface-3);
       color: var(--text);
@@ -143,13 +135,6 @@
       border-radius: 8px;
       padding: 7px 10px;
       margin-bottom: 8px;
-    }
-
-    .brush-label {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-right: 4px;
     }
 
     .brush-btn {
@@ -494,116 +479,7 @@
       font-size: 13px;
     }
 
-    /* === GIAO DIỆN TRANG 2: GIỜ HOẠT ĐỘNG CANO === */
-    .cano-grid-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .cano-stat-card {
-      background: var(--surface-1); border: 1px solid var(--card-border);
-      border-top: 4px solid var(--navy);
-      border-radius: 8px;
-      padding: 12px 14px;
-    }
-
-    .cano-stat-card h3 {
-      margin: 0 0 6px 0;
-      font-size: 15px;
-      color: var(--navy);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-.cano-stat-card .cano-kpi-main {
-   font-size: 22px;
-   font-weight: 800;
-   color: var(--navy);
-   margin: 4px 0 2px 0;
- }
- .cano-stat-card .cano-kpi-sub {
-   font-size: 13px;
-   color: var(--text-2);
-   font-weight: 600;
- }
- .het-ngay-bar {
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
-   gap: 10px;
-   background: var(--surface-2); border: 1px solid var(--card-border);
-   border-radius: 8px;
-   padding: 10px 14px;
-   margin-top: 10px;
- }
- .date-stepper {
-   display: inline-flex;
-   align-items: center;
-   gap: 8px;
- }
- .date-stepper > button {
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 7px;
-  font-weight: 700;
-}
-
-/* Pill dropdown moved to assets/css/common.css */
- .zalo-preview-wrap {
-   display: grid;
-   grid-template-columns: 1fr auto;
-   gap: 12px;
-   align-items: stretch;
-   margin-top: 12px;
-   background: var(--surface-2); border: 1px solid var(--card-border);
-   border-radius: 8px;
-   padding: 10px 12px;
- }
- .zalo-preview-box {
-   margin: 0;
-   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-   font-size: 13px;
-   line-height: 1.45;
-   color: var(--text); background: var(--card); border: 1px solid var(--card-border);
-   border-radius: 6px;
-   padding: 8px 10px;
-   white-space: pre-wrap;
- }
- .zalo-btn-col {
-   display: flex;
-   flex-direction: column;
-   justify-content: center;
-   gap: 8px;
- }
- .btn-zalo-kt {
-   background: #0068ff;
-   color: #ffffff;
-   border: none;
-   padding: 9px 14px;
-   border-radius: 6px;
-   font-weight: 700;
-   cursor: pointer;
- }
- .btn-zalo-kt:hover { background: #0054cc; }
- .btn-zalo-sep {
-   background: var(--p-teal);
-   color: #ffffff;
-   border: none;
-   padding: 9px 14px;
-   border-radius: 6px;
-   font-weight: 700;
-   cursor: pointer;
- }
- .btn-zalo-sep:hover { background: var(--p-dark); }
-
- /* Bảng nhật ký 2 tầng (Giờ ngày + Tổng cộng dồn Σ) */
+    /* Bảng nhật ký 2 tầng (Giờ ngày + Tổng cộng dồn Σ) */
 .giohd-table-wrap {
   overflow-x: clip;
   overflow-y: visible;
@@ -887,14 +763,6 @@
     .toast-popup.warn {
       border-color: rgba(248, 113, 113, 0.78);
     }
-    .toast-icon {
-      font-size: 15px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .toast-icon:empty {
-      display: none;
-    }
     #toastMessage {
       text-align: center;
     }
@@ -1011,37 +879,9 @@
         min-width: 72px;
         max-width: 72px;
       }
-      .het-ngay-bar {
-        padding: 10px;
-        gap: 8px;
-      }
-      .date-stepper {
-        display: flex;
-        flex-wrap: wrap;
-        width: 100%;
-        gap: 6px;
-      }
-      .date-stepper > strong {
-        width: 100%;
-      }
-      .zalo-preview-wrap {
-        grid-template-columns: 1fr;
-      }
-      .zalo-btn-col {
-        flex-direction: row;
-        flex-wrap: wrap;
-      }
-      .zalo-btn-col button {
-        flex: 1 1 140px;
-        justify-content: center;
-      }
-      .cano-grid-cards {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 8px;
-      }
     }
 
-    /* === LUCIAN UX/UI UPGRADES: BRUSH, KPI BARS, TOAST, SLIDE-TO-CONFIRM === */
+    /* === LUCIAN UX/UI UPGRADES: BRUSH, TOAST, SLIDE-TO-CONFIRM === */
     /* Upgraded Brush Bar */
     .brush-btn {
       border-radius: 999px;
@@ -1050,49 +890,6 @@
     }
     .brush-btn.active {
       transform: translateY(-1px);
-    }
-
-    /* Upgraded KPI Cards + Mini Utilization Bar */
-    .cano-stat-card {
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-    }
-    .cano-stat-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-    }
-    .cano-kpi-meter-wrap {
-      margin-top: 9px;
-    }
-    .cano-kpi-meter-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 4px;
-      gap: 6px;
-    }
-    .cano-kpi-meter-pct {
-      color: var(--navy);
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-    .cano-kpi-bar {
-      width: 100%;
-      height: 8px;
-      background: var(--surface-3);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .cano-kpi-bar-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #0d9488, #0f4c81);
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
 
     /* Done state feedback for action buttons */
@@ -1490,30 +1287,10 @@
       background: #0f1f36;
       border-color: #2d4c75;
     }
-    html[data-theme="dark"] .brush-bar,
-    html[data-theme="dark"] .cano-stat-card,
-    html[data-theme="dark"] .zalo-preview-box,
-    html[data-theme="dark"] .zalo-preview-wrap,
-    html[data-theme="dark"] .het-ngay-bar {
+    html[data-theme="dark"] .brush-bar {
       background: var(--surface-2);
       border-color: var(--card-border);
       color: var(--text);
-    }
-    html[data-theme="dark"] .zalo-preview-box {
-      background: var(--surface-1);
-    }
-    html[data-theme="dark"] .cano-stat-card .cano-kpi-sub,
-    html[data-theme="dark"] .brush-label {
-      color: var(--text-2);
-    }
-    html[data-theme="dark"] .cano-kpi-meter-head {
-      color: var(--muted);
-    }
-    html[data-theme="dark"] .cano-kpi-meter-pct {
-      color: var(--navy);
-    }
-    html[data-theme="dark"] .cano-kpi-bar {
-      background: var(--shell-bg);
     }
     html[data-theme="dark"] .banner-title {
       background: var(--banner-bg);
@@ -1662,16 +1439,11 @@
       color: var(--navy);
       border-color: var(--border);
     }
-    html[data-theme="dark"] #gioHdStatusText {
-      color: var(--p-teal-hi);
-    }
     html[data-theme="dark"] .status-ok {
       color: var(--success);
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .cano-stat-card,
-      .cano-kpi-bar-fill,
       .toast-popup,
       .confirm-modal-card,
       #pageLichTruc .exec-banner .exec-toggle-btn .exec-toggle-chevron,
@@ -1731,60 +1503,7 @@
         box-shadow: none;
       }
     }
-  /* === 2 TAB CON TRONG TRANG LỊCH TRỰC & GIAO DIỆN 4 TẦNG === */
-    .lt-subtabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 16px;
-      background: linear-gradient(135deg, var(--header-grad-start) 0%, var(--header-grad-end) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 12px 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 41, 66, 0.18);
-    }
-    .lt-brand-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .lt-brand-logo {
-      width: 44px;
-      height: 44px;
-      flex: 0 0 44px;
-      display: grid;
-      place-items: center;
-      padding: 3px;
-      border-radius: 10px;
-      background: var(--p-dark);
-      border: 1.5px solid var(--p-accent);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-    }
-    .lt-brand-logo svg {
-      width: 36px;
-      height: 36px;
-      display: block;
-    }
-    .lt-brand-text {
-      min-width: 0;
-    }
-    .lt-brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      color: #ffffff;
-      line-height: 1.25;
-      text-transform: uppercase;
-    }
-    .lt-brand-sub {
-      font-size: 12.5px;
-      color: var(--header-sub);
-      line-height: 1.35;
-      margin-top: 2px;
-    }
+    /* === 2 TAB CON TRONG TRANG LỊCH TRỰC & GIAO DIỆN 4 TẦNG === */
     .lt-subtab-switch {
       display: inline-flex;
       align-items: center;
@@ -1836,30 +1555,7 @@
       display: block;
     }
 
-    /* Tầng 1 & thông tin nguồn */
-    .lt-title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .lt-source-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
-    }
-    .lt-source-badge.archive {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fcd34d;
-    }
+    /* Thông tin nguồn */
     .lt-meta-sub {
       font-size: 12.5px;
       color: var(--muted);
@@ -1921,150 +1617,6 @@
     }
     #ltViewLichTruc button#btnToggleLtCols[aria-expanded="true"] .toggle-chevron {
       transform: rotate(180deg);
-    }
-    .lt-step-btn {
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 7px;
-      font-weight: 700;
-    }
-
-    /* Tầng 2: Thẻ phân công trực Hôm nay / Ngày mai */
-    .lt-today-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface-2); border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      margin-top: 10px;
-    }
-    .lt-today-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 7px;
-    }
-    .lt-today-date-label {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--navy);
-      min-width: 118px;
-      text-align: center;
-    }
-    .lt-today-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .lt-today-card {
-      background: var(--surface-1); border: 1px solid var(--card-border);
-      border-top: 4px solid #1b365d;
-      border-radius: 8px;
-      padding: 11px 13px;
-    }
-    .lt-today-card.card-nt { border-top-color: #0f4c81; }
-    .lt-today-card.card-vp { border-top-color: #0f766e; }
-    .lt-today-card.card-cr { border-top-color: #52437d; }
-    .lt-today-card.card-off { border-top-color: #64748b; }
-    .lt-today-card h3 {
-      margin: 0 0 8px 0;
-      font-size: 14px;
-      color: var(--navy);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-    .lt-chip-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-    .lt-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-    }
-    .lt-chip.chip-main,
-    .lt-chip.chip-main-nt {
-      background: #0f4c81;
-      border-color: #0a365c;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .lt-chip.chip-main-vp {
-      background: #0f766e;
-      border-color: #115e59;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .lt-chip.chip-main-cr {
-      background: #52437d;
-      border-color: #3b2f5c;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .lt-chip.chip-off-ng {
-      background: #9fc5e8;
-      border-color: #6fa8dc;
-      color: #000000;
-    }
-    .lt-chip.chip-off-a,
-    .lt-chip.chip-off-v {
-      background: #f6b26b;
-      border-color: #e69138;
-      color: #000000;
-    }
-    .lt-chip.chip-off-sc {
-      background: #fce5cd;
-      border-color: #e0b386;
-      color: #b45309;
-    }
-    .lt-chip.chip-off-ct {
-      background: #d0e0e3;
-      border-color: #92b4ba;
-      color: #0c5460;
-    }
-    .lt-chip.chip-off-p {
-      background: #d9d2e9;
-      border-color: #b4a7d6;
-      color: #000000;
-    }
-    .lt-chip.chip-off-cd {
-      background: #ead1dc;
-      border-color: #cfa7b9;
-      color: #000000;
-    }
-    .lt-chip.chip-off-b {
-      background: #f4cccc;
-      border-color: #de9999;
-      color: #990000;
-    }
-    .lt-chip.chip-off-h {
-      background: #b6d7a8;
-      border-color: #8fbc7b;
-      color: #000000;
-    }
-    .lt-empty-note {
-      font-size: 12.5px;
-      color: var(--muted);
-      font-style: italic;
     }
 
     /* Tầng 3: Bảng lịch trực tháng */
@@ -2133,22 +1685,10 @@
     }
 
     /* Dark Mode cho 2 tab con & 4 tầng LỊCH TRỰC */
-    html[data-theme="dark"] .lt-today-bar,
-    html[data-theme="dark"] .lt-today-card {
-      background: var(--surface-2); border-color: var(--card-border);
-      color: var(--text);
-    }
-    html[data-theme="dark"] .lt-subtabs-bar {
-      background: linear-gradient(135deg, var(--header-grad-start) 0%, var(--header-grad-end) 100%); border-color: var(--card-border);
-    }
     html[data-theme="dark"] .lt-subtab-switch {
       background: rgba(2, 6, 23, 0.76);
       border-color: rgba(255, 255, 255, 0.28);
     }
-    html[data-theme="dark"] .lt-today-card.card-nt { border-top-color: #38bdf8; }
-    html[data-theme="dark"] .lt-today-card.card-vp { border-top-color: #14b8a6; }
-    html[data-theme="dark"] .lt-today-card.card-cr { border-top-color: #8b7ab8; }
-    html[data-theme="dark"] .lt-today-card.card-off { border-top-color: #64748b; }
     html[data-theme="dark"] #pageLichTruc .exec-banner .lt-subtab-switch button.lt-subtab-btn {
       background: transparent;
       color: #e2e8f0;
@@ -2188,78 +1728,6 @@
       border-color: var(--border, #2d4c75);
       color: #f8fafc;
     }
-    html[data-theme="dark"] .lt-source-badge {
-      background: #14532d;
-      color: #bbf7d0;
-      border-color: #16a34a;
-    }
-    html[data-theme="dark"] .lt-source-badge.archive {
-      background: #78350f;
-      color: #fef3c7;
-      border-color: #d97706;
-    }
-    html[data-theme="dark"] .lt-chip {
-      background: #0f172a;
-      color: #e2e8f0;
-      border-color: #475569;
-    }
-    html[data-theme="dark"] .lt-chip.chip-main,
-    html[data-theme="dark"] .lt-chip.chip-main-nt {
-      background: #0369a1;
-      border-color: #38bdf8;
-      color: #ffffff;
-    }
-    html[data-theme="dark"] .lt-chip.chip-main-vp {
-      background: #115e59;
-      border-color: #2d9d92;
-      color: #ffffff;
-    }
-    html[data-theme="dark"] .lt-chip.chip-main-cr {
-      background: #4c3d75;
-      border-color: #9484bd;
-      color: #ffffff;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-ng {
-      background: #9fc5e8;
-      border-color: #6fa8dc;
-      color: #000000;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-a,
-    html[data-theme="dark"] .lt-chip.chip-off-v {
-      background: #f6b26b;
-      border-color: #e69138;
-      color: #000000;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-sc {
-      background: #fce5cd;
-      border-color: #e0b386;
-      color: #b45309;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-ct {
-      background: #d0e0e3;
-      border-color: #92b4ba;
-      color: #0c5460;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-p {
-      background: #d9d2e9;
-      border-color: #b4a7d6;
-      color: #000000;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-cd {
-      background: #ead1dc;
-      border-color: #cfa7b9;
-      color: #000000;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-b {
-      background: #f4cccc;
-      border-color: #de9999;
-      color: #990000;
-    }
-    html[data-theme="dark"] .lt-chip.chip-off-h {
-      background: #b6d7a8;
-      border-color: #8fbc7b;
-      color: #000000;
-    }
     html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-today-head {
       background: #1e3a8a;
       color: #f8fafc;
@@ -2275,31 +1743,6 @@
     }
 
     @media (max-width: 768px) {
-      .lt-today-grid {
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 8px;
-      }
-      .lt-subtabs-bar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 12px;
-        gap: 10px;
-      }
-      .lt-brand-logo {
-        width: 38px;
-        height: 38px;
-        flex: 0 0 38px;
-      }
-      .lt-brand-logo svg {
-        width: 30px;
-        height: 30px;
-      }
-      .lt-brand-title {
-        font-size: 14.5px;
-      }
-      .lt-brand-sub {
-        font-size: 11.5px;
-      }
       .lt-subtab-switch {
         width: 100%;
         display: flex;
@@ -2309,14 +1752,9 @@
         font-size: 12.5px;
         padding: 8px 10px;
       }
-      .lt-today-date-label {
-        min-width: 98px;
-        font-size: 13px;
-      }
     }
 
     @media print {
-      .lt-subtabs-bar,
       #ltTableContainer th.day-head.lt-col-today-head,
       #ltTableContainer th.day-head.lt-col-sel-head {
         box-shadow: none !important;
@@ -2334,7 +1772,7 @@
         min-width: 100% !important;
       }
     }
-  #sheetInput {
+    #sheetInput {
       width: 68px;
       text-transform: uppercase;
       background: var(--surface-3);
@@ -2342,29 +1780,6 @@
       font-weight: 700;
       cursor: not-allowed;
       border-color: var(--border);
-    }
-    #gioHdStatusText {
-      font-size: 12.5px;
-      color: var(--p-teal);
-      font-weight: 600;
-    }
-    #btnTriggerSync {
-      background: var(--p-blue);
-      color: #ffffff;
-      border: 1px solid var(--p-blue);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-      transition: filter 0.15s ease;
-    }
-    #btnTriggerSync:hover:not(:disabled) {
-      filter: brightness(1.1);
     }
     @media print {
       body,
@@ -2951,29 +2366,6 @@
       font-weight: 800;
       line-height: 1.2;
       margin-top: 1px;
-    }
-
-    #ltViewLichTruc .lt-v4-dock button.btn-today {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      font-size: 11.8px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: none;
-      transition: all 0.14s ease;
-    }
-    #ltViewLichTruc .lt-v4-dock button.btn-today:hover {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-    }
-    #ltViewLichTruc .lt-v4-dock button.btn-today.is-today {
-      border-color: var(--v4-gold-date);
-      color: var(--v4-gold-date);
-      background: rgba(245, 213, 101, 0.10);
     }
 
     #ltViewLichTruc .nhd-sync-wrap {
