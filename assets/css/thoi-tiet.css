@@ -51,6 +51,27 @@ html[data-theme="dark"] #pageThoiTiet {
   margin-bottom: 2px;
 }
 
+@keyframes ttOceanWave {
+  0%, 100% {
+    transform: translate(-4px, 1.5px);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate(4px, -4.5px);
+    opacity: 1;
+  }
+}
+
+#execBannerThoiTiet .exec-banner-emblem .a-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ttOceanWave 1.05s ease-in-out infinite;
+}
+
+#execBannerThoiTiet .exec-banner-emblem .a-wave-delay {
+  animation-delay: -0.525s;
+}
+
 #pageThoiTiet .exec-banner .exec-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -542,6 +563,15 @@ html[data-theme="dark"] #pageThoiTiet button.tt-layer-btn.active {
 
   #pageThoiTiet .tt-iframe-wrap {
     height: 420px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #execBannerThoiTiet .exec-banner-emblem .a-wave,
+  #execBannerThoiTiet .exec-banner-emblem .a-wave-delay,
+  #pageThoiTiet .exec-banner .exec-toggle-btn .exec-toggle-chevron {
+    animation: none;
+    transition: none;
   }
 }
 
