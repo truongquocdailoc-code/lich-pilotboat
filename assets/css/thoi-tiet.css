@@ -182,7 +182,7 @@ html[data-theme="dark"] #pageThoiTiet .tt-navy-dock {
   line-height: 1.35;
 }
 
-/* Hàng 1 bên phải: 3 nút cao 33px */
+/* Hàng 1 bên phải: 4 nút cao 33px */
 #pageThoiTiet .tt-dock-actions {
   display: flex;
   align-items: center;
@@ -191,7 +191,8 @@ html[data-theme="dark"] #pageThoiTiet .tt-navy-dock {
   flex-shrink: 0;
 }
 
-#pageThoiTiet .tt-dock-btn {
+#pageThoiTiet .tt-dock-btn,
+#pageThoiTiet .tt-btn-glass {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -212,6 +213,20 @@ html[data-theme="dark"] #pageThoiTiet .tt-navy-dock {
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
+#pageThoiTiet .tt-btn-glass {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(186, 230, 253, 0.34);
+  color: #f1f5f9;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+html[data-theme="dark"] #pageThoiTiet .tt-btn-glass {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(125, 211, 252, 0.34);
+  color: #e0f2fe;
+}
+
 #pageThoiTiet .tt-dock-btn.is-on {
   background: rgba(16, 185, 129, 0.18);
   border-color: rgba(52, 211, 153, 0.45);
@@ -229,6 +244,18 @@ html[data-theme="dark"] #pageThoiTiet .tt-navy-dock {
   #pageThoiTiet .tt-dock-btn:hover:not(.active):not(.tt-btn-premium) {
     background: rgba(255, 255, 255, 0.18);
     border-color: rgba(255, 255, 255, 0.36);
+    color: #ffffff;
+  }
+
+  #pageThoiTiet .tt-btn-glass:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(186, 230, 253, 0.56);
+    color: #ffffff;
+  }
+
+  html[data-theme="dark"] #pageThoiTiet .tt-btn-glass:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(125, 211, 252, 0.58);
     color: #ffffff;
   }
 
@@ -499,8 +526,10 @@ html[data-theme="dark"] #pageThoiTiet button.tt-layer-btn.active {
     width: 100%;
   }
 
-  #pageThoiTiet .tt-dock-btn {
+  #pageThoiTiet .tt-dock-btn,
+  #pageThoiTiet .tt-btn-glass {
     flex: 1 1 auto;
+    min-width: 0;
     font-size: 11.5px;
     padding: 0 10px;
   }
