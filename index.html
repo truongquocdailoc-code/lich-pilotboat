@@ -375,7 +375,10 @@
                 <span id="btnToggleLtColsLabel">Hiện đủ bảng lịch trực</span>
                 <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
-              <button type="button" class="lt-btn-soft" onclick="window.print()">🖨️ In / PDF</button>
+              <button type="button" class="lt-btn-soft" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                <span>In / Lưu PDF</span>
+              </button>
             </div>
           </div>
 
@@ -548,13 +551,9 @@
           <div class="toolbar">
             <span class="xl-step-title"><span class="xl-step-num">2</span> Bảng Kết Quả</span>
             <button type="button" class="secondary" id="btnResetManual" style="display:none;">↩️ Khôi phục lịch tự động</button>
-            <button type="button" class="res-btn res-btn-print" onclick="window.print()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"></path>
-                <rect x="6" y="14" width="12" height="8" rx="1"></rect>
-              </svg>
-              <span>In / Lưu PDF A4 ngang</span>
+            <button type="button" class="res-btn res-btn-print" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+              <span>In / Lưu PDF</span>
             </button>
           </div>
           <div class="toolbar">
@@ -726,7 +725,7 @@
     <section id="controlRegion" class="no-print" aria-label="Thanh điều khiển báo cáo giờ hoạt động">
       <div class="control-deck">
         <div class="gh-dock-body">
-          <!-- HÀNG 1: TIÊU ĐỀ + HUY HIỆU & 4 NÚT HÀNH ĐỘNG -->
+          <!-- HÀNG 1: TIÊU ĐỀ + HUY HIỆU & 3 NÚT HÀNH ĐỘNG -->
           <div class="nhd-row gh-row-top">
             <div class="nhd-head-left">
               <div class="nhd-title-row">
@@ -739,6 +738,10 @@
                   <span class="m-dot" aria-hidden="true"></span>
                   <span id="gioHdMonthPillLabel">Tháng --/----</span>
                 </span>
+                <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
+                  <span>Báo cáo</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
               </div>
             </div>
             <div class="nhd-actions">
@@ -771,10 +774,6 @@
               </button>
               <button type="button" id="btnTriggerSync" class="util-btn" onclick="triggerGitHubSyncAction()" title="Đồng bộ trực tiếp OneDrive">
                 <span aria-hidden="true">☁</span><span id="btnTriggerSyncLabel">Gọi OneDrive</span>
-              </button>
-              <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
-                <span>Báo cáo</span>
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
             </div>
           </div>

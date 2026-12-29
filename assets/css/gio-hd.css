@@ -266,8 +266,9 @@
     }
     #pageGioHD .nhd-pill-row {
       margin-top: 8px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     #pageGioHD .gh-month-pill {
@@ -282,6 +283,8 @@
       color: #0f172a;
       font-size: 12.2px;
       font-weight: 800;
+      line-height: 1;
+      box-sizing: border-box;
       box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
       white-space: nowrap;
       cursor: default;
@@ -623,9 +626,11 @@
       gap: 6px;
       height: 33px;
       padding: 0 13px;
-      border-radius: 8px;
-      font-size: 12px;
+      border-radius: 999px;
+      font-size: 12.2px;
       font-weight: 800;
+      line-height: 1;
+      box-sizing: border-box;
       background: rgba(9, 20, 38, 0.55);
       border: 1px solid rgba(245, 213, 101, 0.55);
       color: var(--gold-date);
@@ -647,6 +652,7 @@
     #pageGioHD .btn-report .chev {
       width: 14px;
       height: 14px;
+      flex-shrink: 0;
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #pageGioHD .btn-report.is-open .chev {
@@ -1410,8 +1416,9 @@
     }
     #pageGioHD .nhd-pill-row {
       margin-top: 8px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     #pageGioHD .gh-month-pill {
@@ -1426,6 +1433,8 @@
       color: #0f172a;
       font-size: 12.2px;
       font-weight: 800;
+      line-height: 1;
+      box-sizing: border-box;
       box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
       white-space: nowrap;
       cursor: default;

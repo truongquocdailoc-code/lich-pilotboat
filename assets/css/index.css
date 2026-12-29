@@ -1110,6 +1110,11 @@
       height: 15px;
       flex-shrink: 0;
     }
+    #ltViewXepLich .result-header button.res-btn-print svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
     /* Đồng bộ cả 4 nút thao tác theo style nút In / Lưu PDF A4 ngang */
     #ltViewXepLich .result-header button.res-btn-print,
     #ltViewXepLich .result-header button.res-btn-push,
@@ -1811,11 +1816,20 @@
       margin-top: 3px;
     }
     #ltViewLichTruc button.lt-btn-soft {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
       background: var(--surface-3);
       color: var(--text);
       border: 1px solid var(--card-border);
       border-radius: 8px;
       font-weight: 600;
+    }
+    #ltViewLichTruc button.lt-btn-soft svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
     }
     #ltViewLichTruc button.lt-btn-soft:hover:not(.active) {
       background: var(--surface-hover);

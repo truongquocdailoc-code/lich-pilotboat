@@ -1206,10 +1206,10 @@ html[data-theme="dark"] #btnScrollTop:hover {
   .top-nav-shell .main-menu-tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
+    gap: 6px;
     width: 100%;
     margin: 0;
-    padding: 0;
+    padding: 6px;
     background: var(--shell-bg);
   }
 
@@ -1223,13 +1223,44 @@ html[data-theme="dark"] #btnScrollTop:hover {
     align-items: center;
     justify-content: center;
     gap: 4px;
-    border: none;
-    border-radius: 0;
-    padding: 8px 4px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    padding: 7px 3px;
+    background: transparent;
+    color: var(--shell-text);
     text-align: center;
     font-size: 10.5px;
     line-height: 1.2;
     white-space: normal;
+  }
+
+  html[data-theme="dark"] .top-nav-shell .menu-tab-btn,
+  html[data-theme="dark"] .top-nav-shell .menu-tab-btn:not(.active) {
+    background: transparent;
+  }
+
+  .top-nav-shell .menu-tab-btn:hover:not(.active),
+  html[data-theme="dark"] .top-nav-shell .menu-tab-btn:hover:not(.active) {
+    background: transparent;
+    color: var(--shell-text);
+  }
+
+  .top-nav-shell .menu-tab-btn:hover:not(.active) > .menu-tab-icon {
+    border-color: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  @media (hover: hover) {
+    .top-nav-shell .menu-tab-btn:hover:not(.active),
+    html[data-theme="dark"] .top-nav-shell .menu-tab-btn:hover:not(.active) {
+      background: var(--shell-hover);
+      color: #ffffff;
+    }
+
+    .top-nav-shell .menu-tab-btn:hover:not(.active) > .menu-tab-icon {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.16);
+    }
   }
 
   .top-nav-shell .menu-tab-btn > .menu-tab-icon {
@@ -1252,25 +1283,36 @@ html[data-theme="dark"] #btnScrollTop:hover {
   .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
   .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
     width: 100%;
-    margin-left: 0;
-    margin-right: 0;
-    border: none;
-    border-color: transparent;
-    border-radius: 0;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 16px;
     background: var(--content-bg);
     color: var(--active-nav-fg);
-    box-shadow: none;
-    padding: 8px 6px;
+    box-shadow: 0 2px 8px var(--subtab-active-shadow);
+    padding: 7px 3px;
   }
 
-  .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type),
-  .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active) {
+  html[data-theme="dark"] .top-nav-shell .main-menu-tabs .menu-tab-btn.active,
+  html[data-theme="dark"] .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-btn.active {
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 16px;
+    background: var(--content-bg);
+    color: var(--active-nav-fg);
+    box-shadow: 0 2px 8px var(--subtab-active-shadow);
+  }
+
+  .top-nav-shell .sidebar-user-box:has(+ .main-menu-tabs > .menu-tab-btn.active:first-of-type) {
     border-bottom-right-radius: 0;
   }
 
-  .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn,
   .top-nav-shell .main-menu-tabs:has(> .menu-tab-btn.active:last-of-type) + .sidebar-bottom-fill {
     border-top-right-radius: 0;
+  }
+
+  .top-nav-shell .main-menu-tabs .menu-tab-btn:has(+ .menu-tab-btn.active),
+  .top-nav-shell .main-menu-tabs .menu-tab-btn.active + .menu-tab-btn {
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
   }
 
   .top-nav-shell .auth-user-box {
