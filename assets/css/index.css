@@ -1,6 +1,10 @@
     /* Base reset, :root tokens & html/body moved to assets/css/common.css */
-    html[data-init-tab="gio-hd"] #pageLichTruc { display: none !important; }
+    html[data-init-tab="gio-hd"] #pageLichTruc,
+    html[data-init-tab="gio-hd"] #pageThoiTiet { display: none !important; }
     html[data-init-tab="gio-hd"] #pageGioHD { display: block !important; }
+    html[data-init-tab="thoi-tiet"] #pageLichTruc,
+    html[data-init-tab="thoi-tiet"] #pageGioHD { display: none !important; }
+    html[data-init-tab="thoi-tiet"] #pageThoiTiet { display: block !important; }
 
     .container {
       max-width: 1580px;

@@ -23,7 +23,10 @@
           requestAnimationFrame(positionGioHdBarLabels);
         }
       }
-   if (pageId === "pageLichTruc" && typeof ltCache !== "undefined" && ltCache.months.length === 0) {
+      if (pageId === "pageThoiTiet" && typeof initThoiTietIfNeeded === "function") {
+        initThoiTietIfNeeded();
+      }
+      if (pageId === "pageLichTruc" && typeof ltCache !== "undefined" && ltCache.months.length === 0) {
         if (typeof loadLichTrucFromApi === "function") loadLichTrucFromApi(false);
       }
       if (typeof updateNavSlidingIndicator === "function") {
@@ -31,11 +34,12 @@
       }
       try {
         if (typeof updateScrollTopVisibility === "function") {
-        updateScrollTopVisibility();
-      }
+          updateScrollTopVisibility();
+        }
         sessionStorage.setItem(ACTIVE_PAGE_KEY, pageId);
         if (history.replaceState) {
-          history.replaceState(null, "", pageId === "pageGioHD" ? "#gio-hd" : "#lich-truc");
+          var nextHash = pageId === "pageThoiTiet" ? "#thoi-tiet" : (pageId === "pageGioHD" ? "#gio-hd" : "#lich-truc");
+          history.replaceState(null, "", nextHash);
         }
       } catch (e) {}
     }
@@ -2716,9 +2720,21 @@ function setButtonState(btn, state, text) {
           }
           if (typeof switchMainPage === "function") {
             var hash = window.location.hash;
-            if (hash === "#lich-truc") {
+            var savedPage = "";
+            try {
+              if (typeof ACTIVE_PAGE_KEY !== "undefined") {
+                savedPage = sessionStorage.getItem(ACTIVE_PAGE_KEY) || "";
+              }
+            } catch (e) {}
+            if (hash === "#thoi-tiet") {
+              switchMainPage("pageThoiTiet");
+            } else if (hash === "#gio-hd") {
+              switchMainPage("pageGioHD");
+            } else if (hash === "#lich-truc") {
               switchMainPage("pageLichTruc");
-            } else if (hash === "#gio-hd" || (typeof ACTIVE_PAGE_KEY !== "undefined" && sessionStorage.getItem(ACTIVE_PAGE_KEY) === "pageGioHD")) {
+            } else if (savedPage === "pageThoiTiet") {
+              switchMainPage("pageThoiTiet");
+            } else if (savedPage === "pageGioHD") {
               switchMainPage("pageGioHD");
             } else {
               switchMainPage("pageLichTruc");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pilotboat-v122";
+const CACHE_NAME = "pilotboat-v123";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -7,11 +7,13 @@ const STATIC_ASSETS = [
   "./assets/css/index.css",
   "./assets/css/gio-hd.css",
   "./assets/css/tra-cuu.css",
+  "./assets/css/thoi-tiet.css",
   "./assets/js/common.js",
   "./assets/js/index.js",
   "./assets/js/gio-hd.js",
   "./assets/js/lich-truc.js",
   "./assets/js/tra-cuu.js",
+  "./assets/js/thoi-tiet.js",
   "./manifest.json",
   "./logo-pilotboat.svg",
   "./data.json"

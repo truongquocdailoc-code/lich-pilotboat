@@ -31,7 +31,9 @@
       var h = window.location.hash;
       var saved = "";
       try { saved = sessionStorage.getItem("pilotboat_active_page_v1") || ""; } catch (e) {}
-      if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
+      if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
+        document.documentElement.setAttribute("data-init-tab", "thoi-tiet");
+      } else if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
         document.documentElement.setAttribute("data-init-tab", "gio-hd");
       }
     })();
@@ -43,6 +45,7 @@
 <link rel="stylesheet" href="assets/css/common.css">
 <link rel="stylesheet" href="assets/css/index.css">
 <link rel="stylesheet" href="assets/css/gio-hd.css">
+<link rel="stylesheet" href="assets/css/thoi-tiet.css">
 </head>
 <body data-focus-esc="true">
   <!-- === CỔNG ĐĂNG NHẬP HỆ THỐNG === -->
@@ -118,6 +121,10 @@
           <span class="menu-tab-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h14"></path><path d="M3 12h7.5"></path><path d="M3 18h6.5"></path><circle cx="15.5" cy="14.5" r="4"></circle><path d="m18.5 17.5 3 3"></path></svg></span>
           <span>TRA CỨU TỔNG HỢP</span>
         </button>
+        <button type="button" class="menu-tab-btn" data-target="pageThoiTiet" onclick="switchMainPage('pageThoiTiet')">
+          <span class="menu-tab-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10.5a2.5 2.5 0 1 0-2.5-2.5"></path><path d="M3 12.5h15.5a2.5 2.5 0 1 0-2.5-2.5"></path><path d="M2.5 17c1.9-1.2 3.8-1.2 5.7 0s3.8 1.2 5.7 0 3.8-1.2 5.6 0"></path><path d="M2.5 20.8c1.9-1.2 3.8-1.2 5.7 0s3.8 1.2 5.7 0 3.8-1.2 5.6 0"></path></svg></span>
+          <span>THỜI TIẾT BIỂN</span>
+        </button>
       </nav>
 
       <div class="auth-user-box sidebar-bottom-fill">
@@ -130,9 +137,15 @@
         var h = window.location.hash;
         var saved = "";
         try { saved = sessionStorage.getItem("pilotboat_active_page_v1") || ""; } catch (e) {}
-        if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
+        var targetPage = "";
+        if (h === "#thoi-tiet" || (h !== "#lich-truc" && h !== "#gio-hd" && saved === "pageThoiTiet")) {
+          targetPage = "pageThoiTiet";
+        } else if (h === "#gio-hd" || (h !== "#lich-truc" && saved === "pageGioHD")) {
+          targetPage = "pageGioHD";
+        }
+        if (targetPage) {
           document.querySelectorAll(".menu-tab-btn").forEach(function (b) {
-            b.classList.toggle("active", b.getAttribute("data-target") === "pageGioHD");
+            b.classList.toggle("active", b.getAttribute("data-target") === targetPage);
           });
         }
       })();
@@ -898,6 +911,167 @@
 
   </div>
  </div>
+
+<!-- TRANG 4: THỜI TIẾT BIỂN (MẪU 6 — ĐỐI CHIẾU KÉP: GIÓ & SÓNG BIỂN) -->
+ <div id="pageThoiTiet" class="app-page-view">
+  <div class="tt-inner">
+    <!-- 1. BANNER GIỚI THIỆU HỆ THỐNG -->
+    <div class="exec-banner collapsed no-print" id="execBannerThoiTiet">
+      <div class="exec-banner-top">
+        <div class="exec-banner-head-main">
+          <div class="exec-banner-emblem" aria-hidden="true">
+            <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <defs>
+                <radialGradient id="ttBgGrad" cx="50%" cy="42%" r="60%">
+                  <stop offset="0%" stop-color="#0f4c81"/>
+                  <stop offset="100%" stop-color="#0f1f38"/>
+                </radialGradient>
+                <linearGradient id="ttWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#38bdf8"/>
+                  <stop offset="100%" stop-color="#0d9488"/>
+                </linearGradient>
+              </defs>
+              <circle cx="120" cy="120" r="106" fill="url(#ttBgGrad)" stroke="#f59e0b" stroke-width="3.5"/>
+              <circle cx="120" cy="120" r="97" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" stroke-dasharray="4 4"/>
+              <circle cx="164" cy="68" r="20" fill="#fbbf24" opacity="0.92"/>
+              <circle cx="164" cy="68" r="28" fill="none" stroke="#fde68a" stroke-width="2" stroke-dasharray="5 5" opacity="0.65"/>
+              <path d="M52 96 H132 C146 96 146 74 132 74 C122 74 117 81 118 88" fill="none" stroke="#e0f2fe" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M46 122 H158 C173 122 173 100 158 100 C149 100 144 106 145 112" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
+              <path class="a-wave" d="M42 152 Q68 136 94 152 T146 152 T198 152" fill="none" stroke="url(#ttWaveGrad)" stroke-width="7" stroke-linecap="round"/>
+              <path class="a-wave a-wave-delay" d="M50 172 Q76 158 102 172 T154 172 T190 172" fill="none" stroke="#93c5fd" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+              <rect x="60" y="196" width="120" height="21" rx="10" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="120" y="210" fill="#0f172a" font-size="10.5" font-weight="900" font-family="ui-monospace, monospace" text-anchor="middle" letter-spacing="0.8">METEO • PILOT</text>
+            </svg>
+          </div>
+          <div class="exec-banner-heading">
+            <h1 class="exec-banner-title">Hệ Thống Theo Dõi Thời Tiết Biển Đội Tàu Pilotboat</h1>
+            <p class="exec-banner-sub">
+              Đối chiếu trực quan gió bề mặt, gió giật, sóng biển và mưa dông trên 3 vùng hoạt động <b>Cam Ranh (P05) · Vân Phong (P07) · Nha Trang (P08)</b> trước khi xuất cano.
+            </p>
+          </div>
+        </div>
+        <div class="exec-banner-actions">
+          <button type="button" class="exec-toggle-btn" id="btnToggleBannerThoiTiet" aria-expanded="false" onclick="toggleExecBanner('execBannerThoiTiet', 'btnToggleBannerThoiTiet')">
+            <svg class="exec-toggle-info" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 16v-4"></path>
+              <path d="M12 8h.01"></path>
+            </svg>
+            <span class="exec-toggle-label">Giới thiệu hệ thống</span>
+            <svg class="exec-toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="exec-banner-body">
+        <div class="exec-rules-grid">
+          <div class="exec-rule-card">
+            <strong>1. Gió &amp; Gió giật</strong>
+            Khung trái hiển thị tốc độ <b>Gió bề mặt</b> hoặc <b>Gió giật mạnh</b> theo mô hình <b>ECMWF</b>, cho phép đổi nhanh đơn vị giữa <b>kt</b> và <b>km/h</b> ngay trên thanh điều khiển.
+          </div>
+          <div class="exec-rule-card">
+            <strong>2. Sóng biển &amp; Mưa</strong>
+            Khung phải đối chiếu song song <b>Sóng biển (ECMWF Waves)</b> hoặc <b>Mưa &amp; Dông (ECMWF)</b> tại cùng tọa độ trạm, hỗ trợ tắt bớt thành 1 khung toàn màn hình khi cần xem rộng.
+          </div>
+          <div class="exec-rule-card">
+            <strong>3. Lưu ý Windy Premium</strong>
+            Bản đồ nhúng sử dụng dữ liệu công khai của <b>Windy</b> (kéo bản đồ, bấm chọn điểm xem thông số, bấm Play và zoom +/− bình thường). Chọn <b>Mở Windy Premium ↗</b> để mở đầy đủ tính năng Premium trên Windy.
+          </div>
+        </div>
+        <div class="exec-credits">
+          <span><b>Vùng theo dõi:</b> Toàn tuyến • Cam Ranh (P05) • Vân Phong (P07) • Nha Trang (P08)</span>
+          <span><b>Nguồn bản đồ:</b> Windy Embed (ECMWF &amp; ECMWF Waves)</span>
+          <span><b>Chế độ:</b> Đối chiếu kép Gió &amp; Sóng biển</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. NAVY DOCK 2 HÀNG -->
+    <section class="tt-navy-dock no-print" aria-label="Thanh điều khiển bản đồ thời tiết biển">
+      <!-- Hàng 1 -->
+      <div class="tt-dock-row tt-dock-row-top">
+        <div class="tt-dock-head-left">
+          <div class="tt-dock-title-row">
+            <h2 class="tt-dock-title">ĐỐI CHIẾU KÉP: GIÓ &amp; SÓNG BIỂN</h2>
+            <span class="tt-dock-badge"><span class="tt-badge-dot" aria-hidden="true"></span><span>Đồng bộ 2 lớp</span></span>
+          </div>
+          <div class="tt-dock-sub">Xem cùng lúc Gió (trái) và Sóng biển / Mưa (phải) tại 1 trạm trước khi xuất cano</div>
+        </div>
+        <div class="tt-dock-actions">
+          <button type="button" id="ttBtnDualToggle" class="tt-dock-btn is-on" aria-pressed="true">Xem kép 2 khung: Bật</button>
+          <button type="button" id="ttBtnUnitToggle" class="tt-dock-btn">Đơn vị: kt</button>
+          <a id="ttBtnWindyPremium" class="tt-dock-btn tt-btn-premium" href="https://www.windy.com/?wind,12.250,109.320,9" target="_blank" rel="noopener">Mở Windy Premium ↗</a>
+        </div>
+      </div>
+
+      <div class="tt-dock-sep" aria-hidden="true"></div>
+
+      <!-- Hàng 2 -->
+      <div class="tt-dock-row tt-dock-row-bottom">
+        <div class="tt-station-group" id="ttStationGroup" role="tablist" aria-label="Chọn vùng trạm theo dõi">
+          <button type="button" class="tt-station-btn active" role="tab" aria-selected="true" data-station="ALL">
+            <span>Toàn tuyến</span>
+          </button>
+          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P05">
+            <span class="tt-st-dot tt-dot-p05" aria-hidden="true"></span>
+            <span>P05 · Cam Ranh</span>
+          </button>
+          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P07">
+            <span class="tt-st-dot tt-dot-p07" aria-hidden="true"></span>
+            <span>P07 · Vân Phong</span>
+          </button>
+          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P08">
+            <span class="tt-st-dot tt-dot-p08" aria-hidden="true"></span>
+            <span>P08 · Nha Trang</span>
+          </button>
+        </div>
+        <div class="tt-coord-display" id="ttCoordDisplay">12.250°N, 109.320°E · Z9</div>
+      </div>
+    </section>
+
+    <!-- 3. LƯỚI 2 KHUNG BẢN ĐỒ SONG SONG -->
+    <section class="tt-dual-grid" id="ttDualGrid" aria-label="Bản đồ Windy đối chiếu Gió và Sóng biển">
+      <!-- Khung trái: Gió / Gió giật -->
+      <article class="tt-map-card" id="ttPaneLeft">
+        <header class="tt-pane-head">
+          <div class="tt-pane-meta">
+            <span class="tt-pane-tag">KHUNG TRÁI</span>
+            <strong class="tt-pane-title" id="ttLeftTitle">Gió bề mặt (ECMWF)</strong>
+          </div>
+          <div class="tt-layer-chips" role="group" aria-label="Chọn lớp bản đồ khung trái">
+            <button type="button" class="tt-layer-btn active" data-pane="left" data-overlay="wind" aria-pressed="true">Gió</button>
+            <button type="button" class="tt-layer-btn" data-pane="left" data-overlay="gust" aria-pressed="false">Gió giật</button>
+          </div>
+        </header>
+        <div class="tt-iframe-wrap">
+          <iframe id="ttIframeLeft" class="tt-windy-iframe" title="Bản đồ Windy — Gió bề mặt và Gió giật" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </article>
+
+      <!-- Khung phải: Sóng biển / Mưa & Dông -->
+      <article class="tt-map-card" id="ttPaneRight">
+        <header class="tt-pane-head">
+          <div class="tt-pane-meta">
+            <span class="tt-pane-tag tt-pane-tag-right">KHUNG PHẢI</span>
+            <strong class="tt-pane-title" id="ttRightTitle">Sóng biển (ECMWF Waves)</strong>
+          </div>
+          <div class="tt-layer-chips" role="group" aria-label="Chọn lớp bản đồ khung phải">
+            <button type="button" class="tt-layer-btn active" data-pane="right" data-overlay="waves" aria-pressed="true">Sóng biển</button>
+            <button type="button" class="tt-layer-btn" data-pane="right" data-overlay="rain" aria-pressed="false">Mưa &amp; Dông</button>
+          </div>
+        </header>
+        <div class="tt-iframe-wrap">
+          <iframe id="ttIframeRight" class="tt-windy-iframe" title="Bản đồ Windy — Sóng biển và Mưa dông" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </article>
+    </section>
+
+    <p class="tt-footnote no-print">
+      Lưu ý: Dữ liệu bản đồ nhúng là bản công khai của Windy (cần kết nối mạng internet). Kéo thả bản đồ, chọn điểm đo, bấm Play dự báo hoặc bấm <b>Mở Windy Premium ↗</b> để dùng các tính năng nâng cao của tài khoản Premium.
+    </p>
+  </div>
+ </div>
   <button type="button" id="btnFocusToggle" class="no-print" onclick="togglePilotFocusMode()" aria-pressed="false" title="Chế độ Focus" aria-label="Chế độ Focus">
     <svg class="focus-icon-enter" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <polyline points="15 3 21 3 21 9"></polyline>
@@ -952,5 +1126,6 @@
 <script src="assets/js/index.js"></script>
 <script src="assets/js/gio-hd.js"></script>
 <script src="assets/js/lich-truc.js"></script>
+<script src="assets/js/thoi-tiet.js"></script>
 </body>
 </html>
