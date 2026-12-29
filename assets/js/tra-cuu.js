@@ -1070,11 +1070,12 @@
         '<span>' + escapeHtml(clean) + '</span>';
     }
 
-    function loadAllSearchData() {
+    function loadAllSearchData(forceRefresh) {
       if (isLoadingSearchData) return;
       isLoadingSearchData = true;
+      var isManual = forceRefresh === true;
       var refreshBtn = document.getElementById("btnRefreshSearch");
-      setButtonState(refreshBtn, "loading", "Đang tải...");
+      if (isManual) setButtonState(refreshBtn, "loading", "Đang tải...");
       setSearchStatusText("Đang đồng bộ dữ liệu (HOSO, VATTU, VANBAN, FILEMAU)...", "loading");
       if (searchState.hosoCrew.length === 0 && searchState.vattu.length === 0 && searchState.filemau.length === 0) {
         renderTableSkeleton("tbodyHosoCrew", 9, 5);
@@ -1111,10 +1112,12 @@
         renderAllTables();
 
         var allFailed = !resArr[0].ok && !resArr[1].ok && !resArr[2].ok && !resArr[3].ok;
-        if (allFailed) {
-          setButtonState(refreshBtn, "reset");
-        } else {
-          setButtonState(refreshBtn, "done", "Đã đồng bộ");
+        if (isManual) {
+          if (allFailed) {
+            setButtonState(refreshBtn, "reset");
+          } else {
+            setButtonState(refreshBtn, "done", "Đã cập nhật");
+          }
         }
 
         if (allFailed) {
@@ -1140,7 +1143,7 @@
           }
         }
       }).catch(function (err) {
-        setButtonState(refreshBtn, "reset");
+        if (isManual) setButtonState(refreshBtn, "reset");
         setSearchStatusText("Không thể xử lý dữ liệu Google Sheets. Thử làm mới lại.", "error");
         console.error("Không thể xử lý dữ liệu tra cứu từ Google Sheets:", err);
       }).finally(function () {

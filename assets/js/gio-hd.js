@@ -18,6 +18,7 @@ var gioHdCache = {
   drawerOpen: false
 };
 var gioHdIsLoading = false;
+var gioHdManualRefresh = false;
 var gioHdResizeTimer = null;
 var gioHdAutoResetTimer = null;
 
@@ -230,6 +231,7 @@ function closeAllGioHdDropdowns() {
 }
 
 function selectGioHdSource(val) {
+  gioHdManualRefresh = false;
   syncSourcePillUI(val);
   closeAllGioHdDropdowns();
   loadGioHdFromSheet();
@@ -561,7 +563,10 @@ document.addEventListener("keydown", function (ev) {
   syncGioHdLimitUI();
   syncGioHdMonthPill();
   applySelectedGioHdDate();
-  setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
+  if (gioHdManualRefresh) {
+    setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
+  }
+  gioHdManualRefresh = false;
   setGioHdMetaState("ok");
   if (statusEl) {
     statusEl.textContent = sourceNote + " (" + activeRows.length + " ngày)";
@@ -615,6 +620,7 @@ function triggerGitHubSyncAction() {
   var contentsApi = repoApiBase + "/contents/data.json";
 
   if (btn && btn.disabled) return;
+  gioHdManualRefresh = false;
   if (btn) {
     btn.disabled = true;
     btn.style.opacity = "0.85";
@@ -663,6 +669,7 @@ function triggerGitHubSyncAction() {
     gioHdCache.updatedAt = parsed.updatedAt;
     if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
     gioHdIsLoading = false;
+    gioHdManualRefresh = false;
     var note = labelPrefix + (parsed.updatedAt ? " • " + parsed.updatedAt : "");
     finalizeGioHdRows(parsed.parsedRows, note);
     resetSyncBtn();
@@ -843,13 +850,16 @@ function triggerGitHubSyncAction() {
   });
 }
 
-function loadGioHdFromSheet(isRetryFallback) {
+function loadGioHdFromSheet(isRetryFallback, isManual) {
   if (gioHdIsLoading && !isRetryFallback) return;
   if (!isRetryFallback) clearGioHdAutoReset();
   gioHdIsLoading = true;
   var refreshBtn = document.getElementById("btnRefreshGioHd");
   if (!isRetryFallback) {
-    setButtonState(refreshBtn, "loading", "Đang tải...");
+    gioHdManualRefresh = (isManual === true);
+    if (gioHdManualRefresh) {
+      setButtonState(refreshBtn, "loading", "Đang tải...");
+    }
   }
   var tbodyEl = document.getElementById("gioHdTableBody");
   if (tbodyEl && gioHdCache.rows.length === 0) {
@@ -883,7 +893,7 @@ function loadGioHdFromSheet(isRetryFallback) {
         setGioHdMetaState("loading");
         if (statusEl) statusEl.textContent = "Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
         syncSourcePillUI("sheet");
-        loadGioHdFromSheet(true);
+        loadGioHdFromSheet(true, gioHdManualRefresh);
       });
     return;
   }
@@ -905,7 +915,10 @@ function loadGioHdFromSheet(isRetryFallback) {
     if (finished) return;
     finished = true;
     cleanup();
-    setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+    if (gioHdManualRefresh) {
+      setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+    }
+    gioHdManualRefresh = false;
     setGioHdMetaState("error");
     if (statusEl) statusEl.textContent = "Quá thời gian chờ Google Sheets (8s).";
   }, 8000);
@@ -917,7 +930,10 @@ function loadGioHdFromSheet(isRetryFallback) {
     cleanup();
 
     if (!resp || resp.status !== "ok" || !resp.table || !resp.table.rows) {
-      setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+      if (gioHdManualRefresh) {
+        setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+      }
+      gioHdManualRefresh = false;
       setGioHdMetaState("error");
       if (statusEl) statusEl.textContent = "Lỗi đọc sheet CHECK NL.";
       return;
@@ -989,7 +1005,10 @@ function loadGioHdFromSheet(isRetryFallback) {
     finished = true;
     clearTimeout(timeoutTimer);
     cleanup();
-    setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+    if (gioHdManualRefresh) {
+      setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+    }
+    gioHdManualRefresh = false;
     setGioHdMetaState("error");
     if (statusEl) statusEl.textContent = "Không thể kết nối Google Sheets.";
   };
