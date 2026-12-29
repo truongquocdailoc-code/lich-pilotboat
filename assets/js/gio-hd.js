@@ -541,11 +541,55 @@ document.addEventListener("keydown", function (ev) {
    return m ? (parseInt(m[1], 10) + "/" + parseInt(m[2], 10)) : String(str || "").trim();
  }
 
+ function fetchGioHdWithTimeout(url, options, timeoutMs) {
+   var opts = Object.assign({}, options || {});
+   var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+   var timer = null;
+   if (controller) {
+     opts.signal = controller.signal;
+     timer = setTimeout(function () {
+       controller.abort();
+     }, timeoutMs || 10000);
+   }
+   return fetch(url, opts).finally(function () {
+     if (timer) clearTimeout(timer);
+   });
+ }
+
+ function renderGioHdEmptyNotice(message) {
+   var msg = message || "Chưa có dữ liệu phát sinh trong tháng.";
+   var tbody = document.getElementById("gioHdTableBody");
+   if (tbody) {
+     tbody.innerHTML = "<tr><td colspan='6' style='padding:14px; color:var(--muted);'>" + escapeHtml(msg) + "</td></tr>";
+   }
+   var toggleBtn = document.getElementById("btnToggleGioHdRows");
+   if (toggleBtn) toggleBtn.style.display = "none";
+   var grid = document.getElementById("cardsGrid");
+   if (grid && gioHdCache.rows.length === 0) grid.innerHTML = "";
+   var panel = document.getElementById("horizonPanel");
+   if (panel && gioHdCache.rows.length === 0) panel.innerHTML = "";
+   var pills = document.getElementById("gioHdDayPills");
+   if (pills && gioHdCache.rows.length === 0) pills.innerHTML = "";
+   var badge = document.getElementById("gioHdDateBadge");
+   var badgeText = document.getElementById("gioHdDateBadgeText");
+   if (badge && gioHdCache.rows.length === 0) {
+     badge.classList.remove("archive");
+     if (badgeText) badgeText.textContent = "Chưa có dữ liệu";
+   }
+   var dinhKiEl = document.getElementById("zaloPreviewDinhKi");
+   var hangNgayEl = document.getElementById("zaloPreviewHangNgay");
+   if (gioHdCache.rows.length === 0) {
+     if (dinhKiEl) dinhKiEl.textContent = msg;
+     if (hangNgayEl) hangNgayEl.textContent = msg;
+   }
+ }
+
  function finalizeGioHdRows(parsedRows, sourceNote) {
   var statusEl = document.getElementById("gioHdStatusText");
+  var safeRows = Array.isArray(parsedRows) ? parsedRows : [];
   var lastActiveIdx = -1;
 
-  parsedRows.forEach(function (r, idx) {
+  safeRows.forEach(function (r, idx) {
     var hasActivity = Object.keys(r.hd).some(function (k) {
       return parseDurationToMinutes(r.hd[k]) > 0;
     });
@@ -553,7 +597,7 @@ document.addEventListener("keydown", function (ev) {
   });
 
   // Cắt gọn các ngày trống tương lai phía sau ngày có dữ liệu gần nhất
-  var activeRows = lastActiveIdx >= 0 ? parsedRows.slice(0, lastActiveIdx + 1) : parsedRows.slice(0, 5);
+  var activeRows = lastActiveIdx >= 0 ? safeRows.slice(0, lastActiveIdx + 1) : safeRows.slice(0, 5);
   gioHdCache.rows = activeRows;
 
   clearGioHdAutoReset();
@@ -562,6 +606,19 @@ document.addEventListener("keydown", function (ev) {
 
   syncGioHdLimitUI();
   syncGioHdMonthPill();
+  if (activeRows.length === 0) {
+    renderGioHdEmptyNotice("Chưa có dữ liệu phát sinh trong tháng.");
+    if (gioHdManualRefresh) {
+      setButtonState(document.getElementById("btnRefreshGioHd"), "reset");
+    }
+    gioHdManualRefresh = false;
+    setGioHdMetaState("ok");
+    if (statusEl) {
+      statusEl.textContent = sourceNote + " (0 ngày)";
+    }
+    return;
+  }
+
   applySelectedGioHdDate();
   if (gioHdManualRefresh) {
     setButtonState(document.getElementById("btnRefreshGioHd"), "done", "Đã cập nhật");
@@ -699,7 +756,7 @@ function triggerGitHubSyncAction() {
   }
 
   var prepareTasks = [
-    fetch(runsApi + "&_t=" + Date.now(), { cache: "no-store" })
+    fetchGioHdWithTimeout(runsApi + "&_t=" + Date.now(), { cache: "no-store" }, 10000)
       .then(function (r) {
         if (r.status === 403 || r.status === 429) {
           apiRateLimited = true;
@@ -716,7 +773,7 @@ function triggerGitHubSyncAction() {
 
   if (!oldUpdatedAt) {
     prepareTasks.push(
-      fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+      fetchGioHdWithTimeout("./data.json?_nocache=" + Date.now(), { cache: "no-store" }, 10000)
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (d && (d.updated_at || d.updatedAt)) {
@@ -728,12 +785,12 @@ function triggerGitHubSyncAction() {
   }
 
   Promise.all(prepareTasks).finally(function () {
-    fetch(WEB_APP_URL, {
+    fetchGioHdWithTimeout(WEB_APP_URL, {
       method: "POST",
       mode: "no-cors",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action: "sync_github" })
-    })
+    }, 12000)
       .then(function () {
         var elapsed = 0;
         var triggerTime = Date.now() - 10000;
@@ -844,8 +901,11 @@ function triggerGitHubSyncAction() {
       .catch(function (err) {
         resetSyncBtn();
         setGioHdMetaState("error");
-        if (statusEl) statusEl.textContent = "Lỗi kết nối: " + err.message;
-        if (typeof showStatus === "function") showStatus("Lỗi kết nối: " + err.message, true);
+        var errMsg = (err && err.name === "AbortError")
+          ? "Quá thời gian chờ gửi lệnh (12s)"
+          : (err && err.message ? err.message : "Lỗi mạng");
+        if (statusEl) statusEl.textContent = "Lỗi kết nối: " + errMsg;
+        if (typeof showStatus === "function") showStatus("Lỗi kết nối: " + errMsg, true);
       });
   });
 }
@@ -877,7 +937,7 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
   if (source === "json") {
     setGioHdMetaState("loading");
     if (statusEl) statusEl.textContent = "Đang tải từ data.json...";
-    fetch("./data.json?_nocache=" + Date.now(), { cache: "no-store" })
+    fetchGioHdWithTimeout("./data.json?_nocache=" + Date.now(), { cache: "no-store" }, 9000)
       .then(function (res) {
         if (!res.ok) throw new Error("Không tìm thấy data.json (HTTP " + res.status + ")");
         return res.json();
@@ -890,8 +950,11 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
         finalizeGioHdRows(parsed.parsedRows, note);
       })
       .catch(function (err) {
+        var errMsg = (err && err.name === "AbortError")
+          ? "Quá thời gian chờ (9s)"
+          : (err && err.message ? err.message : "Lỗi mạng");
         setGioHdMetaState("loading");
-        if (statusEl) statusEl.textContent = "Lỗi data.json (" + err.message + "), đang tự chuyển sang Google Sheets...";
+        if (statusEl) statusEl.textContent = "Lỗi data.json (" + errMsg + "), đang tự chuyển sang Google Sheets...";
         syncSourcePillUI("sheet");
         loadGioHdFromSheet(true, gioHdManualRefresh);
       });
@@ -921,6 +984,9 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
     gioHdManualRefresh = false;
     setGioHdMetaState("error");
     if (statusEl) statusEl.textContent = "Quá thời gian chờ Google Sheets (8s).";
+    if (gioHdCache.rows.length === 0) {
+      renderGioHdEmptyNotice("Quá thời gian chờ Google Sheets. Vui lòng bấm Làm mới để thử lại.");
+    }
   }, 8000);
 
   window[cbName] = function (resp) {
@@ -936,6 +1002,9 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
       gioHdManualRefresh = false;
       setGioHdMetaState("error");
       if (statusEl) statusEl.textContent = "Lỗi đọc sheet CHECK NL.";
+      if (gioHdCache.rows.length === 0) {
+        renderGioHdEmptyNotice("Không đọc được dữ liệu từ sheet CHECK NL. Vui lòng bấm Làm mới để thử lại.");
+      }
       return;
     }
 
@@ -1011,6 +1080,9 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
     gioHdManualRefresh = false;
     setGioHdMetaState("error");
     if (statusEl) statusEl.textContent = "Không thể kết nối Google Sheets.";
+    if (gioHdCache.rows.length === 0) {
+      renderGioHdEmptyNotice("Không thể kết nối Google Sheets. Vui lòng kiểm tra mạng và bấm Làm mới.");
+    }
   };
   script.src = url;
   document.body.appendChild(script);
@@ -1048,7 +1120,10 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    var rows = gioHdCache.rows;
    var idx = gioHdCache.selectedIdx;
    var row = rows[idx];
-   if (!row) return;
+   if (!row) {
+     renderGioHdEmptyNotice("Chưa có dữ liệu phát sinh trong tháng.");
+     return;
+   }
    if (rows.length > 7 && idx < rows.length - 7 && !gioHdCache.showAllRows) {
      gioHdCache.showAllRows = true;
    }

@@ -100,6 +100,45 @@
     );
   }
 
+  function isBrowserOffline() {
+    return typeof navigator !== "undefined" && navigator.onLine === false;
+  }
+
+  function ensureOfflineNotice(wrapEl) {
+    if (!wrapEl) return null;
+    var notice = wrapEl.querySelector(".tt-offline-notice");
+    if (!notice) {
+      notice = document.createElement("div");
+      notice.className = "tt-offline-notice";
+      notice.setAttribute("role", "status");
+      notice.setAttribute("aria-live", "polite");
+      notice.style.cssText =
+        "position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;" +
+        "gap:8px;padding:24px;text-align:center;background:#0d1d34;color:#e2e8f0;font-size:13.5px;line-height:1.5;z-index:2;";
+      notice.innerHTML =
+        '<strong style="font-size:15px;color:#fcd34d;">Không có kết nối Internet</strong>' +
+        '<span style="max-width:340px;color:#cbd5e1;">Bản đồ thời tiết Windy cần kết nối mạng để hiển thị. Hệ thống sẽ tự tải lại ngay khi có mạng.</span>';
+      wrapEl.appendChild(notice);
+    }
+    return notice;
+  }
+
+  function setPaneOfflineNotice(iframeEl, showOffline) {
+    if (!iframeEl || !iframeEl.parentElement) return;
+    var notice = ensureOfflineNotice(iframeEl.parentElement);
+    if (notice) {
+      notice.style.display = showOffline ? "flex" : "none";
+    }
+  }
+
+  function unloadIframe(iframeEl) {
+    if (!iframeEl) return;
+    if (iframeEl.dataset.loadedSrc || iframeEl.getAttribute("src")) {
+      iframeEl.removeAttribute("src");
+      delete iframeEl.dataset.loadedSrc;
+    }
+  }
+
   function setIframeUrlIfChanged(iframeEl, nextUrl) {
     if (!iframeEl || !nextUrl) return;
     if (iframeEl.dataset.loadedSrc === nextUrl) return;
@@ -168,15 +207,33 @@
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
 
-    // 5. Lazy-load iframe chỉ khi tab #pageThoiTiet đã được mở
+    // 5. Lazy-load iframe chỉ khi tab #pageThoiTiet đã được mở (có xử lý ngoại tuyến & giải phóng khung phải)
     if (!ttState.isActivated) return;
 
     var leftIframe = document.getElementById("ttIframeLeft");
+    var rightIframe = document.getElementById("ttIframeRight");
+    var offline = isBrowserOffline();
+
+    if (offline) {
+      setPaneOfflineNotice(leftIframe, true);
+      if (ttState.dualMode) {
+        setPaneOfflineNotice(rightIframe, true);
+      } else {
+        setPaneOfflineNotice(rightIframe, false);
+        unloadIframe(rightIframe);
+      }
+      return;
+    }
+
+    setPaneOfflineNotice(leftIframe, false);
     setIframeUrlIfChanged(leftIframe, buildWindyEmbedUrl(stationObj, ttState.leftOverlay, ttState.unit));
 
     if (ttState.dualMode) {
-      var rightIframe = document.getElementById("ttIframeRight");
+      setPaneOfflineNotice(rightIframe, false);
       setIframeUrlIfChanged(rightIframe, buildWindyEmbedUrl(stationObj, ttState.rightOverlay, ttState.unit));
+    } else {
+      setPaneOfflineNotice(rightIframe, false);
+      unloadIframe(rightIframe);
     }
   }
 
@@ -237,6 +294,13 @@
     ttState.isActivated = true;
     syncThoiTietUI();
   }
+
+  window.addEventListener("offline", function () {
+    if (ttState.isActivated) syncThoiTietUI();
+  });
+  window.addEventListener("online", function () {
+    if (ttState.isActivated) syncThoiTietUI();
+  });
 
   loadSavedPreferences();
   bindThoiTietEvents();

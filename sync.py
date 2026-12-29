@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import base64
 import datetime
@@ -90,7 +91,10 @@ def format_excel_time(val) -> str:
         total_minutes = int(round(float(val) * 24 * 60))
         return f"{total_minutes // 60:02d}:{total_minutes % 60:02d}"
     s = str(val).strip()
-    return s[:5] if len(s) >= 5 else (s or "00:00")
+    m = re.match(r"^(\d+):(\d{2})(?::\d{2})?$", s)
+    if m:
+        return f"{int(m.group(1)):02d}:{m.group(2)}"
+    return s or "00:00"
 
 
 def format_excel_date(val) -> str:

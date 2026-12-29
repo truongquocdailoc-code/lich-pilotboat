@@ -236,6 +236,7 @@
       color: #000000;
       font-weight: 700;
       min-width: 29px;
+      font-variant-numeric: tabular-nums;
     }
 
     th.day-head.weekend {
@@ -280,12 +281,14 @@
       background: #ffffff;
       color: #000000;
       font-weight: 400;
+      font-variant-numeric: tabular-nums;
     }
 
     td.col-stat-bold {
       background: #ffffff;
       color: #000000;
       font-weight: 400;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Ô nhập liệu & bôi đen chọn vùng trong lưới Sườn Cứng */
@@ -349,7 +352,7 @@
     /* Menu chọn nhanh mã ca khi bấm vào ô kết quả */
     .quick-shift-popover {
       position: fixed;
-      z-index: 9999;
+      z-index: 9000;
       background: var(--card); border: 2px solid var(--p-primary);
       border-radius: 8px;
       padding: 8px;
@@ -400,6 +403,7 @@
       color: #000000;
       font-weight: 400;
       font-size: 12px;
+      font-variant-numeric: tabular-nums;
     }
 
     tr.summary-row td:first-child {
@@ -692,8 +696,25 @@
 #gioHdTable td.hd-over8  { background: #fce8e6; color: #a50e0e; }
 #gioHdTable td.hd-4to8   { background: #fef7e0; color: #7f6000; }
 #gioHdTable td.hd-under4 { background: #e6f4ea; color: #137333; }
-#gioHdTable tbody tr:hover td {
-  background: #f8fafc;
+@media (hover: hover) {
+  #gioHdTable tbody tr:not(.selected-day-row):hover td {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04), inset 0 -1px 0 #cbd5e1, inset -1px 0 0 #e2e8f0;
+  }
+  #gioHdTable tbody tr:not(.selected-day-row):hover td:last-child {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04), inset 0 -1px 0 #cbd5e1;
+  }
+  #gioHdTable tbody tr:last-child:not(.selected-day-row):hover td {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04), inset -1px 0 0 #e2e8f0;
+  }
+  #gioHdTable tbody tr:last-child:not(.selected-day-row):hover td:last-child {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04);
+  }
+  #gioHdTable tbody tr.selected-day-row:hover td {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04), inset 0 2px 0 #1b365d, inset 0 -2px 0 #1b365d, inset -1px 0 0 #e2e8f0;
+  }
+  #gioHdTable tbody tr.selected-day-row:hover td:last-child {
+    box-shadow: inset 0 0 0 999px rgba(15, 23, 42, 0.04), inset 0 2px 0 #1b365d, inset 0 -2px 0 #1b365d;
+  }
 }
 #gioHdTable tbody tr.selected-day-row td {
   box-shadow: inset 0 2px 0 #1b365d, inset 0 -2px 0 #1b365d, inset -1px 0 0 #e2e8f0;
@@ -836,7 +857,7 @@
       bottom: calc(24px + env(safe-area-inset-bottom, 0px));
       left: 50%;
       transform: translateX(-50%) translateY(18px);
-      z-index: 10000;
+      z-index: 9600;
       background: #0f2038;
       color: #ffffff;
       padding: 10px 16px;
@@ -1002,11 +1023,6 @@
       }
       .date-stepper > strong {
         width: 100%;
-      }
-      #btnTriggerSync {
-        margin-left: 0 !important;
-        width: 100%;
-        justify-content: center;
       }
       .zalo-preview-wrap {
         grid-template-columns: 1fr;
@@ -1469,6 +1485,11 @@
       border-color: var(--card-border);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
+    html[data-theme="dark"] #ltViewLichTruc .card,
+    html[data-theme="dark"] #ltViewXepLich .card {
+      background: #0f1f36;
+      border-color: #2d4c75;
+    }
     html[data-theme="dark"] .brush-bar,
     html[data-theme="dark"] .cano-stat-card,
     html[data-theme="dark"] .zalo-preview-box,
@@ -1537,10 +1558,26 @@
     html[data-theme="dark"] #gioHdTable .cell-cum-val {
       color: var(--muted);
     }
-    html[data-theme="dark"] #gioHdTable td.hd-over8 .cell-cum-val,
-    html[data-theme="dark"] #gioHdTable td.hd-4to8 .cell-cum-val,
+    html[data-theme="dark"] #gioHdTable td.hd-over8 {
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+    html[data-theme="dark"] #gioHdTable td.hd-4to8 {
+      background: rgba(245, 158, 11, 0.20);
+      color: #fde68a;
+    }
+    html[data-theme="dark"] #gioHdTable td.hd-under4 {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    html[data-theme="dark"] #gioHdTable td.hd-over8 .cell-cum-val {
+      color: #fecaca;
+    }
+    html[data-theme="dark"] #gioHdTable td.hd-4to8 .cell-cum-val {
+      color: #fef3c7;
+    }
     html[data-theme="dark"] #gioHdTable td.hd-under4 .cell-cum-val {
-      color: #334155;
+      color: #a7f3d0;
     }
     html[data-theme="dark"] #gioHdTable thead th {
       background: #0f1c33;
@@ -1565,12 +1602,25 @@
     html[data-theme="dark"] #gioHdTable tbody tr:last-child:not(.selected-day-row) td:last-child {
       box-shadow: none;
     }
-    html[data-theme="dark"] #gioHdTable tbody tr:hover td {
-      background: #1e293b;
-      color: #f1f5f9;
-    }
-    html[data-theme="dark"] #gioHdTable tbody tr:hover td .cell-cum-val {
-      color: #cbd5e1;
+    @media (hover: hover) {
+      html[data-theme="dark"] #gioHdTable tbody tr:not(.selected-day-row):hover td {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10), inset 0 -1px 0 rgba(148, 163, 184, 0.34), inset -1px 0 0 rgba(148, 163, 184, 0.16);
+      }
+      html[data-theme="dark"] #gioHdTable tbody tr:not(.selected-day-row):hover td:last-child {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10), inset 0 -1px 0 rgba(148, 163, 184, 0.34);
+      }
+      html[data-theme="dark"] #gioHdTable tbody tr:last-child:not(.selected-day-row):hover td {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10), inset -1px 0 0 rgba(148, 163, 184, 0.16);
+      }
+      html[data-theme="dark"] #gioHdTable tbody tr:last-child:not(.selected-day-row):hover td:last-child {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10);
+      }
+      html[data-theme="dark"] #gioHdTable tbody tr.selected-day-row:hover td {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10), inset 0 2px 0 #38bdf8, inset 0 -2px 0 #38bdf8, inset -1px 0 0 rgba(148, 163, 184, 0.16);
+      }
+      html[data-theme="dark"] #gioHdTable tbody tr.selected-day-row:hover td:last-child {
+        box-shadow: inset 0 0 0 999px rgba(148, 163, 184, 0.10), inset 0 2px 0 #38bdf8, inset 0 -2px 0 #38bdf8;
+      }
     }
     html[data-theme="dark"] #gioHdTable tbody tr.selected-day-row td {
       box-shadow: inset 0 2px 0 #38bdf8, inset 0 -2px 0 #38bdf8, inset -1px 0 0 rgba(148, 163, 184, 0.16);
@@ -1579,8 +1629,8 @@
       box-shadow: inset 0 2px 0 #38bdf8, inset 0 -2px 0 #38bdf8;
     }
     html[data-theme="dark"] #gioHdTable tbody tr.selected-day-row td:first-child {
-      background: #fef9c3;
-      color: #0f172a;
+      background: #1e3a5f;
+      color: #fde68a;
     }
     html[data-theme="dark"] input,
     html[data-theme="dark"] select {
@@ -2317,23 +2367,77 @@
       filter: brightness(1.1);
     }
     @media print {
+      body,
+      table,
+      th,
+      td,
+      .banner-title {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
       .app-shell {
         display: block !important;
         min-height: 0 !important;
       }
       html[data-theme="dark"],
       html[data-theme="dark"] body,
-      html[data-theme="dark"] .card,
-      html[data-theme="dark"] table th,
+      html[data-theme="dark"] .app-content,
+      html[data-theme="dark"] .card {
+        background: #ffffff;
+        color: #000000;
+        border-color: #8c8c8c;
+      }
+      html[data-theme="dark"] table th {
+        background: #e0e0e0;
+        color: #000000;
+        border-color: #8c8c8c;
+      }
+      html[data-theme="dark"] table th:first-child,
+      html[data-theme="dark"] table th.col-stat {
+        background: #1b365d;
+        color: #ffffff;
+        border-color: #8c8c8c;
+      }
+      html[data-theme="dark"] th.day-head.weekend {
+        background: #bdbdbd;
+        color: #000000;
+      }
       html[data-theme="dark"] table td,
       html[data-theme="dark"] tr.summary-row td {
+        background: #ffffff;
+        color: #000000;
+        border-color: #8c8c8c;
+      }
+      html[data-theme="dark"] tr.summary-row td.cell-VP {
         background: #ffffff !important;
         color: #000000 !important;
-        border-color: #8c8c8c !important;
+      }
+      html[data-theme="dark"] #gioHdTable thead th {
+        background: #f1f5f9;
+        color: #000000;
+        box-shadow: none;
+      }
+      html[data-theme="dark"] #gioHdTable thead th .cano-sub-route {
+        color: #334155;
+      }
+      html[data-theme="dark"] #gioHdTable td.hd-over8 {
+        background: #fce8e6;
+        color: #a50e0e;
+      }
+      html[data-theme="dark"] #gioHdTable td.hd-4to8 {
+        background: #fef7e0;
+        color: #7f6000;
+      }
+      html[data-theme="dark"] #gioHdTable td.hd-under4 {
+        background: #e6f4ea;
+        color: #137333;
+      }
+      html[data-theme="dark"] #gioHdTable .cell-cum-val {
+        color: #475569;
       }
       html[data-theme="dark"] .banner-title {
-        background: #1b365d !important;
-        color: #ffffff !important;
+        background: #1b365d;
+        color: #ffffff;
       }
     }
     /* #btnScrollTop moved to assets/css/common.css */
@@ -4040,5 +4144,17 @@
       #ltViewXepLich .xl-panel,
       #ltViewXepLich .xl-bridge-bar {
         display: none !important;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .exec-banner-emblem .a-spin,
+      .exec-banner-emblem .a-piston-l,
+      .exec-banner-emblem .a-piston-r,
+      .exec-banner-emblem .a-spark,
+      .exec-banner-emblem .a-wave-1,
+      .exec-banner-emblem .a-wave-2,
+      .exec-banner-emblem .a-blip {
+        animation: none;
       }
     }

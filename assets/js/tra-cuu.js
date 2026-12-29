@@ -1121,9 +1121,16 @@
         updateKpiCards();
         renderAllTables();
 
-        var allFailed = !resArr[0].ok && !resArr[1].ok && !resArr[2].ok && !resArr[3].ok;
+        var failedTabs = [];
+        if (!resArr[0].ok) failedTabs.push("HOSO");
+        if (!resArr[1].ok) failedTabs.push("VATTU");
+        if (!resArr[2].ok) failedTabs.push("VANBAN");
+        if (!resArr[3].ok) failedTabs.push("FILEMAU");
+
+        var allFailed = failedTabs.length === 4;
+        var hasPartialFail = failedTabs.length > 0 && !allFailed;
         if (isManual) {
-          if (allFailed) {
+          if (allFailed || hasPartialFail) {
             setButtonState(refreshBtn, "reset");
           } else {
             setButtonState(refreshBtn, "done", "Đã cập nhật");
@@ -1141,11 +1148,6 @@
           var docCnt = Object.keys(uniqueDocs).length;
           var vbNote = resArr[2].ok ? (docCnt + " văn bản (" + searchState.vanban.length + " mục)") : "VANBAN chưa tải được";
           var fmNote = resArr[3].ok ? (searchState.filemau.length + " biểu mẫu") : "FILEMAU chưa tải được";
-          var failedTabs = [];
-          if (!resArr[0].ok) failedTabs.push("HOSO");
-          if (!resArr[1].ok) failedTabs.push("VATTU");
-          if (!resArr[2].ok) failedTabs.push("VANBAN");
-          if (!resArr[3].ok) failedTabs.push("FILEMAU");
           if (failedTabs.length) {
             setSearchStatusText("Lỗi tải sheet: " + failedTabs.join(", ") + " (giữ dữ liệu cũ nếu có) • " + searchState.hosoCrew.length + " bằng cấp • " + searchState.hosoShip.length + " hồ sơ tàu • " + searchState.vattu.length + " vật tư • " + vbNote + " • " + fmNote, "warn");
           } else {
@@ -1706,6 +1708,7 @@
         return a.order - b.order;
       });
 
+      var orderedEls = [];
       orderedSections.forEach(function (sec) {
         var el = document.getElementById(sec.id);
         if (!el) return;
@@ -1727,8 +1730,30 @@
           if (sec.id === "blockFilemau") closeFilemauPreview();
           if (sec.id === "blockVanban") closeVanbanPreview();
         }
-        if (container) container.appendChild(el);
+        orderedEls.push(el);
       });
+
+      if (container && orderedEls.length) {
+        var existingBlocks = Array.prototype.slice.call(container.children).filter(function (ch) {
+          return ch.classList && ch.classList.contains("section-block");
+        });
+        var needsReorder = existingBlocks.length !== orderedEls.length || orderedEls.some(function (node, idx) {
+          return existingBlocks[idx] !== node;
+        });
+        if (needsReorder) {
+          var cursor = existingBlocks[0] || null;
+          orderedEls.forEach(function (node) {
+            while (cursor && (!cursor.classList || !cursor.classList.contains("section-block"))) {
+              cursor = cursor.nextElementSibling;
+            }
+            if (node === cursor) {
+              cursor = cursor ? cursor.nextElementSibling : null;
+            } else {
+              container.insertBefore(node, cursor);
+            }
+          });
+        }
+      }
 
       var collapseBar = document.getElementById("sectionsCollapseBar");
       if (collapseBar) {
@@ -1755,10 +1780,28 @@
  // ============================================================
  const GEMINI_KEY_STORAGE = "pilotboat_gemini_api_key";
 
+ function readGeminiApiKey() {
+   try {
+     return localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+   } catch (e) {
+     return "";
+   }
+ }
+
+ function writeGeminiApiKey(val) {
+   try {
+     if (val) {
+       localStorage.setItem(GEMINI_KEY_STORAGE, val);
+     } else {
+       localStorage.removeItem(GEMINI_KEY_STORAGE);
+     }
+   } catch (e) {}
+ }
+
  function updateGeminiKeyButtonLabel() {
    var lbl = document.getElementById("geminiKeyStatusLabel");
    if (!lbl) return;
-   var saved = localStorage.getItem(GEMINI_KEY_STORAGE);
+   var saved = readGeminiApiKey();
    lbl.textContent = saved ? "Đã lưu Key" : "Cài API Key";
  }
 
@@ -1767,7 +1810,7 @@
    var inp = document.getElementById("geminiKeyModalInput");
    if (!modal || !inp) return;
    inp.type = "password";
-   inp.value = localStorage.getItem(GEMINI_KEY_STORAGE) || "";
+   inp.value = readGeminiApiKey();
    modal.classList.add("show");
    setTimeout(function () { inp.focus(); }, 50);
  }
@@ -1785,17 +1828,13 @@
  function saveGeminiKeyModal() {
    var inp = document.getElementById("geminiKeyModalInput");
    var trimmed = inp ? inp.value.trim() : "";
-   if (trimmed) {
-     localStorage.setItem(GEMINI_KEY_STORAGE, trimmed);
-   } else {
-     localStorage.removeItem(GEMINI_KEY_STORAGE);
-   }
+   writeGeminiApiKey(trimmed);
    updateGeminiKeyButtonLabel();
    closeGeminiKeyModal();
  }
 
  function clearGeminiKeyModal() {
-   localStorage.removeItem(GEMINI_KEY_STORAGE);
+   writeGeminiApiKey("");
    var inp = document.getElementById("geminiKeyModalInput");
    if (inp) inp.value = "";
    updateGeminiKeyButtonLabel();
@@ -1866,7 +1905,7 @@
      return;
    }
 
-   var apiKey = localStorage.getItem(GEMINI_KEY_STORAGE);
+   var apiKey = readGeminiApiKey();
    if (!apiKey) {
      configureGeminiApiKey();
      return;

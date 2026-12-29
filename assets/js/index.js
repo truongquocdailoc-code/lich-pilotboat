@@ -92,12 +92,74 @@ document.addEventListener("click", function (e) {
   }
 });
 
+function isXepLichViewActive() {
+  var pageLt = document.getElementById("pageLichTruc");
+  var editView = document.getElementById("ltViewXepLich");
+  return Boolean(
+    pageLt && pageLt.classList.contains("active") &&
+    editView && editView.classList.contains("active")
+  );
+}
+
+// Thứ tự ưu tiên phím Esc thống nhất trên index.html:
+// 1. #confirmModal -> 2. #quickShiftPopover -> 3. #xlHelpPopover / dropdown đang mở
+// -> 4. tắt cọ activeBrush -> 5. thoát Focus mode (common.js xử lý khi các lớp trên đã đóng)
 document.addEventListener("keydown", function (e) {
   if (e.key !== "Escape") return;
-  if (document.querySelector(".pill-dropdown.open")) {
+
+  var modal = document.getElementById("confirmModal");
+  if (modal && modal.classList.contains("show")) {
     e.preventDefault();
     e.stopImmediatePropagation();
+    closeConfirmModal();
+    return;
+  }
+
+  var quickPop = document.getElementById("quickShiftPopover");
+  if (quickPop && quickPop.style.display === "block") {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeQuickShiftPopover();
+    return;
+  }
+
+  var closedPopoverOrDropdown = false;
+  var helpPopEl = document.getElementById("xlHelpPopover");
+  if (helpPopEl && helpPopEl.classList.contains("open")) {
+    closeXlHelpPopover();
+    closedPopoverOrDropdown = true;
+  }
+  var monthWrap = document.getElementById("xlMonthYearWrap");
+  if (monthWrap && monthWrap.classList.contains("open")) {
+    closeXlMonthYearMenu();
+    closedPopoverOrDropdown = true;
+  }
+  if (document.querySelector(".pill-dropdown.open")) {
     closeAllPillDropdowns();
+    closedPopoverOrDropdown = true;
+  }
+  if (document.querySelector("#pageGioHD .gh-dd.open") && typeof closeAllGioHdDropdowns === "function") {
+    closeAllGioHdDropdowns();
+    closedPopoverOrDropdown = true;
+  }
+  var ltMonthDd = document.getElementById("ltMonthDropdown");
+  if (ltMonthDd && ltMonthDd.classList.contains("open") && typeof closeLtMonthMenu === "function") {
+    closeLtMonthMenu();
+    closedPopoverOrDropdown = true;
+  }
+  if (closedPopoverOrDropdown) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
+
+  if (activeBrush !== null && isXepLichViewActive()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    var bar = document.getElementById("brushToolbar");
+    var selectBtn = bar && bar.querySelector('.brush-btn[data-brush=""]');
+    if (selectBtn) selectBtn.click();
+    showStatus("🖱️ Đã chuyển về chế độ Chọn vùng (Excel).", false);
   }
 });
 
@@ -220,6 +282,11 @@ function setButtonState(btn, state, text) {
     let lastPushSucceeded = false;
     let scGridCollapsed = false;
     let xlMenuViewYear = 2026;
+    let xlInitialized = false;
+
+    window.isPilotBrushActive = function () {
+      return xlInitialized && activeBrush !== null && isXepLichViewActive();
+    };
 
     function stripLeadingToastEmoji(text) {
       var s = String(text || "").trimStart();
@@ -291,6 +358,7 @@ function setButtonState(btn, state, text) {
     }
 
     function undoScGrid() {
+      initXepLichIfNeeded();
       if (undoStack.length === 0) return;
       scGridData = undoStack.pop();
       updateUndoButton();
@@ -559,6 +627,7 @@ function setButtonState(btn, state, text) {
     }
 
     function switchDraftSnapshot(targetSnap) {
+      initXepLichIfNeeded();
       if (targetSnap !== "A" && targetSnap !== "B") return;
       if (targetSnap === activeSnap) return;
 
@@ -609,8 +678,9 @@ function setButtonState(btn, state, text) {
     }
 
     function normalizeShiftCode(raw) {
-      if (raw === "A " || raw === "a ") return "A ";
-      var trimmed = String(raw || "").trim().toUpperCase();
+      var str = (raw === null || raw === undefined) ? "" : String(raw);
+      if (/^\s*a\s+$/i.test(str)) return "A ";
+      var trimmed = str.trim().toUpperCase();
       return (trimmed === "" || trimmed === "-") ? "-" : trimmed;
     }
 
@@ -710,22 +780,12 @@ function setButtonState(btn, state, text) {
       });
 
       window.isPilotBrushActive = function() {
-        return activeBrush !== null;
+        return xlInitialized && activeBrush !== null && isXepLichViewActive();
       };
 
       document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape" && activeBrush !== null) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          var selectBtn = bar.querySelector('.brush-btn[data-brush=""]');
-          if (selectBtn) selectBtn.click();
-          showStatus("🖱️ Đã chuyển về chế độ Chọn vùng (Excel).", false);
-          return;
-        }
-
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
-          var editView = document.getElementById("ltViewXepLich");
-          if (editView && !editView.classList.contains("active")) return;
+          if (!isXepLichViewActive()) return;
           var activeTag = document.activeElement ? document.activeElement.tagName : "";
           var inScInput = document.activeElement && document.activeElement.closest("#scGridContainer");
           if (inScInput || activeTag === "BODY") {
@@ -1139,8 +1199,9 @@ function setButtonState(btn, state, text) {
         original[name] = {};
         for (var d = 1; d <= 31; d++) {
           var rawCell = r[String(d)];
-          var val = (rawCell === null || rawCell === undefined) ? "-" : String(rawCell).trim();
-          schedule[name][d] = (d > numDays) ? "-" : (val === "" ? "-" : (String(rawCell) === "A " ? "A " : val));
+          var rawStr = (rawCell === null || rawCell === undefined) ? "" : String(rawCell);
+          var normVal = /^\s*a\s+$/i.test(rawStr) ? "A " : rawStr.trim().toUpperCase();
+          schedule[name][d] = (d > numDays) ? "-" : ((normVal === "" || normVal === "-") ? "-" : normVal);
           original[name][d] = schedule[name][d];
         }
       });
@@ -1761,17 +1822,7 @@ function setButtonState(btn, state, text) {
         }
       });
 
-      document.addEventListener("keydown", function(e) {
-        if (e.key !== "Escape") return;
-        var pop = document.getElementById("quickShiftPopover");
-        if (pop && pop.style.display === "block") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          closeQuickShiftPopover();
-        }
-      });
-
-      var resWrap = document.querySelector(".result-table-wrap");
+      var resWrap = document.querySelector("#ltViewXepLich .result-table-wrap");
       if (resWrap) {
         resWrap.addEventListener("scroll", closeQuickShiftPopover, { passive: true });
       }
@@ -1856,6 +1907,10 @@ function setButtonState(btn, state, text) {
     }
 
     function runSchedule(keepFocusOnly) {
+      if (!xlInitialized) {
+        initXepLichIfNeeded();
+        return;
+      }
       var m = parseInt(document.getElementById("monthSelect").value, 10) || 12;
       var y = parseInt(document.getElementById("yearInput").value, 10) || 2026;
       var sheetName = (document.getElementById("sheetInput").value || "SC").trim().toUpperCase();
@@ -2211,6 +2266,7 @@ function setButtonState(btn, state, text) {
     }
 
     function fetchQuickFromSheets() {
+      initXepLichIfNeeded();
       var sheetName = "SC";
       document.getElementById("statusText").textContent = "Đang kết nối Google Sheets đọc sheet " + sheetName + "...";
 
@@ -2548,35 +2604,34 @@ function setButtonState(btn, state, text) {
         if (!e.target.closest || !e.target.closest("#xlHelpWrap")) closeXlHelpPopover();
       });
 
-      document.addEventListener("keydown", function(e) {
-        if (e.key !== "Escape") return;
-        var monthWrap = document.getElementById("xlMonthYearWrap");
-        var helpPopEl = document.getElementById("xlHelpPopover");
-        var handled = false;
-        if (monthWrap && monthWrap.classList.contains("open")) {
-          closeXlMonthYearMenu();
-          handled = true;
-        }
-        if (helpPopEl && helpPopEl.classList.contains("open")) {
-          closeXlHelpPopover();
-          handled = true;
-        }
-        if (handled) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-        }
-      });
-
       renderXlMonthYearGrid();
     }
 
-    initPage1PillMenus();
-    initXepLichControls();
+    function initXepLichIfNeeded() {
+      if (xlInitialized) return;
+      if (typeof canAccessPilotFeature === "function" && !canAccessPilotFeature("xep-lich")) return;
+      xlInitialized = true;
+      initPage1PillMenus();
+      initXepLichControls();
+      initBrushToolbar();
+      initQuickShiftPopover();
+      initBlankScData();
+      loadDraftFromLocal();
+      renderScGrid();
+      runSchedule(false);
+    }
 
     document.getElementById("btnFetchQuick").addEventListener("click", fetchQuickFromSheets);
-    document.getElementById("btnRun").addEventListener("click", function() { runSchedule(false); });
-    document.getElementById("btnResetManual").addEventListener("click", resetManualEdits);
+    document.getElementById("btnRun").addEventListener("click", function() {
+      initXepLichIfNeeded();
+      runSchedule(false);
+    });
+    document.getElementById("btnResetManual").addEventListener("click", function() {
+      initXepLichIfNeeded();
+      resetManualEdits();
+    });
     document.getElementById("btnPushSheets").addEventListener("click", function() {
+      initXepLichIfNeeded();
       if (!latestOutputRows || latestOutputRows.length === 0) {
         showStatus("⚠️ Chưa có dữ liệu lịch trực để đẩy lên Google Sheets!", true);
         return;
@@ -2602,9 +2657,16 @@ function setButtonState(btn, state, text) {
         onConfirm: pushResultToGoogleSheets
       });
     });
-    document.getElementById("btnCopy9Rows").addEventListener("click", copyTsv9Rows);
-    document.getElementById("btnExportExcel").addEventListener("click", exportResultToExcel);
+    document.getElementById("btnCopy9Rows").addEventListener("click", function() {
+      initXepLichIfNeeded();
+      copyTsv9Rows();
+    });
+    document.getElementById("btnExportExcel").addEventListener("click", function() {
+      initXepLichIfNeeded();
+      exportResultToExcel();
+    });
     document.getElementById("btnSample").addEventListener("click", function() {
+      initXepLichIfNeeded();
       openConfirmModal({
         title: "Xóa trắng Bảng Sườn Cứng?",
         descHtml: "Toàn bộ các ô đang khóa trên bảng Sườn Cứng sẽ được xóa về trống. Bạn vẫn có thể bấm <strong>↶ Hoàn tác</strong> (Ctrl/Cmd+Z) hoặc <strong>⚡ Lấy sườn cứng nhanh</strong>.",
@@ -2711,13 +2773,6 @@ function setButtonState(btn, state, text) {
       modal.addEventListener("click", function(e) {
         if (e.target === modal) closeConfirmModal();
       });
-      document.addEventListener("keydown", function(e) {
-        if (e.key === "Escape" && modal.classList.contains("show")) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          closeConfirmModal();
-        }
-      });
     })();
 
     if (typeof initPilotAuth === "function") {
@@ -2780,12 +2835,23 @@ function setButtonState(btn, state, text) {
             } else {
               switchMainPage("pageLichTruc");
             }
+            if (isXepLichViewActive()) {
+              initXepLichIfNeeded();
+            }
           }
         },
         onLogout: function () {
-          if (typeof ACTIVE_PAGE_KEY !== "undefined") {
-            sessionStorage.removeItem(ACTIVE_PAGE_KEY);
-          }
+          try {
+            if (typeof ACTIVE_PAGE_KEY !== "undefined") {
+              sessionStorage.removeItem(ACTIVE_PAGE_KEY);
+            }
+          } catch (e) {}
+          try {
+            document.documentElement.removeAttribute("data-init-tab");
+            if (window.location.hash === "#gio-hd" && history.replaceState) {
+              history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+          } catch (e) {}
           if (typeof gioHdCache !== "undefined") {
             gioHdCache.rows = [];
             gioHdCache.selectedIdx = -1;
@@ -2843,9 +2909,44 @@ function setButtonState(btn, state, text) {
       window.addEventListener("resize", updateScrollTopVisibility);
       updateScrollTopVisibility();
     })();
-    initBrushToolbar();
-    initQuickShiftPopover();
-    initBlankScData();
-    loadDraftFromLocal();
-    renderScGrid();
-    runSchedule();
+    (function bindLazyXepLichInit() {
+      function isXepLichShown(el) {
+        if (!el) return false;
+        if (el.classList.contains("active")) return true;
+        var inlineDisp = el.style && el.style.display;
+        return Boolean(inlineDisp && inlineDisp !== "none");
+      }
+
+      var btnXepLich = document.getElementById("subtabBtnXepLich");
+      if (btnXepLich) {
+        btnXepLich.addEventListener("click", function () {
+          if (typeof canAccessPilotFeature === "function" && !canAccessPilotFeature("xep-lich")) return;
+          var editEl = document.getElementById("ltViewXepLich");
+          if (isXepLichShown(editEl)) {
+            initXepLichIfNeeded();
+          }
+        });
+      }
+
+      var editViewEl = document.getElementById("ltViewXepLich");
+      if (!editViewEl) return;
+
+      if (isXepLichShown(editViewEl)) {
+        initXepLichIfNeeded();
+      } else if (typeof MutationObserver !== "undefined") {
+        var xlObserver = new MutationObserver(function () {
+          if (xlInitialized) {
+            xlObserver.disconnect();
+            return;
+          }
+          if (
+            isXepLichShown(editViewEl) &&
+            (typeof canAccessPilotFeature !== "function" || canAccessPilotFeature("xep-lich"))
+          ) {
+            initXepLichIfNeeded();
+            if (xlInitialized) xlObserver.disconnect();
+          }
+        });
+        xlObserver.observe(editViewEl, { attributes: true, attributeFilter: ["class", "style"] });
+      }
+    })();

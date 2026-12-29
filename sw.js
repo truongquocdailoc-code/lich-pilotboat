@@ -1,4 +1,4 @@
-const CACHE_NAME = "pilotboat-v129";
+const CACHE_NAME = "pilotboat-v131";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -16,6 +16,9 @@ const STATIC_ASSETS = [
   "./assets/js/thoi-tiet.js",
   "./manifest.json",
   "./logo-pilotboat.svg",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png",
   "./data.json"
 ];
 
@@ -24,11 +27,15 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.all(
-        STATIC_ASSETS.map((asset) =>
-          cache.add(asset).catch(() => {
+        STATIC_ASSETS.map((asset) => {
+          const req = asset === "./data.json"
+            ? new Request(asset, { cache: "no-store" })
+            : asset;
+          return cache.add(req).catch((err) => {
+            console.warn("[SW] Khong the precache:", asset, err);
             return null;
-          })
-        )
+          });
+        })
       )
     )
   );
@@ -63,6 +70,7 @@ self.addEventListener("fetch", (e) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(cleanDataUrl, copy));
             return res;
           }
+          if (isBypassCache) return res;
           return caches.match(cleanDataUrl).then((cached) => cached || res);
         })
         .catch(() => {
@@ -97,6 +105,16 @@ self.addEventListener("fetch", (e) => {
         }
         return caches.match(e.request, { ignoreSearch: true }).then((cached) => cached || res);
       })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+      .catch(() =>
+        caches.match(e.request, { ignoreSearch: true }).then(
+          (cached) =>
+            cached ||
+            new Response("Offline", {
+              status: 503,
+              statusText: "Service Unavailable",
+              headers: { "Content-Type": "text/plain; charset=utf-8" }
+            })
+        )
+      )
   );
 });

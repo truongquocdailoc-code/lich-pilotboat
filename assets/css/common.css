@@ -171,7 +171,7 @@ html[data-auth="ok"] #mainAppContainer {
 #loginGate {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 11000;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1278,7 +1278,7 @@ html[data-theme="dark"] .pilot-access-toast {
 
 @media (max-width: 900px) {
   body {
-    padding: 0;
+    padding: 8px;
   }
 
   .top-nav-shell.sidebar {

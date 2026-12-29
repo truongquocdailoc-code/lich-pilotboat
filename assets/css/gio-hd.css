@@ -397,9 +397,11 @@
       box-shadow: none;
       transition: all 0.14s ease;
     }
-    #pageGioHD button.btn-yesterday:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+    @media (hover: hover) {
+      #pageGioHD button.btn-yesterday:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+      }
     }
     #pageGioHD button.btn-yesterday.is-yesterday {
       border-color: var(--gold-date);
@@ -439,13 +441,19 @@
       font-size: 11.8px;
       font-weight: 700;
     }
-    #pageGioHD .gh-source-trigger:hover,
     #pageGioHD .gh-source-trigger:focus,
     #pageGioHD .gh-source-dd.open .gh-source-trigger {
       background: rgba(255, 255, 255, 0.18);
       border-color: rgba(255, 255, 255, 0.36);
       color: #ffffff;
       outline: none;
+    }
+    @media (hover: hover) {
+      #pageGioHD .gh-source-trigger:hover {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(255, 255, 255, 0.36);
+        color: #ffffff;
+      }
     }
     #pageGioHD .gh-limit-trigger {
       height: 38px;
@@ -459,13 +467,19 @@
       font-size: 12px;
       font-weight: 800;
     }
-    #pageGioHD .gh-limit-trigger:hover,
     #pageGioHD .gh-limit-trigger:focus,
     #pageGioHD .gh-limit-dd.open .gh-limit-trigger {
       border-color: var(--gold-date);
       background: rgba(9, 20, 38, 0.72);
       color: #fde68a;
       outline: none;
+    }
+    @media (hover: hover) {
+      #pageGioHD .gh-limit-trigger:hover {
+        border-color: var(--gold-date);
+        background: rgba(9, 20, 38, 0.72);
+        color: #fde68a;
+      }
     }
     #pageGioHD .gh-dd-menu {
       position: absolute;
@@ -516,9 +530,11 @@
       box-shadow: none;
       transition: background 0.13s ease;
     }
-    #pageGioHD button.gh-dd-item:hover {
-      background: var(--gh-surface-2);
-      color: var(--gh-text);
+    @media (hover: hover) {
+      #pageGioHD button.gh-dd-item:hover {
+        background: var(--gh-surface-2);
+        color: var(--gh-text);
+      }
     }
     #pageGioHD button.gh-dd-item.is-selected {
       background: var(--gh-surface-3);
@@ -586,8 +602,10 @@
       place-items: center;
       transition: background 0.14s ease;
     }
-    #pageGioHD .step-btn:hover {
-      background: var(--line-strong);
+    @media (hover: hover) {
+      #pageGioHD .step-btn:hover {
+        background: var(--line-strong);
+      }
     }
     #pageGioHD .step-input-wrap {
       display: inline-flex;
@@ -638,10 +656,12 @@
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    #pageGioHD .btn-report:hover {
-      background: rgba(9, 20, 38, 0.72);
-      border-color: var(--gold-date);
-      color: #fde68a;
+    @media (hover: hover) {
+      #pageGioHD .btn-report:hover {
+        background: rgba(9, 20, 38, 0.72);
+        border-color: var(--gold-date);
+        color: #fde68a;
+      }
     }
     #pageGioHD .btn-report.is-open {
       background: rgba(245, 213, 101, 0.20);
@@ -670,26 +690,32 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       color: #f1f5f9;
     }
-    #pageGioHD .btn-copy-dark:hover {
-      background: rgba(245, 213, 101, 0.22);
-      border-color: rgba(245, 213, 101, 0.55);
-      color: var(--gold-date);
-    }
     #pageGioHD .btn-copy-solo {
       background: var(--gh-surface);
       border: 1px solid var(--line-strong);
       color: var(--gh-text-2);
     }
-    #pageGioHD .btn-copy-solo:hover {
-      background: var(--gh-surface-2);
-      color: var(--gh-text);
-      border-color: var(--vessel-color, var(--p08));
-    }
-    #pageGioHD .btn-copied,
-    #pageGioHD .btn-copied:hover {
+    #pageGioHD .btn-copied {
       background: #15803d;
       border-color: #15803d;
       color: #ffffff;
+    }
+    @media (hover: hover) {
+      #pageGioHD .btn-copy-dark:hover {
+        background: rgba(245, 213, 101, 0.22);
+        border-color: rgba(245, 213, 101, 0.55);
+        color: var(--gold-date);
+      }
+      #pageGioHD .btn-copy-solo:hover {
+        background: var(--gh-surface-2);
+        color: var(--gh-text);
+        border-color: var(--vessel-color, var(--p08));
+      }
+      #pageGioHD .btn-copied:hover {
+        background: #15803d;
+        border-color: #15803d;
+        color: #ffffff;
+      }
     }
 
     #pageGioHD .report-drawer-wrap {
@@ -797,13 +823,15 @@
       filter: none;
       transition: all 0.14s ease;
     }
-    #pageGioHD .util-btn:hover:not(:disabled),
-    #pageGioHD #btnTriggerSync:hover:not(:disabled),
-    #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
-      border-color: rgba(255, 255, 255, 0.36);
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.18);
-      filter: none;
+    @media (hover: hover) {
+      #pageGioHD .util-btn:hover:not(:disabled),
+      #pageGioHD #btnTriggerSync:hover:not(:disabled),
+      #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
+        border-color: rgba(255, 255, 255, 0.36);
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.18);
+        filter: none;
+      }
     }
     /* Nút Mở rộng / Thu gọn bảng Giờ HĐ Cano (kiểu pill viền xám chuẩn chung) */
     #pageGioHD #btnToggleGioHdRows {
@@ -826,21 +854,23 @@
       filter: none;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      color: #0f172a;
-      filter: none;
-    }
     html[data-theme="dark"] #pageGioHD #btnToggleGioHdRows {
       background: var(--surface-2, #132846);
       border-color: var(--border, #2d4c75);
       color: #cbd5e1;
     }
-    html[data-theme="dark"] #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
-      background: var(--surface-3, #183256);
-      border-color: var(--border, #2d4c75);
-      color: #f8fafc;
+    @media (hover: hover) {
+      #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+        filter: none;
+      }
+      html[data-theme="dark"] #pageGioHD #btnToggleGioHdRows:hover:not(:disabled) {
+        background: var(--surface-3, #183256);
+        border-color: var(--border, #2d4c75);
+        color: #f8fafc;
+      }
     }
     #pageGioHD #btnRefreshGioHd.is-done {
       background: #15803d;
@@ -1372,6 +1402,12 @@
         gap: 10px;
       }
     }
+    @media (max-width: 768px) {
+      #pageGioHD .step-input,
+      #pageGioHD #gioHdLimitInput {
+        font-size: 16px;
+      }
+    }
     @media (max-width: 720px) {
       #pageGioHD .control-deck {
         padding: 11px 12px;
@@ -1513,9 +1549,40 @@
 
     /* === PRINT MODE === */
     @media print {
-      #pageGioHD {
+      #pageGioHD,
+      html[data-theme="dark"] #pageGioHD {
+        --gh-surface: #ffffff;
+        --gh-surface-2: #f8fafc;
+        --gh-surface-3: #e2e8f0;
+        --line: #cbd5e1;
+        --line-strong: #94a3b8;
+        --gh-text: #000000;
+        --gh-text-2: #1e293b;
+        --gh-muted: #475569;
+        --zero: #64748b;
+        --p05-text: #504479;
+        --p07-text: #2a5f5a;
+        --p08-text: #234b7d;
+        --run: #059669;
+        --run-bg: #ecfdf5;
+        --run-border: #6ee7b7;
+        --alert: #dc2626;
+        --alert-bg: #fef2f2;
+        --alert-border: #fca5a5;
+        --idle: #475569;
+        --idle-bg: #f1f5f9;
+        --idle-border: #cbd5e1;
         background: #ffffff;
         color: #000000;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      #pageGioHD .card,
+      html[data-theme="dark"] #pageGioHD .card {
+        background: #ffffff;
+        color: #000000;
+        border: none;
+        box-shadow: none;
       }
       #pageGioHD .accordion,
       #pageGioHD #controlRegion,
@@ -1538,8 +1605,25 @@
       #pageGioHD .hp-title {
         color: #000000;
       }
-      #pageGioHD .v-item {
+      #pageGioHD .v-zone,
+      #pageGioHD .v-item-desc,
+      #pageGioHD .v-item-daily,
+      #pageGioHD .v-sum-sigma,
+      #pageGioHD .h-label span,
+      #pageGioHD .h-val-rem,
+      #pageGioHD .hp-meta,
+      #pageGioHD .hp-legend,
+      #pageGioHD .h-axis-scale {
+        color: #334155;
+      }
+      #pageGioHD .v-item,
+      html[data-theme="dark"] #pageGioHD .v-item {
         background: #ffffff;
         border-color: #999999;
+      }
+      #pageGioHD .v-item.is-over,
+      html[data-theme="dark"] #pageGioHD .v-item.is-over {
+        background: #fef2f2;
+        border-color: #fca5a5;
       }
     }
