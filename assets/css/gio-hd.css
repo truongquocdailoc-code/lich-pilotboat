@@ -338,10 +338,12 @@
       box-shadow: none;
       transition: all 0.14s ease;
     }
-    #pageGioHD button.day-pill:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.34);
-      color: #ffffff;
+    @media (hover: hover) {
+      #pageGioHD button.day-pill:hover:not(:disabled):not(.active) {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.34);
+        color: #ffffff;
+      }
     }
     #pageGioHD button.day-pill.is-weekend {
       border-color: rgba(251, 191, 36, 0.26);

@@ -65,14 +65,14 @@
       </div>
     <h2>🔐 ĐĂNG NHẬP HỆ THỐNG</h2>
       <p>Đội Tàu Pilotboat • Phiên làm việc lưu trong 12 giờ</p>
-    <form id="pilotLoginForm">
+    <form id="pilotLoginForm" novalidate>
       <div class="login-field">
         <label for="loginUser">Tên đăng nhập (ID)</label>
-        <input type="text" id="loginUser" placeholder="Nhập ID..." required autocomplete="username" />
+        <input type="text" id="loginUser" placeholder="Nhập ID..." autocomplete="username" enterkeyhint="next" />
       </div>
       <div class="login-field">
         <label for="loginPass">Mật khẩu</label>
-        <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." required autocomplete="current-password" />
+        <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" enterkeyhint="go" />
       </div>
       <button type="submit" id="btnLoginSubmit">Đăng nhập</button>
       <div id="loginErrorMsg">⛔ Sai tên đăng nhập hoặc mật khẩu! Vui lòng kiểm tra lại.</div>
@@ -861,7 +861,7 @@
     <div class="card">
       <div class="header-bar">
         <div>
-          <h2 style="margin: 0; font-size: 16px; color: var(--navy);">📊 Bảng Chi Tiết Giờ HĐ &amp; Lũy Kế (Σ) Từ Đầu Tháng</h2>
+          <h2 style="margin: 0; font-size: 16px; color: var(--navy); display: inline-flex; align-items: center; gap: 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-7"/><path d="M10 20V5"/><path d="M14 20v-9"/><path d="M18 20v-12"/></svg><span>Bảng Chi Tiết Giờ HĐ &amp; Lũy Kế (Σ) Từ Đầu Tháng</span></h2>
           <div class="lt-meta-sub">
             Dòng trên: Giờ chạy trong ngày (Tô màu: <span style="background:#e6f4ea;color:#137333;padding:1px 6px;border-radius:4px;">&lt;4h</span> <span style="background:#fef7e0;color:#7f6000;padding:1px 6px;border-radius:4px;">4h–8h</span> <span style="background:#fce8e6;color:#a50e0e;padding:1px 6px;border-radius:4px;">&gt;8h</span>) — Dòng dưới: Lũy kế <b>Σ</b> đến hết ngày đó.
           </div>

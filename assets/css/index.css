@@ -1019,9 +1019,6 @@
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
         gap: 8px;
       }
-      #loginGate {
-        padding: 16px 12px;
-      }
     }
 
     /* === LUCIAN UX/UI UPGRADES: BRUSH, KPI BARS, TOAST, SLIDE-TO-CONFIRM === */
@@ -2790,10 +2787,12 @@
       box-shadow: none;
       transition: all 0.14s ease;
     }
-    #ltViewLichTruc .lt-v4-dock button.day-pill:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.34);
-      color: #ffffff;
+    @media (hover: hover) {
+      #ltViewLichTruc .lt-v4-dock button.day-pill:hover:not(:disabled):not(.active) {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.34);
+        color: #ffffff;
+      }
     }
     #ltViewLichTruc .lt-v4-dock button.day-pill.is-weekend {
       border-color: rgba(251, 191, 36, 0.26);

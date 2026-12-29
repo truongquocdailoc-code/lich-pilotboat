@@ -126,6 +126,17 @@
     var u = userEl ? userEl.value.trim() : "";
     var p = passEl ? passEl.value : "";
 
+    if (!u) {
+      if (errEl) errEl.style.display = "none";
+      if (userEl) userEl.focus();
+      return;
+    }
+    if (!p) {
+      if (errEl) errEl.style.display = "none";
+      if (passEl) passEl.focus();
+      return;
+    }
+
     if (Object.prototype.hasOwnProperty.call(ALLOWED_USERS, u) && ALLOWED_USERS[u] === p) {
       if (errEl) errEl.style.display = "none";
       unlockPilotApp(u, null);

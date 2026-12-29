@@ -49,14 +49,14 @@
       </div>
       <h2>🔐 ĐĂNG NHẬP HỆ THỐNG</h2>
       <p>Đội Tàu Pilotboat • Phiên làm việc lưu trong 12 giờ</p>
-      <form onsubmit="handlePilotLogin(event)">
+      <form onsubmit="handlePilotLogin(event)" novalidate>
         <div class="login-field">
           <label for="loginUser">Tài khoản (ID)</label>
-          <input type="text" id="loginUser" placeholder="Nhập ID..." autocomplete="username" required />
+          <input type="text" id="loginUser" placeholder="Nhập ID..." autocomplete="username" enterkeyhint="next" />
         </div>
         <div class="login-field">
           <label for="loginPass">Mật khẩu</label>
-          <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" required />
+          <input type="password" id="loginPass" placeholder="Nhập mật khẩu..." autocomplete="current-password" enterkeyhint="go" />
         </div>
         <button type="submit" class="login-btn">Đăng nhập</button>
         <div class="login-err" id="loginErr">⚠️ Sai tài khoản hoặc mật khẩu!</div>

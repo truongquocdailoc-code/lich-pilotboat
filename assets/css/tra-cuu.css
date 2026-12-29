@@ -1074,7 +1074,6 @@ html[data-theme="dark"] tbody tr.group-hover td {
         width: 100%;
         justify-content: space-between;
       }
-      #loginGate { align-items: flex-start; padding-top: 28px; }
     }
 
     /* === LUCIAN UX/UI UPGRADES: AI PROMPT CHIPS, THINKING STEPS, EMPTY STATE === */
