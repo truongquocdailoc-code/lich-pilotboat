@@ -83,7 +83,7 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    button:where(:hover:not(:disabled):not(.active):not(.brush-btn):not(.menu-tab-btn):not(.res-btn):not(.confirm-btn):not(.lt-subtab-btn):not(.exec-toggle-btn)) {
+    button:where(:hover:not(:disabled):not(.active):not(.brush-btn):not(.menu-tab-btn):not(.res-btn):not(.confirm-btn):not(.lt-subtab-btn):not(.exec-toggle-btn):not(.xl-help-btn):not(#btnToggleLtCols):not(#btnPrintLt)) {
       background: var(--primary-hover);
     }
 
@@ -1586,9 +1586,10 @@
       color: var(--soft-active-fg);
       border-color: var(--soft-active-border);
     }
-    /* Nút Mở rộng / Thu gọn bảng Lịch trực (kiểu pill viền xám chuẩn chung) */
+    /* Nút Mở rộng / Thu gọn & In / Lưu PDF bảng Lịch trực (kiểu pill viền xám chuẩn chung) */
     #ltViewLichTruc button#btnToggleLtCols,
-    #ltViewLichTruc button#btnToggleLtCols.active {
+    #ltViewLichTruc button#btnToggleLtCols.active,
+    #ltViewLichTruc button#btnPrintLt {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1604,10 +1605,13 @@
       white-space: nowrap;
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    #ltViewLichTruc button#btnToggleLtCols:hover {
-      background: #f1f5f9;
-      border-color: #94a3b8;
-      color: #0f172a;
+    @media (hover: hover) {
+      #ltViewLichTruc button#btnToggleLtCols:hover,
+      #ltViewLichTruc button#btnPrintLt:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
     }
     #ltViewLichTruc button#btnToggleLtCols .toggle-chevron {
       width: 14px;
@@ -1624,7 +1628,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 10px;
       margin-bottom: 8px;
     }
@@ -1718,15 +1722,19 @@
       border-color: var(--soft-active-border);
     }
     html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols,
-    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols.active {
+    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols.active,
+    html[data-theme="dark"] #ltViewLichTruc button#btnPrintLt {
       background: var(--surface-2, #132846);
       border-color: var(--border, #2d4c75);
       color: #cbd5e1;
     }
-    html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols:hover {
-      background: var(--surface-3, #183256);
-      border-color: var(--border, #2d4c75);
-      color: #f8fafc;
+    @media (hover: hover) {
+      html[data-theme="dark"] #ltViewLichTruc button#btnToggleLtCols:hover,
+      html[data-theme="dark"] #ltViewLichTruc button#btnPrintLt:hover {
+        background: var(--surface-3, #183256);
+        border-color: var(--border, #2d4c75);
+        color: #f8fafc;
+      }
     }
     html[data-theme="dark"] #ltTableContainer th.day-head.lt-col-today-head {
       background: #1e3a8a;
@@ -3285,71 +3293,7 @@
       color: var(--xl-gold);
     }
 
-    /* Popover hướng dẫn ? */
-    #ltViewXepLich .xl-help-wrap {
-      position: relative;
-      display: inline-flex;
-    }
-    #ltViewXepLich button.xl-help-btn {
-      width: 29px;
-      height: 29px;
-      padding: 0;
-      border-radius: 50%;
-      border: 1.5px solid var(--xl-line-strong);
-      background: var(--xl-surface);
-      color: var(--xl-navy-700);
-      font-size: 13px;
-      font-weight: 900;
-      justify-content: center;
-    }
-    html[data-theme="dark"] #ltViewXepLich button.xl-help-btn {
-      color: var(--xl-gold);
-    }
-    #ltViewXepLich button.xl-help-btn:hover {
-      border-color: var(--xl-accent);
-      background: var(--xl-accent-soft);
-      color: #b45309;
-    }
-    html[data-theme="dark"] #ltViewXepLich button.xl-help-btn:hover {
-      color: var(--xl-gold);
-    }
-    #ltViewXepLich .xl-help-popover {
-      position: absolute;
-      right: 0;
-      top: calc(100% + 8px);
-      width: 340px;
-      max-width: 86vw;
-      background: var(--xl-surface);
-      border: 1px solid var(--xl-line-strong);
-      border-top: 3px solid var(--xl-accent);
-      border-radius: 10px;
-      padding: 12px 14px;
-      box-shadow: var(--xl-shadow-lg);
-      z-index: 95;
-      font-size: 12px;
-      line-height: 1.48;
-      color: var(--xl-text-2);
-      display: none;
-    }
-    #ltViewXepLich .xl-help-popover.open {
-      display: block;
-    }
-    #ltViewXepLich .xl-help-popover h4 {
-      margin: 0 0 6px;
-      font-size: 12.6px;
-      font-weight: 800;
-      color: var(--xl-text);
-    }
-    #ltViewXepLich .xl-help-popover p {
-      margin: 0;
-    }
-    #ltViewXepLich .xl-help-popover ul {
-      margin: 7px 0 0;
-      padding-left: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    /* Popover hướng dẫn ? (đã đồng bộ dùng chung tại assets/css/common.css) */
 
     /* Thân bảng sườn cứng: khóa cứng nền sáng + màu chuẩn cả ở Dark Mode */
     #ltViewXepLich .xl-skeleton-body.collapsed {
@@ -3524,10 +3468,6 @@
       }
       #ltViewXepLich .xl-st-arrow {
         display: none;
-      }
-      #ltViewXepLich .xl-help-popover {
-        right: -6px;
-        width: 300px;
       }
     }
 

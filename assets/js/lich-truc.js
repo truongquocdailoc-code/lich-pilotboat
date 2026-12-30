@@ -57,6 +57,7 @@
     }
 
     function switchLichTrucSubtab(mode) {
+      if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
       var isEdit = mode === "edit";
       if (
         isEdit &&
@@ -389,6 +390,7 @@
       if (!dd) return;
       var willOpen = !dd.classList.contains("open");
       if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
+      if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
       dd.classList.toggle("open", willOpen);
       if (trig) trig.setAttribute("aria-expanded", willOpen ? "true" : "false");
     }

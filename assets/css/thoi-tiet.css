@@ -514,19 +514,6 @@ html[data-theme="dark"] #pageThoiTiet button.tt-layer-btn.active {
   display: block;
 }
 
-/* Ghi chú nhỏ dưới lưới */
-#pageThoiTiet .tt-footnote {
-  margin: 0;
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--tt-muted);
-}
-
-#pageThoiTiet .tt-footnote b {
-  color: var(--tt-text-2);
-}
-
 /* === RESPONSIVE === */
 @media (max-width: 1180px) {
   #pageThoiTiet .tt-dual-grid {
@@ -553,6 +540,10 @@ html[data-theme="dark"] #pageThoiTiet button.tt-layer-btn.active {
     min-width: 0;
     font-size: 11.5px;
     padding: 0 10px;
+  }
+
+  #pageThoiTiet .tt-dock-actions .xl-help-wrap {
+    flex: 0 0 auto;
   }
 
   #pageThoiTiet button.tt-station-btn {

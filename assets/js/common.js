@@ -332,8 +332,7 @@
 
     if (document.querySelector("#pageGioHD .gh-dd.open")) return true;
 
-    var helpPop = document.getElementById("xlHelpPopover");
-    if (helpPop && helpPop.classList.contains("open")) return true;
+    if (hasOpenPilotHelpPopover()) return true;
 
     var quickPop = document.getElementById("quickShiftPopover");
     if (quickPop && quickPop.style.display === "block") return true;
@@ -361,6 +360,76 @@
     }
   }
 
+  /* === 3B. POPOVER HƯỚNG DẪN "?" DÙNG CHUNG === */
+  function positionPilotHelpPopover(pop) {
+    if (!pop) return;
+    pop.style.transform = "";
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    if (!vw) return;
+    var rect = pop.getBoundingClientRect();
+    var margin = 12;
+    var shiftX = 0;
+    if (rect.left < margin) {
+      shiftX = margin - rect.left;
+    } else if (rect.right > vw - margin) {
+      shiftX = (vw - margin) - rect.right;
+    }
+    if (shiftX) {
+      pop.style.transform = "translateX(" + Math.round(shiftX) + "px)";
+    }
+  }
+
+  function closeAllPilotHelpPopovers(exceptPopoverId) {
+    document.querySelectorAll(".xl-help-popover.open").forEach(function (pop) {
+      if (exceptPopoverId && pop.id === exceptPopoverId) return;
+      pop.classList.remove("open");
+      pop.style.transform = "";
+      var wrap = pop.closest(".xl-help-wrap");
+      var btn = wrap && wrap.querySelector("button.xl-help-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+  }
+
+  function hasOpenPilotHelpPopover() {
+    return Boolean(document.querySelector(".xl-help-popover.open"));
+  }
+
+  function initPilotHelpPopovers() {
+    if (document.documentElement.dataset.pilotHelpBound) return;
+    document.documentElement.dataset.pilotHelpBound = "1";
+
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      var btn = target && target.closest ? target.closest("button.xl-help-btn") : null;
+      if (btn) {
+        e.stopPropagation();
+        var wrap = btn.closest(".xl-help-wrap");
+        var pop = wrap && wrap.querySelector(".xl-help-popover");
+        if (!pop) return;
+        var willOpen = !pop.classList.contains("open");
+        closeAllPilotHelpPopovers();
+        if (willOpen) {
+          if (typeof global.closeXlMonthYearMenu === "function") global.closeXlMonthYearMenu();
+          if (typeof global.closeLtMonthMenu === "function") global.closeLtMonthMenu();
+          if (typeof global.closeAllPillDropdowns === "function") global.closeAllPillDropdowns();
+          if (typeof global.closeAllGioHdDropdowns === "function") global.closeAllGioHdDropdowns();
+          if (typeof global.closeQuickShiftPopover === "function") global.closeQuickShiftPopover();
+          pop.classList.add("open");
+          btn.setAttribute("aria-expanded", "true");
+          positionPilotHelpPopover(pop);
+        }
+        return;
+      }
+      if (!target || !target.closest || !target.closest(".xl-help-wrap")) {
+        closeAllPilotHelpPopovers();
+      }
+    });
+
+    window.addEventListener("resize", function () {
+      document.querySelectorAll(".xl-help-popover.open").forEach(positionPilotHelpPopover);
+    }, { passive: true });
+  }
+
   /* === 4. ĐĂNG KÝ SERVICE WORKER === */
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
@@ -374,9 +443,11 @@
     document.addEventListener("DOMContentLoaded", function () {
       initPilotTheme();
       initPilotFocusMode();
+      initPilotHelpPopovers();
     }, { once: true });
   } else {
     initPilotFocusMode();
+    initPilotHelpPopovers();
   }
 
   global.ALLOWED_USERS = ALLOWED_USERS;
@@ -388,6 +459,9 @@
   global.togglePilotTheme = togglePilotTheme;
   global.setPilotFocusMode = setPilotFocusMode;
   global.togglePilotFocusMode = togglePilotFocusMode;
+  global.closeAllPilotHelpPopovers = closeAllPilotHelpPopovers;
+  global.hasOpenPilotHelpPopover = hasOpenPilotHelpPopover;
+  global.positionPilotHelpPopover = positionPilotHelpPopover;
   global.getPilotAuthSession = getPilotAuthSession;
   global.getCurrentPilotUser = getCurrentPilotUser;
   global.isPilotGuest = isPilotGuest;

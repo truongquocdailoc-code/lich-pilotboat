@@ -3,6 +3,7 @@
     const ACTIVE_PAGE_KEY = "pilotboat_active_page_v1";
 
     function switchMainPage(pageId) {
+      if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
       if (
         pageId === "pageGioHD" &&
         typeof canAccessPilotFeature === "function" &&
@@ -61,6 +62,7 @@ function togglePillDropdown(dropdownId, e) {
   if (!target) return;
   var willOpen = !target.classList.contains("open");
   closeAllPillDropdowns();
+  if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
   if (willOpen) {
     target.classList.add("open");
     var menu = target.querySelector(".pill-menu");
@@ -124,10 +126,15 @@ document.addEventListener("keydown", function (e) {
   }
 
   var closedPopoverOrDropdown = false;
-  var helpPopEl = document.getElementById("xlHelpPopover");
-  if (helpPopEl && helpPopEl.classList.contains("open")) {
-    closeXlHelpPopover();
+  if (typeof hasOpenPilotHelpPopover === "function" && hasOpenPilotHelpPopover()) {
+    closeAllPilotHelpPopovers();
     closedPopoverOrDropdown = true;
+  } else {
+    var helpPopEl = document.getElementById("xlHelpPopover");
+    if (helpPopEl && helpPopEl.classList.contains("open")) {
+      closeXlHelpPopover();
+      closedPopoverOrDropdown = true;
+    }
   }
   var monthWrap = document.getElementById("xlMonthYearWrap");
   if (monthWrap && monthWrap.classList.contains("open")) {
@@ -1819,6 +1826,7 @@ function setButtonState(btn, state, text) {
     }
 
     function openQuickShiftPopover(cellEl, rIdx, day) {
+      if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
       var name = CREW_ORDER[rIdx];
       activeEditTarget = { rIdx: rIdx, day: day, name: name };
       var shortName = name.split(" ").slice(-2).join(" ");
@@ -2502,6 +2510,10 @@ function setButtonState(btn, state, text) {
     }
 
     function closeXlHelpPopover() {
+      if (typeof closeAllPilotHelpPopovers === "function") {
+        closeAllPilotHelpPopovers();
+        return;
+      }
       var pop = document.getElementById("xlHelpPopover");
       var btn = document.getElementById("btnScHelp");
       if (pop) pop.classList.remove("open");
@@ -2566,18 +2578,6 @@ function setButtonState(btn, state, text) {
         });
       }
 
-      var btnHelp = document.getElementById("btnScHelp");
-      var helpPop = document.getElementById("xlHelpPopover");
-      if (btnHelp && helpPop) {
-        btnHelp.addEventListener("click", function(e) {
-          e.stopPropagation();
-          closeXlMonthYearMenu();
-          var willOpen = !helpPop.classList.contains("open");
-          helpPop.classList.toggle("open", willOpen);
-          btnHelp.setAttribute("aria-expanded", willOpen ? "true" : "false");
-        });
-      }
-
       var btnScrollReport = document.getElementById("btnScrollToReport");
       if (btnScrollReport) {
         btnScrollReport.addEventListener("click", function() {
@@ -2590,7 +2590,6 @@ function setButtonState(btn, state, text) {
 
       document.addEventListener("click", function(e) {
         if (!e.target.closest || !e.target.closest("#xlMonthYearWrap")) closeXlMonthYearMenu();
-        if (!e.target.closest || !e.target.closest("#xlHelpWrap")) closeXlHelpPopover();
       });
 
       renderXlMonthYearGrid();

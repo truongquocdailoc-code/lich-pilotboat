@@ -1555,10 +1555,121 @@ html[data-theme="dark"] .pilot-access-toast {
   }
 }
 
+/* === NÚT "?" & KHUNG POPOVER HƯỚNG DẪN DÙNG CHUNG (CHUẨN BẢNG SƯỜN CỨNG) === */
+.xl-help-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+button.xl-help-btn {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #c3d1e2;
+  background: #ffffff;
+  color: #294574;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+html[data-theme="dark"] button.xl-help-btn {
+  border-color: #2d4c75;
+  background: #0f1f36;
+  color: #fcd34d;
+}
+
+@media (hover: hover) {
+  button.xl-help-btn:hover {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+  }
+
+  html[data-theme="dark"] button.xl-help-btn:hover {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.14);
+    color: #fcd34d;
+  }
+}
+
+.xl-help-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border: 1px solid #c3d1e2;
+  border-top: 3px solid #f59e0b;
+  border-radius: 10px;
+  padding: 12px 14px;
+  box-shadow: 0 18px 42px rgba(8, 19, 36, 0.24);
+  z-index: 120;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.48;
+  text-align: left;
+  white-space: normal;
+  color: #334155;
+  display: none;
+}
+
+html[data-theme="dark"] .xl-help-popover {
+  background: #0f1f36;
+  border-color: #2d4c75;
+  border-top-color: #f59e0b;
+  color: #cbd5e1;
+}
+
+.xl-help-popover.open {
+  display: block;
+}
+
+.xl-help-popover h4 {
+  margin: 0 0 6px;
+  font-size: 12.6px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+html[data-theme="dark"] .xl-help-popover h4 {
+  color: #e8eef6;
+}
+
+.xl-help-popover p {
+  margin: 0;
+}
+
+.xl-help-popover ul {
+  margin: 7px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 760px) {
+  .xl-help-popover {
+    width: min(300px, calc(100vw - 24px));
+  }
+}
+
 @media print {
   #btnFocusToggle,
   #btnScrollTop,
-  .pilot-access-toast {
+  .pilot-access-toast,
+  .xl-help-wrap,
+  .xl-help-popover {
     display: none !important;
   }
 }

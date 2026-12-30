@@ -404,18 +404,25 @@
         <!-- TẦNG 3 & TẦNG 4: BẢNG LỊCH TRỰC THÁNG + CHÚ THÍCH & BÁO CÁO ĐỊNH BIÊN -->
         <div class="card">
           <div class="lt-banner-bar no-print">
-            <div class="lt-meta-sub" style="margin:0;">
-              💡 Bấm vào <strong>tên thuyền viên</strong> để làm nổi bật riêng dòng đó • Bấm <strong>số ngày</strong> trên đầu cột để xem chi tiết ở Tầng 2.
-            </div>
             <div class="toolbar">
               <button type="button" id="btnToggleLtCols" class="lt-btn-soft" aria-expanded="false" onclick="toggleLtStatCols()">
                 <span id="btnToggleLtColsLabel">Hiện đủ bảng lịch trực</span>
                 <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
-              <button type="button" class="lt-btn-soft" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
+              <button type="button" id="btnPrintLt" class="lt-btn-soft" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                 <span>In / Lưu PDF</span>
               </button>
+              <div class="xl-help-wrap" id="ltHelpWrap">
+                <button type="button" class="xl-help-btn" id="btnLtHelp" aria-expanded="false" aria-controls="ltHelpPopover" title="Mẹo xem nhanh bảng lịch trực">?</button>
+                <div class="xl-help-popover" id="ltHelpPopover" role="dialog" aria-label="Hướng dẫn thao tác bảng Lịch trực">
+                  <h4>Mẹo xem nhanh bảng Lịch trực</h4>
+                  <ul>
+                    <li>Bấm vào <b>tên thuyền viên</b> để làm nổi bật riêng dòng đó.</li>
+                    <li>Bấm <b>số ngày</b> trên đầu cột để xem chi tiết phân công ở Tầng 2.</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -617,6 +624,13 @@
               </svg>
               <span>Tải file Excel (.xlsx)</span>
             </button>
+            <div class="xl-help-wrap" id="xlResHelpWrap">
+              <button type="button" class="xl-help-btn" id="btnResHelp" aria-expanded="false" aria-controls="xlResHelpPopover" title="Mẹo sửa ca trực tiếp trên Bảng Kết Quả">?</button>
+              <div class="xl-help-popover" id="xlResHelpPopover" role="dialog" aria-label="Hướng dẫn sửa ca trực tiếp">
+                <h4>Sửa ca trực tiếp (Đổi ca nóng)</h4>
+                <p>Bấm vào bất kỳ <b>ô ngày nào</b> trên bảng kết quả để đổi nhanh mã ca; hệ thống tự động tính lại tổng công và kiểm tra chéo định biên an toàn ngay lập tức.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -639,10 +653,6 @@
         <div class="table-wrap result-table-wrap">
           <div id="tableContainer"></div>
         </div>
-
-        <p class="hint no-print" style="margin-top: 6px;">
-          ✏️ <strong>Sửa ca trực tiếp:</strong> Bấm vào bất kỳ ô ngày nào trên bảng kết quả phía trên để đổi nhanh mã ca; hệ thống tự động tính lại tổng công và kiểm tra chéo định biên an toàn ngay lập tức.
-        </p>
 
         <div class="legend no-print">
           <strong>Chú thích ký hiệu:</strong>
@@ -1039,6 +1049,17 @@
           <button type="button" id="ttBtnUnitToggle" class="tt-dock-btn">Đơn vị: kt</button>
           <a id="ttBtnAisVishipel" class="tt-dock-btn tt-btn-glass" href="https://quanlytau.ais.vishipel.vn/default.html" target="_blank" rel="noopener">Mở AIS Vishipel ↗</a>
           <a id="ttBtnWindyPremium" class="tt-dock-btn tt-btn-premium" href="https://www.windy.com/?wind,12.250,109.320,9" target="_blank" rel="noopener">Mở Windy Premium ↗</a>
+          <div class="xl-help-wrap" id="ttHelpWrap">
+            <button type="button" class="xl-help-btn" id="btnTtHelp" aria-expanded="false" aria-controls="ttHelpPopover" title="Lưu ý bản đồ Windy & mẹo thao tác">?</button>
+            <div class="xl-help-popover" id="ttHelpPopover" role="dialog" aria-label="Lưu ý bản đồ Windy và mẹo thao tác">
+              <h4>Lưu ý bản đồ Windy &amp; Mẹo thao tác</h4>
+              <p>Dữ liệu bản đồ nhúng là bản công khai của <b>Windy</b> (cần kết nối mạng internet).</p>
+              <ul>
+                <li>Kéo thả bản đồ, bấm chọn điểm đo và bấm <b>Play</b> để xem dự báo theo giờ.</li>
+                <li>Bấm <b>Mở Windy Premium ↗</b> để dùng các tính năng nâng cao của tài khoản Premium.</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1103,10 +1124,6 @@
         </div>
       </article>
     </section>
-
-    <p class="tt-footnote no-print">
-      Lưu ý: Dữ liệu bản đồ nhúng là bản công khai của Windy (cần kết nối mạng internet). Kéo thả bản đồ, chọn điểm đo, bấm Play dự báo hoặc bấm <b>Mở Windy Premium ↗</b> để dùng các tính năng nâng cao của tài khoản Premium.
-    </p>
   </div>
  </div>
   <button type="button" id="btnFocusToggle" class="no-print" onclick="togglePilotFocusMode()" aria-pressed="false" title="Chế độ Focus" aria-label="Chế độ Focus">
