@@ -31,11 +31,31 @@
       boatVelX: 0,
       boatFacing: 1,
       shipX: 720,
+      shipInit: false,
       rafId: 0,
       lastTs: 0,
       lastSceneW: 0,
-      lastSceneH: 0
+      lastSceneH: 0,
+      lastTheme: ""
     };
+
+    function isLtDarkTheme() {
+      return document.documentElement.getAttribute("data-theme") === "dark";
+    }
+
+    function getLtSunPos(W, H) {
+      var sunX;
+      var sunY = 24;
+      if (W > 900) {
+        var minX = Math.round(W * 0.56);
+        var maxX = Math.max(minX, W - 365);
+        sunX = Math.max(minX, Math.min(maxX, Math.round(W * 0.65)));
+      } else {
+        sunX = Math.round(Math.min(W - 44, Math.max(W * 0.72, W * 0.5 + 80)));
+        sunY = 22;
+      }
+      return { x: sunX, y: sunY };
+    }
 
     function isLtReducedMotion() {
       return Boolean(ltReducedMotionMQ && ltReducedMotionMQ.matches);
@@ -144,68 +164,176 @@
       return d + " L" + (totalW + 320) + "," + bottomY + " L0," + bottomY + " Z";
     }
 
+    function buildLtDayCloudPath() {
+      return "M-24,4 C-28,4 -30,0 -27,-3 C-25,-6 -20,-6 -18,-5 C-15,-11 -6,-13 1,-9 C5,-12 13,-11 16,-6 C21,-6 25,-3 25,1 C25,4 22,4 19,4 Z";
+    }
+
     function buildLtStaticScene(W, H) {
       var svg = document.getElementById("ltSceneSvg");
       if (!svg) return;
       svg.setAttribute("viewBox", "0 0 " + W + " " + H);
 
+      var isDark = isLtDarkTheme();
       var cx = W * 0.5;
       var lampY = Math.max(44, H - 54);
+      var sun = getLtSunPos(W, H);
 
-      // 1. Sao trời & Vầng Trăng Khuyết đặt tại vùng trời thoáng bên phải tiêu đề (né cụm 3 nút phải)
-      var moonX = Math.max(cx + 140, Math.min(W - 380, Math.round(W * 0.65)));
-      var moonY = 23;
-      var showMoon = W >= 760;
-
-      var skyHtml =
-        '<circle class="star-twinkle" cx="' + (W * 0.26).toFixed(0) + '" cy="18" r="1.2" fill="#e2e8f0"/>' +
-        '<circle class="star-twinkle" cx="' + (W * 0.34).toFixed(0) + '" cy="12" r="1" fill="#fde68a"/>' +
-        '<circle class="star-twinkle" cx="' + (W * 0.41).toFixed(0) + '" cy="24" r="0.9" fill="#ffffff"/>' +
-        '<circle class="star-twinkle" cx="' + (W * 0.59).toFixed(0) + '" cy="15" r="1.1" fill="#7dd3fc"/>' +
-        '<circle class="star-twinkle" cx="' + (W * 0.72).toFixed(0) + '" cy="28" r="1" fill="#e2e8f0"/>';
-
-      if (showMoon) {
-        skyHtml +=
-          '<g id="ltMoonGroup">' +
-            '<circle cx="' + moonX + '" cy="' + moonY + '" r="22" fill="url(#ltMoonHalo)"/>' +
-            '<path transform="translate(' + moonX + ',' + moonY + ')" d="M8.27,6.47 A10.5,10.5 0 1,1 -0.21,-10.5 A9.5,9.5 0 0,0 8.27,6.47 Z" fill="#fef08a"/>' +
-            '<g class="moon-shimmer">' +
-              '<rect x="' + (moonX - 14) + '" y="' + (H - 22) + '" width="28" height="2" rx="1" fill="#fef08a"/>' +
-              '<rect x="' + (moonX - 10) + '" y="' + (H - 15) + '" width="20" height="1.8" rx="1" fill="#fde047"/>' +
-              '<rect x="' + (moonX - 6) + '" y="' + (H - 9) + '" width="12" height="1.5" rx="1" fill="#fde047"/>' +
-            '</g>' +
-          '</g>';
-      }
       var skyEl = document.getElementById("ltLayerSky");
-      if (skyEl) skyEl.innerHTML = skyHtml;
+      var sunEl = document.getElementById("ltLayerSun");
 
-      // 2. Tháp Hải đăng ở giữa
+      if (isDark) {
+        // 1. BAN ĐÊM: Sao trời & Vầng Trăng Khuyết + 3 vệt phản chiếu mặt nước
+        var moonX = Math.max(cx + 140, Math.min(W - 380, Math.round(W * 0.65)));
+        var moonY = 23;
+        var showMoon = W >= 760;
+
+        var nightSkyHtml =
+          '<circle class="star-twinkle" cx="' + (W * 0.26).toFixed(0) + '" cy="18" r="1.2" fill="#e2e8f0"/>' +
+          '<circle class="star-twinkle" cx="' + (W * 0.34).toFixed(0) + '" cy="12" r="1" fill="#fde68a"/>' +
+          '<circle class="star-twinkle" cx="' + (W * 0.41).toFixed(0) + '" cy="24" r="0.9" fill="#ffffff"/>' +
+          '<circle class="star-twinkle" cx="' + (W * 0.59).toFixed(0) + '" cy="15" r="1.1" fill="#7dd3fc"/>' +
+          '<circle class="star-twinkle" cx="' + (W * 0.72).toFixed(0) + '" cy="28" r="1" fill="#e2e8f0"/>';
+
+        if (showMoon) {
+          nightSkyHtml +=
+            '<g id="ltMoonGroup">' +
+              '<circle cx="' + moonX + '" cy="' + moonY + '" r="22" fill="url(#ltMoonHalo)"/>' +
+              '<path transform="translate(' + moonX + ',' + moonY + ')" d="M8.27,6.47 A10.5,10.5 0 1,1 -0.21,-10.5 A9.5,9.5 0 0,0 8.27,6.47 Z" fill="#fef08a"/>' +
+              '<g class="moon-shimmer">' +
+                '<rect x="' + (moonX - 14) + '" y="' + (H - 22) + '" width="28" height="2" rx="1" fill="#fef08a"/>' +
+                '<rect x="' + (moonX - 10) + '" y="' + (H - 15) + '" width="20" height="1.8" rx="1" fill="#fde047"/>' +
+                '<rect x="' + (moonX - 6) + '" y="' + (H - 9) + '" width="12" height="1.5" rx="1" fill="#fde047"/>' +
+              '</g>' +
+            '</g>';
+        }
+        if (skyEl) skyEl.innerHTML = nightSkyHtml;
+        if (sunEl) sunEl.innerHTML = "";
+      } else {
+        // 1. BAN NGÀY: Mây trắng trôi 2 lớp + 2-3 cánh hải âu vỗ cánh + Mặt Trời vòng tia xoay chậm
+        var cloudD = buildLtDayCloudPath();
+        var cy1 = Math.max(32, H - 62);
+        var cy2 = Math.max(46, H - 48);
+        var cloudA = '<g class="cloud-drift-a">';
+        for (var x1 = -60; x1 < W + 420; x1 += 420) {
+          cloudA +=
+            '<path transform="translate(' + (x1 + 52) + ',' + cy1 + ') scale(0.95)" d="' + cloudD + '" fill="#ffffff" opacity="0.34"/>' +
+            '<path transform="translate(' + (x1 + 258) + ',' + (cy1 - 4) + ') scale(0.76)" d="' + cloudD + '" fill="#e0f2fe" opacity="0.30"/>';
+        }
+        cloudA += "</g>";
+
+        var cloudB = '<g class="cloud-drift-b">';
+        for (var x2 = -40; x2 < W + 340; x2 += 340) {
+          cloudB +=
+            '<path transform="translate(' + (x2 + 105) + ',' + cy2 + ') scale(0.88)" d="' + cloudD + '" fill="#ffffff" opacity="0.52"/>' +
+            '<path transform="translate(' + (x2 + 270) + ',' + (cy2 + 3) + ') scale(0.66)" d="' + cloudD + '" fill="#f0f9ff" opacity="0.44"/>';
+        }
+        cloudB += "</g>";
+
+        var makeGull = function (gx, gy, sc, delay) {
+          return (
+            '<g transform="translate(' + gx + ',' + gy + ') scale(' + sc + ')">' +
+              '<g class="gull-glide" style="animation-delay:' + delay + 's">' +
+                '<path class="gull-flap" style="animation-delay:' + delay + 's" d="M-8,-1.5 Q-4,-5.5 0,0 Q4,-5.5 8,-1.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              "</g>" +
+            "</g>"
+          );
+        };
+        var gullsHtml =
+          makeGull(Math.round(W * 0.28), Math.max(30, H - 66), 0.92, 0) +
+          makeGull(Math.round(W * 0.34), Math.max(40, H - 56), 0.72, -0.75);
+        if (W >= 680) {
+          var g3x = Math.max(Math.round(cx + 52), sun.x - 54);
+          gullsHtml += makeGull(g3x, Math.max(35, H - 61), 0.80, -1.45);
+        }
+
+        if (skyEl) skyEl.innerHTML = cloudA + cloudB + gullsHtml;
+
+        // Mặt Trời với vòng tia xoay chậm đặt ở khoảng thoáng giữa-phải
+        var raysHtml = "";
+        for (var i = 0; i < 12; i++) {
+          var ang = (i * 30) * Math.PI / 180;
+          var rIn = 12.2;
+          var rOut = (i % 2 === 0) ? 21.0 : 17.0;
+          var rx1 = (Math.cos(ang) * rIn).toFixed(1);
+          var ry1 = (Math.sin(ang) * rIn).toFixed(1);
+          var rx2 = (Math.cos(ang) * rOut).toFixed(1);
+          var ry2 = (Math.sin(ang) * rOut).toFixed(1);
+          raysHtml +=
+            '<line x1="' + rx1 + '" y1="' + ry1 + '" x2="' + rx2 + '" y2="' + ry2 + '" stroke="' +
+            (i % 2 === 0 ? "#fef08a" : "#ffffff") + '" stroke-width="' + (i % 2 === 0 ? "1.6" : "1.15") +
+            '" stroke-linecap="round" opacity="' + (i % 2 === 0 ? "0.86" : "0.72") + '"/>';
+        }
+        if (sunEl) {
+          sunEl.innerHTML =
+            '<g id="ltSunGroup">' +
+              '<circle cx="' + sun.x + '" cy="' + sun.y + '" r="28" fill="url(#ltSunHalo)"/>' +
+              '<g transform="translate(' + sun.x + ',' + sun.y + ')">' +
+                '<g class="sun-rays-spin">' + raysHtml + "</g>" +
+              "</g>" +
+              '<circle cx="' + sun.x + '" cy="' + sun.y + '" r="10.2" fill="url(#ltSunDisc)"/>' +
+              '<circle cx="' + (sun.x - 2.3).toFixed(1) + '" cy="' + (sun.y - 2.3).toFixed(1) + '" r="4.0" fill="#ffffff" opacity="0.55"/>' +
+            "</g>";
+        }
+      }
+
+      // 2. Tháp Hải đăng ở giữa (Đêm: đèn vàng ấm / Ngày: vật tiêu sơn sọc Đỏ - Trắng, tắt đèn)
       var lhBody = document.getElementById("ltLhBody");
       var lhStripe = document.getElementById("ltLhStripe");
+      var lhStripeDay1 = document.getElementById("ltLhStripeDay1");
+      var lhStripeDay2 = document.getElementById("ltLhStripeDay2");
+      var lhGallery = document.getElementById("ltLhGallery");
       var lhGlass = document.getElementById("ltLhGlass");
       var lhRoof = document.getElementById("ltLhRoof");
       var lhHalo = document.getElementById("ltLhHalo");
       var lhBulb = document.getElementById("ltLhBulb");
+      var yTop = lampY + 4;
+      var yBot = H - 12;
+      var lhBandPath = function (t1, t2) {
+        var by1 = yTop + (yBot - yTop) * t1;
+        var by2 = yTop + (yBot - yTop) * t2;
+        var bw1 = 3.2 + (6.5 - 3.2) * t1;
+        var bw2 = 3.2 + (6.5 - 3.2) * t2;
+        return (
+          "M" + (cx - bw1).toFixed(2) + "," + by1.toFixed(2) +
+          " L" + (cx + bw1).toFixed(2) + "," + by1.toFixed(2) +
+          " L" + (cx + bw2).toFixed(2) + "," + by2.toFixed(2) +
+          " L" + (cx - bw2).toFixed(2) + "," + by2.toFixed(2) + " Z"
+        );
+      };
+
       if (lhBody) {
         lhBody.setAttribute(
           "d",
-          "M" + (cx - 6.5) + "," + (H - 12) + " L" + (cx - 3.2) + "," + (lampY + 4) +
-          " L" + (cx + 3.2) + "," + (lampY + 4) + " L" + (cx + 6.5) + "," + (H - 12) + " Z"
+          "M" + (cx - 6.5) + "," + yBot + " L" + (cx - 3.2) + "," + yTop +
+          " L" + (cx + 3.2) + "," + yTop + " L" + (cx + 6.5) + "," + yBot + " Z"
         );
+        lhBody.setAttribute("fill", isDark ? "#1e3a5f" : "#f8fafc");
+        lhBody.setAttribute("stroke", isDark ? "#64748b" : "#334155");
       }
       if (lhStripe) {
         lhStripe.setAttribute("x", cx - 3.5);
         lhStripe.setAttribute("y", lampY + 12);
       }
+      if (lhStripeDay1) lhStripeDay1.setAttribute("d", lhBandPath(0.16, 0.40));
+      if (lhStripeDay2) lhStripeDay2.setAttribute("d", lhBandPath(0.62, 0.86));
+      if (lhGallery) {
+        lhGallery.setAttribute("x1", (cx - 5.6).toFixed(1));
+        lhGallery.setAttribute("y1", yTop.toFixed(1));
+        lhGallery.setAttribute("x2", (cx + 5.6).toFixed(1));
+        lhGallery.setAttribute("y2", yTop.toFixed(1));
+      }
       if (lhGlass) {
         lhGlass.setAttribute("x", cx - 5);
         lhGlass.setAttribute("y", lampY - 4);
+        lhGlass.setAttribute("fill", isDark ? "#0b1a2e" : "#bae6fd");
+        lhGlass.setAttribute("stroke", isDark ? "#fbbf24" : "#334155");
       }
       if (lhRoof) {
         lhRoof.setAttribute(
           "points",
           (cx - 6) + "," + (lampY - 4) + " " + cx + "," + (lampY - 10) + " " + (cx + 6) + "," + (lampY - 4)
         );
+        lhRoof.setAttribute("fill", isDark ? "#ea580c" : "#dc2626");
       }
       if (lhHalo) {
         lhHalo.setAttribute("cx", cx);
@@ -216,36 +344,68 @@
         lhBulb.setAttribute("cy", lampY);
       }
 
-      // 3. 2 lớp sóng tròn mềm mại trôi ngược chiều
+      // 3. 2 lớp sóng tròn mềm mại trôi ngược chiều (tông xanh biển sáng rõ hơn ở chế độ Sáng)
       var waveA = document.getElementById("ltLayerOldWaveA");
       var waveB = document.getElementById("ltLayerOldWaveB");
       if (waveA) {
-        waveA.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 18, 8, H + 4) + '" fill="#38bdf8"/>';
+        waveA.setAttribute("opacity", isDark ? "0.30" : "0.48");
+        waveA.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 18, 8, H + 4) + '" fill="' + (isDark ? "#38bdf8" : "#0ea5e9") + '"/>';
       }
       if (waveB) {
-        waveB.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 12, 7, H + 4) + '" fill="#7dd3fc"/>';
+        waveB.setAttribute("opacity", isDark ? "0.22" : "0.50");
+        waveB.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 12, 7, H + 4) + '" fill="' + (isDark ? "#7dd3fc" : "#bae6fd") + '"/>';
       }
     }
 
     function updateLtBeamPalette() {
+      var isDark = isLtDarkTheme();
       var setAttr = function (id, attr, val) {
         var el = document.getElementById(id);
         if (el) el.setAttribute(attr, val);
       };
-      setAttr("ltBo0", "stop-color", "#fef08a");
-      setAttr("ltBo1", "stop-color", "#fde047");
-      setAttr("ltBo2", "stop-color", "#fb923c");
-      setAttr("ltBc1", "stop-color", "#fef08a");
-      setAttr("ltBc2", "stop-color", "#fbbf24");
-      setAttr("ltLh1", "stop-color", "#fef08a");
-      setAttr("ltLh2", "stop-color", "#fbbf24");
-      setAttr("ltHs0", "stop-color", "#fef08a");
-      setAttr("ltHs1", "stop-color", "#fb923c");
+      if (isDark) {
+        setAttr("ltBo0", "stop-color", "#fef08a");
+        setAttr("ltBo0", "stop-opacity", "0.60");
+        setAttr("ltBo1", "stop-color", "#fde047");
+        setAttr("ltBo1", "stop-opacity", "0.25");
+        setAttr("ltBo2", "stop-color", "#fb923c");
+        setAttr("ltBo2", "stop-opacity", "0.16");
+        setAttr("ltBc0", "stop-color", "#ffffff");
+        setAttr("ltBc0", "stop-opacity", "0.70");
+        setAttr("ltBc1", "stop-color", "#fef08a");
+        setAttr("ltBc1", "stop-opacity", "0.32");
+        setAttr("ltBc2", "stop-color", "#fbbf24");
+        setAttr("ltBc2", "stop-opacity", "0.22");
+        setAttr("ltLh1", "stop-color", "#fef08a");
+        setAttr("ltLh2", "stop-color", "#fbbf24");
+        setAttr("ltHs0", "stop-color", "#fef08a");
+        setAttr("ltHs0", "stop-opacity", "0.88");
+        setAttr("ltHs1", "stop-color", "#fb923c");
+      } else {
+        // Luồng Tia Nắng trắng-vàng mềm ban ngày
+        setAttr("ltBo0", "stop-color", "#ffffff");
+        setAttr("ltBo0", "stop-opacity", "0.42");
+        setAttr("ltBo1", "stop-color", "#fef9c3");
+        setAttr("ltBo1", "stop-opacity", "0.26");
+        setAttr("ltBo2", "stop-color", "#fde047");
+        setAttr("ltBo2", "stop-opacity", "0.20");
+        setAttr("ltBc0", "stop-color", "#ffffff");
+        setAttr("ltBc0", "stop-opacity", "0.62");
+        setAttr("ltBc1", "stop-color", "#fef9c3");
+        setAttr("ltBc1", "stop-opacity", "0.36");
+        setAttr("ltBc2", "stop-color", "#fef08a");
+        setAttr("ltBc2", "stop-opacity", "0.26");
+        setAttr("ltHs0", "stop-color", "#ffffff");
+        setAttr("ltHs0", "stop-opacity", "0.88");
+        setAttr("ltHs1", "stop-color", "#fde047");
+      }
     }
 
     function updateLtFootBarColor(isToday) {
       var bar = document.getElementById("ltBeamFootBar");
-      if (bar) bar.setAttribute("fill", isToday ? "#fb923c" : "#38bdf8");
+      if (!bar) return;
+      var isDark = isLtDarkTheme();
+      bar.setAttribute("fill", isToday ? (isDark ? "#fb923c" : "#ea580c") : (isDark ? "#38bdf8" : "#0284c7"));
     }
 
     function renderLtVhfHeaderUI(m) {
@@ -295,18 +455,25 @@
       var H = hdr.clientHeight;
       if (W <= 0 || H <= 0) return;
 
-      if (W !== ltAnim.lastSceneW || H !== ltAnim.lastSceneH) {
-        var firstW = ltAnim.lastSceneW === 0;
+      var isDark = isLtDarkTheme();
+      var themeKey = isDark ? "dark" : "light";
+      if (W !== ltAnim.lastSceneW || H !== ltAnim.lastSceneH || themeKey !== ltAnim.lastTheme) {
         ltAnim.lastSceneW = W;
         ltAnim.lastSceneH = H;
+        ltAnim.lastTheme = themeKey;
         buildLtStaticScene(W, H);
-        if (firstW || ltAnim.shipX > W + 120) {
+        updateLtBeamPalette();
+        if (!ltAnim.shipInit || ltAnim.shipX > W + 120) {
+          ltAnim.shipInit = true;
           ltAnim.shipX = Math.max(360, W * 0.62);
         }
       }
 
       var cx = W * 0.5;
       var lampY = Math.max(44, H - 54);
+      var sun = getLtSunPos(W, H);
+      var originX = isDark ? cx : sun.x;
+      var originY = isDark ? lampY : sun.y;
       var m = getSelectedLtMonth();
       var isToday = isLtSelectedToday(m);
 
@@ -315,11 +482,12 @@
       colBeam.style.width = ltAnim.curWidth.toFixed(2) + "px";
       colBeam.classList.toggle("is-today", isToday);
 
-      // 2. Chùm đèn Hải đăng chiếu thẳng xuống khớp bề rộng đỉnh cột ngày
+      // 2. Luồng ánh sáng (Đêm: đèn Hải đăng / Ngày: Tia nắng Mặt Trời) chiếu khớp đỉnh cột ngày
       var hasBeamTarget = ltAnim.init && !colBeam.classList.contains("is-hidden");
       var outerPoly = document.getElementById("ltBeamOuterPoly");
       var corePoly = document.getElementById("ltBeamCorePoly");
       var spot = document.getElementById("ltBeamHitSpot");
+      var sparkle = document.getElementById("ltSunSparkle");
       var bar = document.getElementById("ltBeamFootBar");
 
       if (hasBeamTarget) {
@@ -331,21 +499,25 @@
         var hitCenterX = (hitLeft + hitRight) * 0.5;
         var halfW = ltAnim.curWidth * 0.5;
 
-        var dx = hitCenterX - cx;
-        var dy = H - lampY;
+        var dx = hitCenterX - originX;
+        var dy = H - originY;
         var len = Math.max(1, Math.hypot(dx, dy));
-        var nx = (-dy / len) * 2.6;
-        var ny = (dx / len) * 2.6;
+        var ux = -dy / len;
+        var uy = dx / len;
+        var coreSrcW = isDark ? 2.6 : 4.6;
+        var outerSrcW = isDark ? 2.6 : 9.4;
 
-        var lx1 = cx - nx, ly1 = lampY - ny;
-        var lx2 = cx + nx, ly2 = lampY + ny;
-        var outerPad = Math.max(12, halfW * 1.15);
+        var ox1 = originX - ux * outerSrcW, oy1 = originY - uy * outerSrcW;
+        var ox2 = originX + ux * outerSrcW, oy2 = originY + uy * outerSrcW;
+        var cx1 = originX - ux * coreSrcW, cy1 = originY - uy * coreSrcW;
+        var cx2 = originX + ux * coreSrcW, cy2 = originY + uy * coreSrcW;
+        var outerPad = Math.max(isDark ? 12 : 14, halfW * (isDark ? 1.15 : 1.25));
 
         if (outerPoly) {
           outerPoly.style.display = "";
           outerPoly.setAttribute(
             "points",
-            lx1.toFixed(1) + "," + ly1.toFixed(1) + " " + lx2.toFixed(1) + "," + ly2.toFixed(1) + " " +
+            ox1.toFixed(1) + "," + oy1.toFixed(1) + " " + ox2.toFixed(1) + "," + oy2.toFixed(1) + " " +
             (hitRight + outerPad).toFixed(1) + "," + H + " " + (hitLeft - outerPad).toFixed(1) + "," + H
           );
         }
@@ -353,15 +525,15 @@
           corePoly.style.display = "";
           corePoly.setAttribute(
             "points",
-            lx1.toFixed(1) + "," + ly1.toFixed(1) + " " + lx2.toFixed(1) + "," + ly2.toFixed(1) + " " +
+            cx1.toFixed(1) + "," + cy1.toFixed(1) + " " + cx2.toFixed(1) + "," + cy2.toFixed(1) + " " +
             hitRight.toFixed(1) + "," + H + " " + hitLeft.toFixed(1) + "," + H
           );
         }
         ["ltBeamOuterGrad", "ltBeamCoreGrad"].forEach(function (id) {
           var g = document.getElementById(id);
           if (!g) return;
-          g.setAttribute("x1", cx.toFixed(1));
-          g.setAttribute("y1", lampY.toFixed(1));
+          g.setAttribute("x1", originX.toFixed(1));
+          g.setAttribute("y1", originY.toFixed(1));
           g.setAttribute("x2", hitCenterX.toFixed(1));
           g.setAttribute("y2", H.toFixed(1));
         });
@@ -372,17 +544,22 @@
           spot.setAttribute("cy", H.toFixed(1));
           spot.setAttribute("rx", Math.max(18, halfW * 1.4).toFixed(1));
         }
+        if (sparkle) {
+          sparkle.style.display = "";
+          sparkle.setAttribute("transform", "translate(" + hitCenterX.toFixed(1) + "," + (H - 5).toFixed(1) + ")");
+        }
         if (bar) {
           bar.style.display = "";
           bar.setAttribute("x", hitLeft.toFixed(1));
           bar.setAttribute("y", (H - 3).toFixed(1));
           bar.setAttribute("width", Math.max(4, ltAnim.curWidth).toFixed(1));
-          bar.setAttribute("fill", isToday ? "#fb923c" : "#38bdf8");
+          bar.setAttribute("fill", isToday ? (isDark ? "#fb923c" : "#ea580c") : (isDark ? "#38bdf8" : "#0284c7"));
         }
       } else {
         if (outerPoly) outerPoly.style.display = "none";
         if (corePoly) corePoly.style.display = "none";
         if (spot) spot.style.display = "none";
+        if (sparkle) sparkle.style.display = "none";
         if (bar) bar.style.display = "none";
       }
 
@@ -490,6 +667,7 @@
       if (!isLtVhfSceneVisible()) return;
       ltAnim.lastSceneW = 0;
       ltAnim.lastSceneH = 0;
+      ltAnim.lastTheme = "";
       var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
       if (th) {
         syncLtVhfTargets(Boolean(instant), false);
@@ -500,11 +678,28 @@
     }
     window.resumeLtVhfScene = resumeLtVhfScene;
 
+    function syncLtVhfTheme() {
+      ltAnim.lastTheme = "";
+      updateLtBeamPalette();
+      updateLtFootBarColor(isLtSelectedToday(getSelectedLtMonth()));
+      if (!isLtVhfSceneVisible()) return;
+      paintLtVhfFrame();
+      ensureLtVhfLoop();
+    }
+    window.syncLtVhfTheme = syncLtVhfTheme;
+
     function syncLtVhfLayout() {
       if (!isLtVhfSceneVisible()) return;
       ltAnim.lastSceneW = 0;
       ltAnim.lastSceneH = 0;
-      syncLtVhfTargets(true, false);
+      ltAnim.lastTheme = "";
+      var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
+      if (th) {
+        syncLtVhfTargets(true, false);
+      } else {
+        paintLtVhfFrame();
+        ensureLtVhfLoop();
+      }
     }
     window.syncLtVhfLayout = syncLtVhfLayout;
 

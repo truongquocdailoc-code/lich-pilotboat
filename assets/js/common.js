@@ -36,11 +36,13 @@
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
     var btn = document.getElementById("btnThemeToggle");
     if (btn) btn.textContent = isDark ? "☀️ Sáng" : "🌙 Tối";
+    if (typeof global.syncLtVhfTheme === "function") {
+      global.syncLtVhfTheme();
+    } else if (typeof global.syncLtVhfLayout === "function") {
+      requestAnimationFrame(global.syncLtVhfLayout);
+    }
     if (typeof global.positionGioHdBarLabels === "function") {
       requestAnimationFrame(global.positionGioHdBarLabels);
-    }
-    if (typeof global.syncLtVhfLayout === "function") {
-      requestAnimationFrame(global.syncLtVhfLayout);
     }
   }
 

@@ -1616,9 +1616,9 @@
       background: #0f1f36;
     }
 
-    /* Thanh tiêu đề Navy Hải Đăng Đêm (giữ overflow: visible cho popover "?") */
+    /* Thanh tiêu đề Hải Đăng: tự động đổi cảnh Ban ngày (mặc định/light) ↔ Ban đêm Navy (dark), giữ overflow: visible cho popover "?" */
     #ltViewLichTruc .lt-vhf-header {
-      background: linear-gradient(135deg, #09182c 0%, #122c4d 52%, #0c223e 100%);
+      background: linear-gradient(180deg, #0b4c84 0%, #156cb2 42%, #3aa0de 80%, #72c7f2 100%);
       padding: 10px 14px;
       min-height: 98px;
       display: flex;
@@ -1626,11 +1626,30 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom: 1px solid rgba(11, 76, 132, 0.28);
       border-radius: 11px 11px 0 0;
       position: relative;
       z-index: 25;
       overflow: visible;
+    }
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header {
+      background: linear-gradient(135deg, #09182c 0%, #122c4d 52%, #0c223e 100%);
+      border-bottom-color: rgba(148, 163, 184, 0.22);
+    }
+
+    /* Ẩn/hiện chi tiết riêng từng chế độ Ngày ↔ Đêm trong SVG cảnh biển */
+    html:not([data-theme="dark"]) #ltViewLichTruc .lt-night-only {
+      display: none;
+    }
+    html[data-theme="dark"] #ltViewLichTruc .lt-day-only {
+      display: none;
+    }
+    html:not([data-theme="dark"]) #ltViewLichTruc .lt-ship-window-glow {
+      fill: #475569;
+      opacity: 0.28;
+    }
+    html:not([data-theme="dark"]) #ltViewLichTruc .lt-pilot-mast {
+      stroke: #334155;
     }
 
     /* Lớp nền riêng bọc SVG cảnh biển/hải đăng để cắt gọn góc bo mà không ảnh hưởng popover "?" */
@@ -1667,7 +1686,57 @@
       100% { transform: translateX(0); }
     }
 
-    /* Animation nhấp nhô tách riêng ở thẻ con (.pilot-bob / .ship-bob), không đụng transform lật tàu */
+    /* Cảnh Ban ngày: Mặt Trời xoay tia, mây trắng trôi 2 lớp, hải âu vỗ cánh, điểm nắng lấp lánh */
+    #ltViewLichTruc .sun-rays-spin {
+      animation: ltSunSpin 28s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes ltSunSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    #ltViewLichTruc .cloud-drift-a {
+      animation: ltCloudDriftA 52s linear infinite;
+    }
+    #ltViewLichTruc .cloud-drift-b {
+      animation: ltCloudDriftB 34s linear infinite;
+    }
+    @keyframes ltCloudDriftA {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-420px); }
+    }
+    @keyframes ltCloudDriftB {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-340px); }
+    }
+    #ltViewLichTruc .gull-glide {
+      animation: ltGullGlide 3.4s ease-in-out infinite;
+    }
+    @keyframes ltGullGlide {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.6px); }
+    }
+    #ltViewLichTruc .gull-flap {
+      animation: ltGullFlap 1.15s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+    }
+    @keyframes ltGullFlap {
+      0%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(-0.5); }
+    }
+    #ltViewLichTruc .sun-glint {
+      animation: ltSunGlint 2.2s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes ltSunGlint {
+      0%, 100% { opacity: 0.58; transform: scale(0.84) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.16) rotate(12deg); }
+    }
+
+    /* Animation nhấp nhô & cờ Hoa tiêu chữ H tách riêng ở thẻ con, không đụng transform lật tàu */
     #ltViewLichTruc .pilot-bob {
       animation: ltPilotBob 3s ease-in-out infinite;
       transform-box: fill-box;
@@ -1676,6 +1745,16 @@
     @keyframes ltPilotBob {
       0%, 100% { transform: translateY(0px) rotate(-1.3deg); }
       50% { transform: translateY(-2.4px) rotate(1.3deg); }
+    }
+    #ltViewLichTruc .pilot-flag-wave {
+      animation: ltFlagWave 1.45s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: 100% 50%;
+    }
+    @keyframes ltFlagWave {
+      0%, 100% { transform: rotate(-2.5deg) skewY(-4.5deg) scaleX(0.95); }
+      40% { transform: rotate(2deg) skewY(4.5deg) scaleX(1.03); }
+      72% { transform: rotate(-1.2deg) skewY(2deg) scaleX(0.98); }
     }
     #ltViewLichTruc .ship-bob {
       animation: ltShipBob 4.2s ease-in-out infinite;
@@ -1834,10 +1913,13 @@
       letter-spacing: 1.6px;
       color: #ffffff;
       line-height: 1.3;
+      text-shadow: 0 1px 7px rgba(6, 33, 66, 0.72);
+    }
+    html[data-theme="dark"] #ltViewLichTruc .ht-main {
       text-shadow: 0 2px 10px rgba(4, 14, 28, 0.92);
     }
 
-    /* Góc phải thanh tiêu đề: cụm 3 nút hiện có trên nền Navy */
+    /* Góc phải thanh tiêu đề: cụm 3 nút chức năng tương phản sắc nét trên cả trời ngày & trời đêm */
     #ltViewLichTruc .vhf-right-tools {
       position: relative;
       z-index: 30;
@@ -1849,10 +1931,7 @@
     }
     #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols,
     #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols.active,
-    #ltViewLichTruc .lt-vhf-header button#btnPrintLt,
-    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols,
-    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols.active,
-    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnPrintLt {
+    #ltViewLichTruc .lt-vhf-header button#btnPrintLt {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1860,9 +1939,9 @@
       height: 30px;
       padding: 0 12px;
       border-radius: 999px;
-      background: rgba(13, 30, 52, 0.72);
-      border: 1px solid rgba(148, 163, 184, 0.40);
-      color: #f1f5f9;
+      background: rgba(8, 38, 70, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
@@ -1870,43 +1949,66 @@
       -webkit-backdrop-filter: blur(4px);
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    #ltViewLichTruc .lt-vhf-header button#btnLtHelp,
-    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp {
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols,
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols.active,
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnPrintLt {
+      background: rgba(13, 30, 52, 0.72);
+      border-color: rgba(148, 163, 184, 0.40);
+      color: #f1f5f9;
+    }
+    #ltViewLichTruc .lt-vhf-header button#btnLtHelp {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: rgba(15, 31, 54, 0.85);
-      border: 1.5px solid #2d4c75;
-      color: #fcd34d;
+      background: rgba(8, 38, 70, 0.80);
+      border: 1.5px solid rgba(253, 224, 71, 0.75);
+      color: #fde047;
       font-size: 13px;
       font-weight: 900;
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
     }
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp {
+      background: rgba(15, 31, 54, 0.85);
+      border-color: #2d4c75;
+      color: #fcd34d;
+    }
     #ltViewLichTruc .lt-vhf-header button#btnLtHelp[aria-expanded="true"],
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp[aria-expanded="true"] {
-      background: rgba(245, 158, 11, 0.14);
+      background: rgba(245, 158, 11, 0.22);
       border-color: #f59e0b;
+      color: #fef08a;
+    }
+    html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp[aria-expanded="true"] {
+      background: rgba(245, 158, 11, 0.14);
       color: #fcd34d;
     }
     #ltViewLichTruc .lt-vhf-header button#btnLtHelp:focus-visible,
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp:focus-visible {
-      background: rgba(245, 158, 11, 0.14);
+      background: rgba(245, 158, 11, 0.22);
       border-color: #f59e0b;
-      color: #fcd34d;
+      color: #fef08a;
       outline: 2px solid #f59e0b;
       outline-offset: 2px;
     }
     @media (hover: hover) {
       #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols:hover,
-      #ltViewLichTruc .lt-vhf-header button#btnPrintLt:hover,
+      #ltViewLichTruc .lt-vhf-header button#btnPrintLt:hover {
+        background: rgba(8, 38, 70, 0.88);
+        border-color: #bae6fd;
+        color: #ffffff;
+      }
       html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols:hover,
       html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnPrintLt:hover {
         background: rgba(56, 189, 248, 0.24);
         border-color: #38bdf8;
         color: #ffffff;
       }
-      #ltViewLichTruc .lt-vhf-header button#btnLtHelp:hover,
+      #ltViewLichTruc .lt-vhf-header button#btnLtHelp:hover {
+        background: rgba(245, 158, 11, 0.26);
+        border-color: #fbbf24;
+        color: #fef08a;
+      }
       html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp:hover {
         background: rgba(245, 158, 11, 0.14);
         border-color: #f59e0b;
@@ -2222,7 +2324,14 @@
     @media (prefers-reduced-motion: reduce) {
       #ltViewLichTruc .old-wave-a,
       #ltViewLichTruc .old-wave-b,
+      #ltViewLichTruc .sun-rays-spin,
+      #ltViewLichTruc .cloud-drift-a,
+      #ltViewLichTruc .cloud-drift-b,
+      #ltViewLichTruc .gull-glide,
+      #ltViewLichTruc .gull-flap,
+      #ltViewLichTruc .sun-glint,
       #ltViewLichTruc .pilot-bob,
+      #ltViewLichTruc .pilot-flag-wave,
       #ltViewLichTruc .ship-bob,
       #ltViewLichTruc .wake-pulse,
       #ltViewLichTruc .star-twinkle,
