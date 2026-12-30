@@ -1738,23 +1738,22 @@
 
     /* Animation nhấp nhô & cờ Hoa tiêu chữ H tách riêng ở thẻ con, không đụng transform lật tàu */
     #ltViewLichTruc .pilot-bob {
-      animation: ltPilotBob 3s ease-in-out infinite;
+      animation: ltPilotBob 3.2s ease-in-out infinite;
       transform-box: fill-box;
-      transform-origin: center;
+      transform-origin: 50% 80%;
     }
     @keyframes ltPilotBob {
       0%, 100% { transform: translateY(0px) rotate(-1.3deg); }
       50% { transform: translateY(-2.4px) rotate(1.3deg); }
     }
-    #ltViewLichTruc .pilot-flag-wave {
-      animation: ltFlagWave 1.45s ease-in-out infinite;
+    #ltViewLichTruc .flag-wave {
       transform-box: fill-box;
-      transform-origin: 100% 50%;
+      transform-origin: right center;
+      animation: ltFlagFlap 1.6s ease-in-out infinite;
     }
-    @keyframes ltFlagWave {
-      0%, 100% { transform: rotate(-2.5deg) skewY(-4.5deg) scaleX(0.95); }
-      40% { transform: rotate(2deg) skewY(4.5deg) scaleX(1.03); }
-      72% { transform: rotate(-1.2deg) skewY(2deg) scaleX(0.98); }
+    @keyframes ltFlagFlap {
+      0%, 100% { transform: skewY(1.8deg) scaleX(1); }
+      50% { transform: skewY(-4.5deg) scaleX(0.90); }
     }
     #ltViewLichTruc .ship-bob {
       animation: ltShipBob 4.2s ease-in-out infinite;
@@ -2331,7 +2330,7 @@
       #ltViewLichTruc .gull-flap,
       #ltViewLichTruc .sun-glint,
       #ltViewLichTruc .pilot-bob,
-      #ltViewLichTruc .pilot-flag-wave,
+      #ltViewLichTruc .flag-wave,
       #ltViewLichTruc .ship-bob,
       #ltViewLichTruc .wake-pulse,
       #ltViewLichTruc .star-twinkle,

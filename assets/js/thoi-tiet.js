@@ -2,6 +2,8 @@
    THỜI TIẾT BIỂN — LOGIC WINDY EMBED (ĐỐI CHIẾU KÉP: GIÓ & SÓNG BIỂN)
    - Mặc định mở mới luôn ở trạm ALL (Toàn tuyến), không nạp đè trạm cũ.
    - Lazy-load iframe chỉ khi người dùng mở #pageThoiTiet.
+   - Đồng bộ cảnh biển Sáng/Tối "Cano cột phao xanh lá P7 & câu cá" theo lớp
+     thời tiết thực tế và tạm dừng animation qua #pageThoiTiet.is-tab-hidden.
    ========================================================================== */
 (function (global) {
   "use strict";
@@ -10,10 +12,10 @@
   var TT_DUAL_STORAGE_KEY = "pilotboat_tt_dual_v1";
 
   var TT_STATIONS = {
-    ALL: { id: "ALL", name: "Toàn tuyến", lat: 12.250, lon: 109.320, zoom: 9 },
-    P05: { id: "P05", name: "P05 · Cam Ranh", lat: 11.880, lon: 109.220, zoom: 11 },
-    P07: { id: "P07", name: "P07 · Vân Phong", lat: 12.531, lon: 109.472, zoom: 11 },
-    P08: { id: "P08", name: "P08 · Nha Trang", lat: 12.215, lon: 109.235, zoom: 11 }
+    ALL: { id: "ALL", name: "Toàn tuyến", lat: 12.250, lon: 109.320, zoom: 9, ratio: 0.45 },
+    P05: { id: "P05", name: "P05 · Cam Ranh", lat: 11.880, lon: 109.220, zoom: 11, ratio: 0.40 },
+    P07: { id: "P07", name: "P07 · Vân Phong", lat: 12.531, lon: 109.472, zoom: 11, ratio: 0.51 },
+    P08: { id: "P08", name: "P08 · Nha Trang", lat: 12.215, lon: 109.235, zoom: 11, ratio: 0.46 }
   };
 
   var TT_OVERLAY_META = {
@@ -32,6 +34,13 @@
     isActivated: false,
     eventsBound: false
   };
+
+  var ttStageResizeObserver = null;
+  var ttThemeObserver = null;
+
+  function isTtDarkTheme() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
 
   function loadSavedPreferences() {
     // Lưu ý: KHÔNG nạp station từ localStorage để mỗi lần mở mới luôn về ALL (Toàn tuyến).
@@ -56,6 +65,93 @@
 
   function getActiveStation() {
     return TT_STATIONS[ttState.station] || TT_STATIONS.ALL;
+  }
+
+  function buildTtWavePath(totalW, baseY, amp, bottomY) {
+    var d = "M0," + baseY;
+    for (var x = 0; x < totalW + 320; x += 160) {
+      d += " Q" + (x + 40) + "," + (baseY - amp) + " " + (x + 80) + "," + baseY +
+           " T" + (x + 160) + "," + baseY;
+    }
+    return d + " L" + (totalW + 320) + "," + bottomY + " L0," + bottomY + " Z";
+  }
+
+  function paintTtWaves() {
+    var wA = document.getElementById("ttWaveA");
+    var wB = document.getElementById("ttWaveB");
+    if (!wA || !wB) return;
+    var dark = isTtDarkTheme();
+    wA.setAttribute("opacity", dark ? "0.32" : "0.48");
+    wB.setAttribute("opacity", dark ? "0.22" : "0.36");
+    wA.innerHTML = '<path d="' + buildTtWavePath(1280, 138, 9, 170) + '" fill="' + (dark ? "#38bdf8" : "#0369a1") + '"/>';
+    wB.innerHTML = '<path d="' + buildTtWavePath(1280, 148, 7, 170) + '" fill="#7dd3fc"/>';
+  }
+
+  function positionTtMooring(stationObj) {
+    var stage = document.getElementById("ttStage");
+    var grp = document.getElementById("ttMooringStage");
+    if (!stage || !grp) return;
+    if (window.innerWidth <= 980) {
+      grp.style.transform = "";
+      return;
+    }
+    var w = stage.clientWidth;
+    if (!w || w <= 0) return;
+    var st = stationObj || getActiveStation();
+    var maxAllowed = Math.max(16, w - 296);
+    var minX = Math.min(435, maxAllowed);
+    var maxX = w >= 960 ? Math.max(minX, w - 505) : maxAllowed;
+    maxX = Math.min(maxX, maxAllowed);
+    var ratio = typeof st.ratio === "number" ? st.ratio : 0.45;
+    var x = Math.round(Math.max(minX, Math.min(maxX, w * ratio)));
+    grp.style.transform = "translateX(" + x + "px)";
+  }
+
+  function getTtWeatherMood() {
+    if (ttState.dualMode && ttState.rightOverlay === "rain") return "rain";
+    if (ttState.leftOverlay === "gust") return "gust";
+    return "calm";
+  }
+
+  function syncThoiTietScene(stationObj) {
+    var mood = getTtWeatherMood();
+    var stageEl = document.getElementById("ttStage");
+    if (stageEl) {
+      stageEl.classList.toggle("is-gust", mood === "gust");
+      stageEl.classList.toggle("is-rain", mood === "rain");
+    }
+
+    var pillEl = document.getElementById("ttCrewStatusPill");
+    if (pillEl) {
+      if (mood === "rain") {
+        pillEl.textContent = "⚓ Cột phao chờ cuốc · Mưa dông";
+      } else if (mood === "gust") {
+        pillEl.textContent = "⚓ Cột phao giữ tàu · Gió giật";
+      } else {
+        pillEl.textContent = "🎣 Cột phao chờ cuốc · Biển êm";
+      }
+    }
+
+    var lcdEl = document.getElementById("ttCoordLcd");
+    if (lcdEl) {
+      lcdEl.classList.toggle("is-amber", mood !== "calm");
+    }
+
+    paintTtWaves();
+    positionTtMooring(stationObj);
+  }
+
+  function syncThoiTietAnimationState() {
+    var pageEl = document.getElementById("pageThoiTiet");
+    if (!pageEl) return;
+    var isAuthOk = document.documentElement.getAttribute("data-auth") === "ok";
+    var isVisible = !document.hidden && isAuthOk && pageEl.classList.contains("active");
+    pageEl.classList.toggle("is-tab-hidden", !isVisible);
+    if (isVisible) {
+      requestAnimationFrame(function () {
+        positionTtMooring();
+      });
+    }
   }
 
   function buildWindyEmbedUrl(stationObj, overlay, unit) {
@@ -207,6 +303,9 @@
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
 
+    // 4b. Đồng bộ cảnh biển Sáng/Tối, nhãn trạng thái cano & màu LCD tọa độ
+    syncThoiTietScene(stationObj);
+
     // 5. Lazy-load iframe chỉ khi tab #pageThoiTiet đã được mở (có xử lý ngoại tuyến & giải phóng khung phải)
     if (!ttState.isActivated) return;
 
@@ -287,12 +386,44 @@
         syncThoiTietUI();
       }
     });
+
+    var stageEl = document.getElementById("ttStage");
+    if (stageEl && typeof ResizeObserver !== "undefined") {
+      ttStageResizeObserver = new ResizeObserver(function () {
+        positionTtMooring();
+      });
+      ttStageResizeObserver.observe(stageEl);
+    }
+
+    window.addEventListener("resize", function () {
+      positionTtMooring();
+    }, { passive: true });
+
+    document.addEventListener("visibilitychange", syncThoiTietAnimationState);
+
+    if (typeof MutationObserver !== "undefined") {
+      ttThemeObserver = new MutationObserver(function (mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+          var attr = mutations[i].attributeName;
+          if (attr === "data-theme") {
+            paintTtWaves();
+          } else if (attr === "data-auth") {
+            syncThoiTietAnimationState();
+          }
+        }
+      });
+      ttThemeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme", "data-auth"]
+      });
+    }
   }
 
   function initThoiTietIfNeeded() {
     bindThoiTietEvents();
     ttState.isActivated = true;
     syncThoiTietUI();
+    syncThoiTietAnimationState();
   }
 
   window.addEventListener("offline", function () {
@@ -305,6 +436,7 @@
   loadSavedPreferences();
   bindThoiTietEvents();
   syncThoiTietUI();
+  syncThoiTietAnimationState();
 
   // Đảm bảo lazy-load vẫn kích hoạt nếu #pageThoiTiet đã active trước khi script này chạy
   var initialPage = document.getElementById("pageThoiTiet");
@@ -313,4 +445,6 @@
   }
 
   global.initThoiTietIfNeeded = initThoiTietIfNeeded;
+  global.syncThoiTietAnimationState = syncThoiTietAnimationState;
+  global.syncThoiTietTheme = paintTtWaves;
 })(window);

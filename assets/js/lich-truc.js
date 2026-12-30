@@ -18,6 +18,115 @@
     var ltVhfEventsBound = false;
     var ltVhfResizeObserver = null;
     var ltReducedMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var LT_CRESCENT_MOON_PATH = "M 9.09,5.84 A 10.8,10.8 0 1,1 1.11,-10.74 A 9.2,9.2 0 0,0 9.09,5.84 Z";
+    var LT_SHIPS = [
+      {
+        id: "bulk",
+        speed: 16,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="14" y="8" width="6.5" height="9" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.7"/><rect x="14" y="8" width="6.5" height="2.4" fill="#1e293b"/>' +
+          '<path d="M17,28 L17,13 L33,13 L36,28 Z" fill="#f1f5f9" stroke="#334155" stroke-width="0.8"/><rect x="27" y="15" width="6.5" height="2.5" fill="#0ea5e9"/><rect class="lt-ship-window-glow" x="20" y="20" width="11" height="1.6" fill="#fde047" opacity="0.8"/><line x1="26" y1="13" x2="26" y2="4" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="26" cy="3.5" r="1.3" fill="#ffffff"/>' +
+          '<rect x="41" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/><rect x="64" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/><rect x="87" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/><rect x="110" y="24.5" width="15" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/>' +
+          '<g stroke="#e2e8f0" stroke-linecap="round"><rect x="59" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/><line x1="61" y1="18" x2="77" y2="8" stroke-width="1.6"/><line x1="61" y1="15" x2="77" y2="8" stroke-width="0.7" opacity="0.7"/><rect x="82" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/><line x1="84" y1="18" x2="100" y2="8" stroke-width="1.6"/><line x1="84" y1="15" x2="100" y2="8" stroke-width="0.7" opacity="0.7"/><rect x="105" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/><line x1="107" y1="18" x2="123" y2="8" stroke-width="1.6"/><line x1="107" y1="15" x2="123" y2="8" stroke-width="0.7" opacity="0.7"/></g>' +
+          '<line x1="139" y1="24" x2="139" y2="14" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="139" cy="13.5" r="1.3" fill="#ffffff"/>' +
+          '<path d="M4,28 L128,28 L149,22 L142,38 L10,38 Z" fill="#172a45" stroke="#64748b" stroke-width="0.9"/><path d="M8,34.5 L143.5,34.5 L142,38 L10,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="34" cy="16.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "container",
+        speed: 19,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="16" y="6" width="6" height="9" rx="1" fill="#ea580c" stroke="#0f172a" stroke-width="0.7"/><rect x="16" y="6" width="6" height="2.2" fill="#0f172a"/>' +
+          '<path d="M18,27 L18,12 L34,12 L34,15 L37,15 L37,27 Z" fill="#e2e8f0" stroke="#334155" stroke-width="0.8"/><rect x="28" y="14" width="7" height="2.6" rx="0.5" fill="#0ea5e9"/><rect class="lt-ship-window-glow" x="21" y="18.5" width="12" height="1.6" fill="#fde047" opacity="0.85"/><rect class="lt-ship-window-glow" x="21" y="22" width="12" height="1.6" fill="#fde047" opacity="0.7"/><line x1="27" y1="12" x2="27" y2="3" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="27" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<rect x="40" y="22" width="16" height="5" fill="#dc2626" stroke="#0f172a" stroke-width="0.5"/><rect x="57" y="22" width="16" height="5" fill="#0284c7" stroke="#0f172a" stroke-width="0.5"/><rect x="74" y="22" width="16" height="5" fill="#d97706" stroke="#0f172a" stroke-width="0.5"/><rect x="91" y="22" width="16" height="5" fill="#059669" stroke="#0f172a" stroke-width="0.5"/><rect x="108" y="22" width="16" height="5" fill="#475569" stroke="#0f172a" stroke-width="0.5"/>' +
+          '<rect x="41" y="17" width="15" height="5" fill="#0284c7" stroke="#0f172a" stroke-width="0.5"/><rect x="57" y="17" width="16" height="5" fill="#ea580c" stroke="#0f172a" stroke-width="0.5"/><rect x="74" y="17" width="16" height="5" fill="#64748b" stroke="#0f172a" stroke-width="0.5"/><rect x="91" y="17" width="16" height="5" fill="#dc2626" stroke="#0f172a" stroke-width="0.5"/><rect x="108" y="17" width="14" height="5" fill="#0284c7" stroke="#0f172a" stroke-width="0.5"/>' +
+          '<rect x="58" y="12" width="15" height="5" fill="#10b981" stroke="#0f172a" stroke-width="0.5"/><rect x="74" y="12" width="16" height="5" fill="#f59e0b" stroke="#0f172a" stroke-width="0.5"/><rect x="91" y="12" width="15" height="5" fill="#0ea5e9" stroke="#0f172a" stroke-width="0.5"/>' +
+          '<line x1="138" y1="24" x2="138" y2="14" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="138" cy="13.5" r="1.3" fill="#ffffff"/>' +
+          '<path d="M4,27 L128,27 L149,21 L142,38 L10,38 Z" fill="#10253f" stroke="#64748b" stroke-width="0.9"/><path d="M8,34.5 L143.5,34.5 L142,38 L10,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="35" cy="15.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "tanker",
+        speed: 14,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="13" y="7" width="7" height="10" rx="1" fill="#dc2626" stroke="#0f172a" stroke-width="0.7"/><rect x="13" y="10" width="7" height="2" fill="#f8fafc"/>' +
+          '<path d="M16,28 L16,12 L34,12 L36,28 Z" fill="#f8fafc" stroke="#334155" stroke-width="0.8"/><rect x="27" y="14" width="7" height="2.6" fill="#0ea5e9"/><rect class="lt-ship-window-glow" x="19" y="18.5" width="12" height="1.5" fill="#fde047"/><rect class="lt-ship-window-glow" x="19" y="22" width="12" height="1.5" fill="#fde047" opacity="0.75"/><line x1="25" y1="12" x2="25" y2="3" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="25" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<line x1="37" y1="26.2" x2="127" y2="26.2" stroke="#cbd5e1" stroke-width="1.6"/><line x1="37" y1="24.2" x2="122" y2="24.2" stroke="#f59e0b" stroke-width="1.2"/><rect x="76" y="21" width="12" height="7" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.6"/><line x1="82" y1="21" x2="96" y2="12" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>' +
+          '<line x1="56" y1="26" x2="56" y2="19" stroke="#94a3b8" stroke-width="1"/><line x1="108" y1="26" x2="108" y2="19" stroke="#94a3b8" stroke-width="1"/><line x1="138" y1="24" x2="138" y2="14" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="138" cy="13.5" r="1.3" fill="#ffffff"/>' +
+          '<path d="M4,28 L128,28 L149,23 L143,38 L10,38 Z" fill="#111827" stroke="#64748b" stroke-width="0.9"/><line x1="14" y1="30.5" x2="140" y2="30.5" stroke="#e2e8f0" stroke-width="0.9" opacity="0.7"/><path d="M8,34 L144,34 L143,38 L10,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="34" cy="15.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "cruise",
+        speed: 18,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<path d="M42,10 L48,4 L57,4 L55,10 Z" fill="#dc2626" stroke="#0f172a" stroke-width="0.6"/><path d="M82,10 L86,5 L93,5 L92,10 Z" fill="#0284c7" stroke="#0f172a" stroke-width="0.6"/>' +
+          '<path d="M16,28 L18,16 L30,10 L108,10 L122,19 L128,28 Z" fill="#f8fafc" stroke="#475569" stroke-width="0.8"/><rect class="lt-ship-window-glow" x="26" y="13" width="82" height="2" rx="1" fill="#fde047" opacity="0.92"/><rect class="lt-ship-window-glow" x="22" y="17.5" width="94" height="2.2" rx="1" fill="#fef08a" opacity="0.92"/><rect class="lt-ship-window-glow" x="19" y="22.5" width="102" height="2.2" rx="1" fill="#fde047" opacity="0.88"/><path d="M106,12 L117,12 L122,17 L106,17 Z" fill="#0ea5e9"/><line x1="110" y1="10" x2="110" y2="3" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="110" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<path d="M8,28 L128,28 L150,24 L141,38 L12,38 Z" fill="#0f2942" stroke="#94a3b8" stroke-width="0.9"/><line x1="12" y1="30.5" x2="144" y2="29" stroke="#38bdf8" stroke-width="1.4"/><path d="M11,35.5 L142,35.5 L141,38 L12,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="119" cy="15.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "roro",
+        speed: 17,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="24" y="6" width="8" height="6" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="0.7"/><rect x="24" y="6" width="8" height="2" fill="#f97316"/><line x1="118" y1="11" x2="118" y2="3" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="118" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<path d="M10,33 L10,12 L126,12 L145,21 L141,38 L12,38 Z" fill="#e2e8f0" stroke="#334155" stroke-width="0.9"/><path d="M11,28 L143,28 L141,38 L12,38 Z" fill="#1e3a8a"/><rect x="12" y="25.5" width="128" height="2.6" fill="#f97316"/><path d="M108,14.5 L125,14.5 L131,18.5 L108,18.5 Z" fill="#0ea5e9"/>' +
+          '<g fill="#475569" opacity="0.65"><rect x="22" y="16" width="10" height="1.8" rx="0.5"/><rect x="38" y="16" width="10" height="1.8" rx="0.5"/><rect x="54" y="16" width="10" height="1.8" rx="0.5"/><rect x="70" y="16" width="10" height="1.8" rx="0.5"/><rect x="86" y="16" width="10" height="1.8" rx="0.5"/><rect x="22" y="21" width="10" height="1.8" rx="0.5"/><rect x="38" y="21" width="10" height="1.8" rx="0.5"/><rect x="54" y="21" width="10" height="1.8" rx="0.5"/><rect x="70" y="21" width="10" height="1.8" rx="0.5"/><rect x="86" y="21" width="10" height="1.8" rx="0.5"/></g>' +
+          '<line x1="12" y1="26" x2="20" y2="34" stroke="#cbd5e1" stroke-width="1.3"/><path d="M12,35 L142,35 L141,38 L12,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="127" cy="16.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "lng",
+        speed: 15,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/><path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="14" y="7" width="6.5" height="9" rx="1" fill="#0284c7" stroke="#0f172a" stroke-width="0.7"/><rect x="14" y="7" width="6.5" height="2.4" fill="#f8fafc"/><path d="M16,28 L16,12 L33,12 L35,28 Z" fill="#f8fafc" stroke="#334155" stroke-width="0.8"/><rect x="26" y="14" width="6.5" height="2.5" fill="#0ea5e9"/><rect class="lt-ship-window-glow" x="19" y="19" width="11" height="1.5" fill="#fde047" opacity="0.85"/><line x1="25" y1="12" x2="25" y2="3" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="25" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<g stroke="#475569" stroke-width="0.8"><path d="M39,28 A9.5,11 0 0,1 58,28 Z" fill="#f1f5f9"/><path d="M61,28 A9.5,11 0 0,1 80,28 Z" fill="#f8fafc"/><path d="M83,28 A9.5,11 0 0,1 102,28 Z" fill="#f1f5f9"/><path d="M105,28 A9.5,11 0 0,1 124,28 Z" fill="#f8fafc"/></g>' +
+          '<line x1="46" y1="16.5" x2="117" y2="16.5" stroke="#38bdf8" stroke-width="1.3"/><line x1="138" y1="24" x2="138" y2="14" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="138" cy="13.5" r="1.3" fill="#ffffff"/>' +
+          '<path d="M4,28 L128,28 L149,22 L142,38 L10,38 Z" fill="#0f2942" stroke="#64748b" stroke-width="0.9"/><line x1="10" y1="30.5" x2="142" y2="30.5" stroke="#38bdf8" stroke-width="1.1" opacity="0.8"/><path d="M8,34.5 L143.5,34.5 L142,38 L10,38 Z" fill="#b91c1c"/><circle class="lt-night-only" cx="33" cy="15.5" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "tug",
+        speed: 20,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M22,36 Q10,34 -2,37" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M20,39 Q6,40 -8,38" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.65"/><path d="M119,37 Q125,33 129,37" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>' +
+          '<rect x="52" y="13" width="6" height="12" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.7"/><rect x="52" y="13" width="6" height="2.6" fill="#0f172a"/><rect x="60" y="14" width="5.5" height="11" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.7"/><rect x="60" y="14" width="5.5" height="2.4" fill="#0f172a"/>' +
+          '<path d="M62,27 L67,13 L92,13 L98,27 Z" fill="#f8fafc" stroke="#334155" stroke-width="0.8"/><polygon points="73,15.5 91,15.5 94.5,21.5 73,21.5" fill="#0ea5e9"/><line x1="80" y1="13" x2="80" y2="3" stroke="#cbd5e1" stroke-width="1.2"/><line x1="74" y1="7" x2="86" y2="7" stroke="#cbd5e1" stroke-width="1"/><circle class="lt-night-only" cx="80" cy="2.5" r="1.4" fill="#ffffff"/>' +
+          '<path d="M26,28 L60,28 L64,25 L106,25 L122,22 L119,38 L30,38 Z" fill="#b91c1c" stroke="#0f172a" stroke-width="0.9"/><path d="M27,31 L120,31 L119,38 L30,38 Z" fill="#0f172a"/><rect x="115" y="23" width="6" height="10" rx="2" fill="#1e293b" stroke="#64748b" stroke-width="0.7"/><circle cx="48" cy="34" r="3" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><circle cx="62" cy="34" r="3" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><circle cx="76" cy="34" r="3" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><circle cx="90" cy="34" r="3" fill="#1e293b" stroke="#64748b" stroke-width="0.8"/><circle class="lt-night-only" cx="93" cy="18" r="1.6" fill="#ef4444"/>'
+      },
+      {
+        id: "patrol",
+        speed: 22,
+        flipTx: 132,
+        scale: 0.88,
+        yOffset: 48,
+        art:
+          '<g class="wake-pulse"><path d="M8,36 Q-4,34 -18,37" stroke="#bae6fd" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M6,39 Q-8,40 -22,38" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.65"/><path d="M139,37 Q146,33 150,37" stroke="#ffffff" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>' +
+          '<path d="M44,23 L48,14 L56,14 L58,23 Z" fill="#64748b" stroke="#0f172a" stroke-width="0.7"/><path d="M62,25 L67,13 L92,13 L100,25 Z" fill="#94a3b8" stroke="#334155" stroke-width="0.8"/><polygon points="78,15.5 91,15.5 94.5,19.5 78,19.5" fill="#0f172a"/><line x1="78" y1="13" x2="78" y2="3" stroke="#e2e8f0" stroke-width="1.2"/><line x1="72" y1="7" x2="84" y2="7" stroke="#e2e8f0" stroke-width="1.2"/><circle class="lt-night-only" cx="78" cy="2.5" r="1.4" fill="#38bdf8"/>' +
+          '<path d="M12,26 L128,25 L147,20 L138,38 L16,38 Z" fill="#64748b" stroke="#1e293b" stroke-width="0.9"/><path d="M15,34.5 L140,34.5 L138,38 L16,38 Z" fill="#334155"/><polygon points="118,25 123,25 117,34.5 112,34.5" fill="#dc2626"/><polygon points="124,25 127,25 121,34.5 118,34.5" fill="#f8fafc"/><polygon points="128,25 131,25 125,34.5 122,34.5" fill="#0284c7"/><path d="M108,25 L111,21 L117,21 L119,25 Z" fill="#475569"/><line x1="117" y1="22.5" x2="127" y2="21.2" stroke="#cbd5e1" stroke-width="1.2"/><circle class="lt-night-only" cx="94" cy="17.5" r="1.6" fill="#ef4444"/>'
+      }
+    ];
     var ltAnim = {
       init: false,
       curLeft: 0,
@@ -31,6 +140,7 @@
       boatVelX: 0,
       boatFacing: 1,
       shipX: 720,
+      shipIdx: 0,
       shipInit: false,
       rafId: 0,
       lastTs: 0,
@@ -38,6 +148,18 @@
       lastSceneH: 0,
       lastTheme: ""
     };
+
+    function applyLtShipArt() {
+      var s = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
+      var flipEl = document.getElementById("ltCargoShipFlip");
+      var artEl = document.getElementById("ltCargoShipArt");
+      if (flipEl) {
+        flipEl.setAttribute("transform", "translate(" + s.flipTx + ", 0) scale(-" + s.scale + ", " + s.scale + ")");
+      }
+      if (artEl) {
+        artEl.innerHTML = s.art;
+      }
+    }
 
     function isLtDarkTheme() {
       return document.documentElement.getAttribute("data-theme") === "dark";
@@ -198,7 +320,7 @@
           nightSkyHtml +=
             '<g id="ltMoonGroup">' +
               '<circle cx="' + moonX + '" cy="' + moonY + '" r="22" fill="url(#ltMoonHalo)"/>' +
-              '<path transform="translate(' + moonX + ',' + moonY + ')" d="M8.27,6.47 A10.5,10.5 0 1,1 -0.21,-10.5 A9.5,9.5 0 0,0 8.27,6.47 Z" fill="#fef08a"/>' +
+              '<g transform="translate(' + moonX + ',' + moonY + ')"><path d="' + LT_CRESCENT_MOON_PATH + '" fill="#fef08a"/></g>' +
               '<g class="moon-shimmer">' +
                 '<rect x="' + (moonX - 14) + '" y="' + (H - 22) + '" width="28" height="2" rx="1" fill="#fef08a"/>' +
                 '<rect x="' + (moonX - 10) + '" y="' + (H - 15) + '" width="20" height="1.8" rx="1" fill="#fde047"/>' +
@@ -354,6 +476,11 @@
       if (waveB) {
         waveB.setAttribute("opacity", isDark ? "0.22" : "0.50");
         waveB.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 12, 7, H + 4) + '" fill="' + (isDark ? "#7dd3fc" : "#bae6fd") + '"/>';
+      }
+
+      var shipArtEl = document.getElementById("ltCargoShipArt");
+      if (shipArtEl && !shipArtEl.innerHTML) {
+        applyLtShipArt();
       }
     }
 
@@ -563,8 +690,8 @@
         if (bar) bar.style.display = "none";
       }
 
-      // 3. Cano Hoa tiêu lướt đón đồng bộ & tự quay mũi trái/phải + đổi đèn mạn Xanh/Đỏ
-      var boatY = H - 28;
+      // 3. Cano Hoa tiêu lướt đón đồng bộ (tỷ lệ 0.82) & tự quay mũi trái/phải + đổi đèn mạn Xanh/Đỏ
+      var boatY = H - 30;
       var pilotMover = document.getElementById("ltPilotBoatMover");
       var pilotFlip = document.getElementById("ltPilotBoatFlip");
       var pilotLight = document.getElementById("ltPilotSideLight");
@@ -572,14 +699,15 @@
         pilotMover.setAttribute("transform", "translate(" + ltAnim.boatX.toFixed(1) + "," + boatY.toFixed(1) + ")");
       }
       if (pilotFlip) {
-        pilotFlip.setAttribute("transform", ltAnim.boatFacing < 0 ? "translate(60, 0) scale(-1, 1)" : "");
+        pilotFlip.setAttribute("transform", ltAnim.boatFacing < 0 ? "translate(60, 0) scale(-0.82, 0.82)" : "scale(0.82)");
       }
       if (pilotLight) {
         pilotLight.setAttribute("fill", ltAnim.boatFacing < 0 ? "#ef4444" : "#10b981");
       }
 
-      // 4. Tàu Hàng Rời 3 Cần Cẩu (mũi hướng trái, chạy từ phải sang trái)
-      var shipY = H - 48;
+      // 4. Tàu biển 8 loại luân phiên (mũi hướng trái, chạy từ phải sang trái)
+      var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
+      var shipY = H - curShip.yOffset;
       var cargoMover = document.getElementById("ltCargoShipMover");
       if (cargoMover) {
         cargoMover.setAttribute("transform", "translate(" + ltAnim.shipX.toFixed(1) + "," + shipY.toFixed(1) + ")");
@@ -610,14 +738,19 @@
       ltAnim.boatVelX = (ltAnim.boatVelX + (ltAnim.boatTargetX - ltAnim.boatX) * k2 * dt) / (1 + c2 * dt);
       ltAnim.boatX += ltAnim.boatVelX * dt;
 
-      // Tàu Hàng Rời chạy khoan thai từ phải sang trái (~16px/s)
+      // 8 loại tàu biển luân phiên chạy khoan thai từ phải sang trái
       var hdr = document.getElementById("ltVhfHeader");
       var W = hdr ? hdr.clientWidth : 1000;
       var reduced = isLtReducedMotion();
+      var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
 
       if (!reduced) {
-        ltAnim.shipX -= 16 * dt;
-        if (ltAnim.shipX < -170) ltAnim.shipX = W + 35;
+        ltAnim.shipX -= curShip.speed * dt;
+        if (ltAnim.shipX < -170) {
+          ltAnim.shipX = W + 35;
+          ltAnim.shipIdx = (ltAnim.shipIdx + 1) % LT_SHIPS.length;
+          applyLtShipArt();
+        }
       }
 
       paintLtVhfFrame();

@@ -37,6 +37,8 @@
       }
       if (pageId === "pageThoiTiet" && typeof initThoiTietIfNeeded === "function") {
         initThoiTietIfNeeded();
+      } else if (typeof syncThoiTietAnimationState === "function") {
+        syncThoiTietAnimationState();
       }
       if (pageId === "pageLichTruc") {
         if (typeof ltCache !== "undefined" && ltCache.months.length === 0) {
@@ -2861,6 +2863,9 @@ function setButtonState(btn, state, text) {
           }
           if (typeof pauseLtVhfScene === "function") {
             pauseLtVhfScene(true);
+          }
+          if (typeof syncThoiTietAnimationState === "function") {
+            syncThoiTietAnimationState();
           }
           if (typeof ltCache !== "undefined") {
             ltCache.months = [];
