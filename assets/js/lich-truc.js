@@ -75,10 +75,6 @@
       return todayInMonth > 0 && ltCache.selectedDay === todayInMonth;
     }
 
-    function getLtVhfFreq(day, isToday) {
-      return isToday ? "156.800 MHz" : ("156." + String(100 + day * 25).slice(0, 3) + " MHz");
-    }
-
     function clearLtAutoReset() {
       if (ltAutoResetTimer) {
         clearTimeout(ltAutoResetTimer);
@@ -172,8 +168,7 @@
         skyHtml +=
           '<g id="ltMoonGroup">' +
             '<circle cx="' + moonX + '" cy="' + moonY + '" r="22" fill="url(#ltMoonHalo)"/>' +
-            '<circle cx="' + moonX + '" cy="' + moonY + '" r="10.5" fill="#fef08a"/>' +
-            '<circle cx="' + (moonX + 4.4) + '" cy="' + (moonY - 2.2) + '" r="9.4" fill="#102847"/>' +
+            '<path transform="translate(' + moonX + ',' + moonY + ')" d="M8.27,6.47 A10.5,10.5 0 1,1 -0.21,-10.5 A9.5,9.5 0 0,0 8.27,6.47 Z" fill="#fef08a"/>' +
             '<g class="moon-shimmer">' +
               '<rect x="' + (moonX - 14) + '" y="' + (H - 22) + '" width="28" height="2" rx="1" fill="#fef08a"/>' +
               '<rect x="' + (moonX - 10) + '" y="' + (H - 15) + '" width="20" height="1.8" rx="1" fill="#fde047"/>' +
@@ -232,22 +227,21 @@
       }
     }
 
-    function updateLtBeamPalette(isToday) {
-      var useBlue = !isToday;
+    function updateLtBeamPalette() {
       var setAttr = function (id, attr, val) {
         var el = document.getElementById(id);
         if (el) el.setAttribute(attr, val);
       };
-      setAttr("ltBo0", "stop-color", useBlue ? "#bae6fd" : "#fef08a");
-      setAttr("ltBo1", "stop-color", useBlue ? "#38bdf8" : "#fde047");
-      setAttr("ltBo2", "stop-color", useBlue ? "#0284c7" : "#fb923c");
-      setAttr("ltBc1", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
-      setAttr("ltBc2", "stop-color", useBlue ? "#38bdf8" : "#fbbf24");
-      setAttr("ltLh1", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
-      setAttr("ltLh2", "stop-color", useBlue ? "#38bdf8" : "#fbbf24");
-      setAttr("ltHs0", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
-      setAttr("ltHs1", "stop-color", useBlue ? "#0284c7" : "#fb923c");
-      setAttr("ltBeamFootBar", "fill", useBlue ? "#38bdf8" : "#fb923c");
+      setAttr("ltBo0", "stop-color", "#fef08a");
+      setAttr("ltBo1", "stop-color", "#fde047");
+      setAttr("ltBo2", "stop-color", "#fb923c");
+      setAttr("ltBc1", "stop-color", "#fef08a");
+      setAttr("ltBc2", "stop-color", "#fbbf24");
+      setAttr("ltLh1", "stop-color", "#fef08a");
+      setAttr("ltLh2", "stop-color", "#fbbf24");
+      setAttr("ltHs0", "stop-color", "#fef08a");
+      setAttr("ltHs1", "stop-color", "#fb923c");
+      setAttr("ltBeamFootBar", "fill", "#fb923c");
     }
 
     function renderLtVhfHeaderUI(m) {
@@ -261,7 +255,6 @@
       var statusPill = document.getElementById("ltVhfStatusPill");
       var statusText = document.getElementById("ltVhfStatusText");
       var titleMain = document.getElementById("ltVhfTitleMain");
-      var titleSub = document.getElementById("ltVhfTitleSub");
       var scanBtn = document.getElementById("btnLtScan");
       var ch16Btn = document.getElementById("btnLtCh16");
 
@@ -274,11 +267,6 @@
       if (titleMain) {
         titleMain.textContent = "PILOTBOAT · THÁNG " + pad2Lt(m.month) + "/" + m.year;
       }
-      if (titleSub) {
-        titleSub.textContent = isToday
-          ? "★ CH 16 · TRỰC CHIẾN 24/24"
-          : ("SOI NGÀY " + dStr + " · " + getLtVhfFreq(d, false));
-      }
       if (scanBtn) {
         scanBtn.classList.toggle("is-scanning", Boolean(ltScanTimer));
         scanBtn.textContent = ltScanTimer ? "STOP" : "SCAN";
@@ -288,7 +276,7 @@
           ? ("Về Hôm nay (" + pad2Lt(todayInMonth) + "/" + pad2Lt(m.month) + ")")
           : ("Về ngày 01/" + pad2Lt(m.month));
       }
-      updateLtBeamPalette(isToday);
+      updateLtBeamPalette();
     }
 
     function paintLtVhfFrame() {
@@ -559,7 +547,7 @@
       }
       ltAnim.boatTargetX = nextBoatX;
 
-      updateLtBeamPalette(isLtSelectedToday(getSelectedLtMonth()));
+      updateLtBeamPalette();
 
       var snap = Boolean(instant) || !ltAnim.init || isLtReducedMotion();
       if (snap) {
