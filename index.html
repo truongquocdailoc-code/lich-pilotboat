@@ -402,36 +402,194 @@
         </div>
 
         <!-- TẦNG 3 & TẦNG 4: BẢNG LỊCH TRỰC THÁNG + CHÚ THÍCH & BÁO CÁO ĐỊNH BIÊN -->
-        <div class="card">
-          <div class="lt-banner-bar no-print">
-            <div class="toolbar">
-              <button type="button" id="btnToggleLtCols" class="lt-btn-soft" aria-expanded="false" onclick="toggleLtStatCols()">
-                <span id="btnToggleLtColsLabel">Hiện đủ bảng lịch trực</span>
-                <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-              <button type="button" id="btnPrintLt" class="lt-btn-soft" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-                <span>In / Lưu PDF</span>
-              </button>
-              <div class="xl-help-wrap" id="ltHelpWrap">
-                <button type="button" class="xl-help-btn" id="btnLtHelp" aria-expanded="false" aria-controls="ltHelpPopover" title="Mẹo xem nhanh bảng lịch trực">?</button>
-                <div class="xl-help-popover" id="ltHelpPopover" role="dialog" aria-label="Hướng dẫn thao tác bảng Lịch trực">
-                  <h4>Mẹo xem nhanh bảng Lịch trực</h4>
-                  <ul>
-                    <li>Bấm vào <b>tên thuyền viên</b> để làm nổi bật riêng dòng đó.</li>
-                    <li>Bấm <b>số ngày</b> trên đầu cột để xem chi tiết phân công ở Tầng 2.</li>
-                  </ul>
+        <div class="card lt-table-card">
+          <div id="ltHeadingTitle" class="banner-title lt-print-heading">LỊCH TRỰC CANO VP - NT - CR</div>
+          <div class="lt-tbl-frame">
+            <div class="lt-vhf-header no-print" id="ltVhfHeader">
+              <div class="lt-vhf-scene-clip" aria-hidden="true">
+                <svg class="scene-svg" id="ltSceneSvg" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="ltBeamOuterGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="98">
+                      <stop offset="0%" id="ltBo0" stop-color="#fef08a" stop-opacity="0.60"/>
+                      <stop offset="55%" id="ltBo1" stop-color="#fde047" stop-opacity="0.25"/>
+                      <stop offset="100%" id="ltBo2" stop-color="#fb923c" stop-opacity="0.16"/>
+                    </linearGradient>
+                    <linearGradient id="ltBeamCoreGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="98">
+                      <stop offset="0%" id="ltBc0" stop-color="#ffffff" stop-opacity="0.70"/>
+                      <stop offset="48%" id="ltBc1" stop-color="#fef08a" stop-opacity="0.32"/>
+                      <stop offset="100%" id="ltBc2" stop-color="#fbbf24" stop-opacity="0.22"/>
+                    </linearGradient>
+                    <radialGradient id="ltLanternHalo" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                      <stop offset="35%" id="ltLh1" stop-color="#fef08a" stop-opacity="0.55"/>
+                      <stop offset="100%" id="ltLh2" stop-color="#fbbf24" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="ltMoonHalo" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.40"/>
+                      <stop offset="60%" stop-color="#fde68a" stop-opacity="0.12"/>
+                      <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="ltHitSpotGrad" cx="50%" cy="100%" r="65%">
+                      <stop offset="0%" id="ltHs0" stop-color="#fef08a" stop-opacity="0.88"/>
+                      <stop offset="100%" id="ltHs1" stop-color="#fb923c" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="ltBoatHeadlight" x1="0" y1="0.5" x2="1" y2="0.5">
+                      <stop offset="0%" stop-color="#fef08a" stop-opacity="0.58"/>
+                      <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+                    </linearGradient>
+                    <filter id="ltBeamBlur" x="-15%" y="-15%" width="130%" height="130%">
+                      <feGaussianBlur stdDeviation="2.4"/>
+                    </filter>
+                  </defs>
+
+                  <!-- 1. Sao trời & Vầng Trăng Khuyết + Phản chiếu mặt nước -->
+                  <g id="ltLayerSky"></g>
+
+                  <!-- 2. Tháp Hải Đăng + Chùm Đèn Xoay Chiếu Đúng Ngày (Cam / Xanh) -->
+                  <g id="ltLayerLighthouse">
+                    <polygon id="ltBeamOuterPoly" fill="url(#ltBeamOuterGrad)" filter="url(#ltBeamBlur)"/>
+                    <polygon id="ltBeamCorePoly" fill="url(#ltBeamCoreGrad)"/>
+                    <path id="ltLhBody" fill="#1e3a5f" stroke="#64748b" stroke-width="1"/>
+                    <rect id="ltLhStripe" width="7" height="5" fill="#ea580c" opacity="0.88"/>
+                    <rect id="ltLhGlass" width="10" height="8" rx="1.2" fill="#0b1a2e" stroke="#fbbf24" stroke-width="1"/>
+                    <polygon id="ltLhRoof" fill="#ea580c"/>
+                    <circle id="ltLhHalo" r="16" fill="url(#ltLanternHalo)"/>
+                    <circle id="ltLhBulb" r="3.2" fill="#ffffff"/>
+                  </g>
+
+                  <!-- 3. TÀU HÀNG RỜI 3 CẦN CẨU (tách thẻ flip ra ngoài .ship-bob -> mũi hướng trái) -->
+                  <g id="ltLayerCargoShip">
+                    <g id="ltCargoShipMover">
+                      <g id="ltCargoShipFlip" transform="translate(132, 0) scale(-0.88, 0.88)">
+                        <g class="ship-bob">
+                          <g class="wake-pulse">
+                            <path d="M-2,36 Q-14,34 -26,37" stroke="#bae6fd" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/>
+                            <path d="M-4,39 Q-18,40 -32,38" stroke="#ffffff" stroke-width="1.1" fill="none" stroke-linecap="round" opacity="0.6"/>
+                            <path d="M144,37 Q150,33 154,37" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+                          </g>
+                          <rect x="14" y="8" width="6.5" height="9" rx="1" fill="#eab308" stroke="#0f172a" stroke-width="0.7"/>
+                          <rect x="14" y="8" width="6.5" height="2.4" fill="#1e293b"/>
+                          <path d="M17,28 L17,13 L33,13 L36,28 Z" fill="#f1f5f9" stroke="#334155" stroke-width="0.8"/>
+                          <rect x="27" y="15" width="6.5" height="2.5" fill="#0ea5e9"/>
+                          <rect x="20" y="20" width="11" height="1.6" fill="#fde047" opacity="0.8"/>
+                          <line x1="26" y1="13" x2="26" y2="4" stroke="#cbd5e1" stroke-width="1"/>
+                          <circle cx="26" cy="3.5" r="1.3" fill="#ffffff"/>
+                          <rect x="41" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/>
+                          <rect x="64" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/>
+                          <rect x="87" y="24.5" width="17" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/>
+                          <rect x="110" y="24.5" width="15" height="3.5" rx="0.6" fill="#9a3412" stroke="#0f172a" stroke-width="0.5"/>
+                          <g stroke="#e2e8f0" stroke-linecap="round">
+                            <rect x="59" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/>
+                            <line x1="61" y1="18" x2="77" y2="8" stroke-width="1.6"/>
+                            <line x1="61" y1="15" x2="77" y2="8" stroke-width="0.7" opacity="0.7"/>
+                            <rect x="82" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/>
+                            <line x1="84" y1="18" x2="100" y2="8" stroke-width="1.6"/>
+                            <line x1="84" y1="15" x2="100" y2="8" stroke-width="0.7" opacity="0.7"/>
+                            <rect x="105" y="17" width="3.5" height="11" fill="#cbd5e1" stroke="none"/>
+                            <line x1="107" y1="18" x2="123" y2="8" stroke-width="1.6"/>
+                            <line x1="107" y1="15" x2="123" y2="8" stroke-width="0.7" opacity="0.7"/>
+                          </g>
+                          <line x1="139" y1="24" x2="139" y2="14" stroke="#cbd5e1" stroke-width="1"/>
+                          <circle cx="139" cy="13.5" r="1.3" fill="#ffffff"/>
+                          <path d="M4,28 L128,28 L149,22 L142,38 L10,38 Z" fill="#172a45" stroke="#64748b" stroke-width="0.9"/>
+                          <path d="M8,34.5 L143.5,34.5 L142,38 L10,38 Z" fill="#b91c1c"/>
+                          <circle cx="34" cy="16.5" r="1.6" fill="#ef4444"/>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 4. Sóng lớp 1 (#38bdf8 opacity 0.30) -->
+                  <g id="ltLayerOldWaveA" class="old-wave-a" opacity="0.30"></g>
+
+                  <!-- 5. CANO HOA TIÊU (tách thẻ flip ra ngoài .pilot-bob -> quay đầu trái/phải) -->
+                  <g id="ltLayerPilotBoat">
+                    <g id="ltPilotBoatMover">
+                      <g id="ltPilotBoatFlip">
+                        <g class="pilot-bob">
+                          <polygon points="56,12 104,4 104,22" fill="url(#ltBoatHeadlight)"/>
+                          <g class="wake-pulse">
+                            <path d="M-2,17 Q-15,15 -28,18" stroke="#bae6fd" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-dasharray="6 4"/>
+                            <path d="M-4,20 Q-18,21 -34,19" stroke="#ffffff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity="0.65"/>
+                          </g>
+                          <path d="M0,13 L46,13 L60,8 L52,19 L4,19 Z" fill="#17304f" stroke="#94a3b8" stroke-width="1"/>
+                          <path d="M2,14.5 L54,11.8" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/>
+                          <path d="M13,13 L18,4 L36,4 L41,13 Z" fill="#e2e8f0" stroke="#334155" stroke-width="0.9"/>
+                          <path d="M20,6.2 L34.5,6.2 L37.5,11.2 L17.5,11.2 Z" fill="#0ea5e9"/>
+                          <path d="M22,6.2 L26,6.2 L23,11.2 L19.5,11.2 Z" fill="#ffffff" opacity="0.45"/>
+                          <line x1="25" y1="4" x2="25" y2="-6" stroke="#cbd5e1" stroke-width="1.3"/>
+                          <line x1="21" y1="-1" x2="29" y2="-1" stroke="#cbd5e1" stroke-width="1"/>
+                          <circle cx="25" cy="-6.5" r="2" fill="#ffffff"/>
+                          <circle cx="25" cy="-2.8" r="1.9" fill="#ef4444"/>
+                          <circle id="ltPilotSideLight" cx="53" cy="10.2" r="1.6" fill="#10b981"/>
+                          <path class="wake-pulse" d="M55,17 Q61,13 64,17" stroke="#ffffff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- 6. Sóng lớp 2 (#7dd3fc opacity 0.22) -->
+                  <g id="ltLayerOldWaveB" class="old-wave-b" opacity="0.22"></g>
+
+                  <!-- 7. Điểm sáng hắt khi chùm đèn chạm đỉnh cột ngày -->
+                  <ellipse id="ltBeamHitSpot" rx="22" ry="7" fill="url(#ltHitSpotGrad)"/>
+                  <rect id="ltBeamFootBar" height="3" rx="1.5" fill="#fb923c"/>
+                </svg>
+              </div>
+
+              <!-- GÓC TRÁI: LCD VHF CỐ ĐỊNH 194PX + 4 PHÍM CỨNG -->
+              <div class="vhf-left-stack">
+                <div class="vhf-status-pill" id="ltVhfStatusPill">
+                  <span class="vhf-led-dot" aria-hidden="true"></span>
+                  <span id="ltVhfStatusText">CH 16 · --, --/--</span>
+                </div>
+                <div class="vhf-key-group" role="group" aria-label="Điều khiển ngày VHF">
+                  <button type="button" class="vhf-key" id="btnLtStepPrev" onclick="stepLtDay(-1)" title="Ngày trước (◀)" aria-label="Ngày trước">◀</button>
+                  <button type="button" class="vhf-key" id="btnLtStepNext" onclick="stepLtDay(1)" title="Ngày sau (▶)" aria-label="Ngày sau">▶</button>
+                  <button type="button" class="vhf-key key-ch16" id="btnLtCh16" onclick="jumpLtCh16()" title="Về Hôm nay (CH16)">CH16</button>
+                  <button type="button" class="vhf-key key-scan" id="btnLtScan" onclick="toggleLtScan()" title="Tự động quét từng ngày">SCAN</button>
+                </div>
+              </div>
+
+              <!-- GIỮA: TIÊU ĐỀ GỌN -->
+              <div class="vhf-center-title">
+                <div class="ht-main" id="ltVhfTitleMain">PILOTBOAT · THÁNG --/----</div>
+                <div class="ht-sub" id="ltVhfTitleSub">★ CH 16 · TRỰC CHIẾN 24/24</div>
+              </div>
+
+              <!-- GÓC PHẢI (HÀNG TRÊN): 3 NÚT CHỨC NĂNG HIỆN CÓ -->
+              <div class="vhf-right-tools">
+                <button type="button" id="btnToggleLtCols" class="lt-btn-soft" aria-expanded="false" onclick="toggleLtStatCols()">
+                  <span id="btnToggleLtColsLabel">Hiện đủ bảng lịch trực</span>
+                  <svg class="toggle-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <button type="button" id="btnPrintLt" class="lt-btn-soft" onclick="window.print()" title="In / Lưu PDF" aria-label="In / Lưu PDF">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                  <span>In / Lưu PDF</span>
+                </button>
+                <div class="xl-help-wrap" id="ltHelpWrap">
+                  <button type="button" class="xl-help-btn" id="btnLtHelp" aria-expanded="false" aria-controls="ltHelpPopover" title="Mẹo xem nhanh bảng lịch trực">?</button>
+                  <div class="xl-help-popover" id="ltHelpPopover" role="dialog" aria-label="Hướng dẫn thao tác bảng Lịch trực">
+                    <h4>Mẹo thao tác nhanh bảng Lịch trực</h4>
+                    <ul>
+                      <li>Bấm vào <b>số ngày hoặc bất kỳ ô ca trực nào</b> để chọn ngày và đồng bộ phân công ở Tầng 2.</li>
+                      <li>Bấm vào <b>tên thuyền viên</b> để làm nổi bật riêng dòng đó.</li>
+                      <li>Bấm <b>CH16</b> để về Hôm nay, <b>SCAN</b> để tự động quét từng ngày, hoặc dùng phím <b>◀ / ▶</b> để đổi ngày nhanh (<b>Esc</b> để dừng SCAN).</li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div id="ltHeadingTitle" class="banner-title">LỊCH TRỰC CANO VP - NT - CR</div>
-          <div class="table-wrap result-table-wrap">
-            <div id="ltTableContainer" style="padding: 16px;">
-              <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
-              <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
-              <div class="skeleton-line w-md" style="display:block;"></div>
+            <div class="table-wrap result-table-wrap lt-tbl-scroll" id="ltTableScroll">
+              <div class="lt-tbl-rel" id="ltTableRel">
+                <div class="col-signal-beam is-today is-hidden" id="ltColBeam" aria-hidden="true"></div>
+                <div id="ltTableContainer" style="padding: 16px;">
+                  <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
+                  <div class="skeleton-line w-lg" style="display:block; margin-bottom:10px;"></div>
+                  <div class="skeleton-line w-md" style="display:block;"></div>
+                </div>
+              </div>
             </div>
           </div>
 

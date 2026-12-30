@@ -38,8 +38,15 @@
       if (pageId === "pageThoiTiet" && typeof initThoiTietIfNeeded === "function") {
         initThoiTietIfNeeded();
       }
-      if (pageId === "pageLichTruc" && typeof ltCache !== "undefined" && ltCache.months.length === 0) {
-        if (typeof loadLichTrucFromApi === "function") loadLichTrucFromApi(false);
+      if (pageId === "pageLichTruc") {
+        if (typeof ltCache !== "undefined" && ltCache.months.length === 0) {
+          if (typeof loadLichTrucFromApi === "function") loadLichTrucFromApi(false);
+        }
+        if (typeof resumeLtVhfScene === "function") {
+          requestAnimationFrame(function () { resumeLtVhfScene(true); });
+        }
+      } else if (typeof pauseLtVhfScene === "function") {
+        pauseLtVhfScene(true);
       }
       if (typeof updateNavSlidingIndicator === "function") {
         requestAnimationFrame(updateNavSlidingIndicator);
@@ -157,6 +164,13 @@ document.addEventListener("keydown", function (e) {
   if (closedPopoverOrDropdown) {
     e.preventDefault();
     e.stopImmediatePropagation();
+    return;
+  }
+
+  if (typeof isLtScanActive === "function" && isLtScanActive()) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (typeof stopLtScan === "function") stopLtScan(true);
     return;
   }
 
@@ -2844,6 +2858,9 @@ function setButtonState(btn, state, text) {
             gioHdCache.rows = [];
             gioHdCache.selectedIdx = -1;
             gioHdCache.showAllRows = false;
+          }
+          if (typeof pauseLtVhfScene === "function") {
+            pauseLtVhfScene(true);
           }
           if (typeof ltCache !== "undefined") {
             ltCache.months = [];

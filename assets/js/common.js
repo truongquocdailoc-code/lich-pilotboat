@@ -39,6 +39,9 @@
     if (typeof global.positionGioHdBarLabels === "function") {
       requestAnimationFrame(global.positionGioHdBarLabels);
     }
+    if (typeof global.syncLtVhfLayout === "function") {
+      requestAnimationFrame(global.syncLtVhfLayout);
+    }
   }
 
   function togglePilotTheme() {
@@ -312,6 +315,9 @@
     if (typeof global.positionGioHdBarLabels === "function") {
       requestAnimationFrame(global.positionGioHdBarLabels);
     }
+    if (typeof global.syncLtVhfLayout === "function") {
+      requestAnimationFrame(global.syncLtVhfLayout);
+    }
   }
 
   function togglePilotFocusMode() {
@@ -340,6 +346,10 @@
     if (document.querySelector(".pill-dropdown.open")) return true;
 
     if (typeof global.isPilotBrushActive === "function" && global.isPilotBrushActive()) {
+      return true;
+    }
+
+    if (typeof global.isLtScanActive === "function" && global.isLtScanActive()) {
       return true;
     }
     return false;

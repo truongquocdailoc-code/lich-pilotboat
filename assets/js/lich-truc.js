@@ -13,6 +13,71 @@
       isLoading: false
     };
     var ltAutoResetTimer = null;
+    var ltScanTimer = null;
+    var ltHoverDay = "";
+    var ltVhfEventsBound = false;
+    var ltVhfResizeObserver = null;
+    var ltReducedMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    var ltAnim = {
+      init: false,
+      curLeft: 0,
+      curWidth: 30,
+      velLeft: 0,
+      velWidth: 0,
+      targetLeft: 0,
+      targetWidth: 30,
+      boatX: 310,
+      boatTargetX: 310,
+      boatVelX: 0,
+      boatFacing: 1,
+      shipX: 720,
+      rafId: 0,
+      lastTs: 0,
+      lastSceneW: 0,
+      lastSceneH: 0
+    };
+
+    function isLtReducedMotion() {
+      return Boolean(ltReducedMotionMQ && ltReducedMotionMQ.matches);
+    }
+
+    function isLtViewActive() {
+      var pageLt = document.getElementById("pageLichTruc");
+      var viewLt = document.getElementById("ltViewLichTruc");
+      return Boolean(
+        pageLt && pageLt.classList.contains("active") &&
+        viewLt && viewLt.classList.contains("active")
+      );
+    }
+
+    function isLtVhfSceneVisible() {
+      if (document.hidden) return false;
+      if (document.documentElement.getAttribute("data-auth") !== "ok") return false;
+      if (!isLtViewActive()) return false;
+      var hdr = document.getElementById("ltVhfHeader");
+      return Boolean(hdr && hdr.clientWidth > 0);
+    }
+
+    function isLtScanActive() {
+      return Boolean(ltScanTimer);
+    }
+    window.isLtScanActive = isLtScanActive;
+
+    function getLtTodayInMonth(m) {
+      if (!m) return -1;
+      var now = new Date();
+      return isCurrentRealLtMonth(m, now) ? Math.min(m.numDays, now.getDate()) : -1;
+    }
+
+    function isLtSelectedToday(m) {
+      if (!m) return false;
+      var todayInMonth = getLtTodayInMonth(m);
+      return todayInMonth > 0 && ltCache.selectedDay === todayInMonth;
+    }
+
+    function getLtVhfFreq(day, isToday) {
+      return isToday ? "156.800 MHz" : ("156." + String(100 + day * 25).slice(0, 3) + " MHz");
+    }
 
     function clearLtAutoReset() {
       if (ltAutoResetTimer) {
@@ -20,6 +85,22 @@
         ltAutoResetTimer = null;
       }
     }
+
+    function stopLtScan(updateUI) {
+      if (!ltScanTimer) return;
+      clearInterval(ltScanTimer);
+      ltScanTimer = null;
+      if (updateUI) {
+        var m = getSelectedLtMonth();
+        if (m) {
+          renderLtVhfHeaderUI(m);
+          var tbl = document.querySelector("#ltTableContainer table");
+          if (tbl) tbl.classList.remove("lt-is-scanning");
+          if (!isLtOnRealToday(m, ltCache.selectedDay)) scheduleLtAutoReset();
+        }
+      }
+    }
+    window.stopLtScan = stopLtScan;
 
     function findRealTodayLtMonthIdx() {
       var now = new Date();
@@ -35,6 +116,7 @@
     }
 
     function resetLtToRealToday() {
+      stopLtScan(false);
       clearLtAutoReset();
       var idx = findRealTodayLtMonthIdx();
       if (idx === -1) return;
@@ -47,13 +129,578 @@
 
     function scheduleLtAutoReset() {
       clearLtAutoReset();
+      if (ltScanTimer) return;
       var m = getSelectedLtMonth();
       if (isLtOnRealToday(m, ltCache.selectedDay)) return;
       if (findRealTodayLtMonthIdx() === -1) return;
       ltAutoResetTimer = setTimeout(function () {
         ltAutoResetTimer = null;
-        resetLtToRealToday();
+        if (!ltScanTimer) resetLtToRealToday();
       }, 15000);
+    }
+
+    function buildLtOldWavePath(totalW, baseY, amp, bottomY) {
+      var d = "M0," + baseY;
+      for (var x = 0; x < totalW + 320; x += 160) {
+        d += " Q" + (x + 40) + "," + (baseY - amp) + " " + (x + 80) + "," + baseY +
+             " T" + (x + 160) + "," + baseY;
+      }
+      return d + " L" + (totalW + 320) + "," + bottomY + " L0," + bottomY + " Z";
+    }
+
+    function buildLtStaticScene(W, H) {
+      var svg = document.getElementById("ltSceneSvg");
+      if (!svg) return;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+      var cx = W * 0.5;
+      var lampY = Math.max(44, H - 54);
+
+      // 1. Sao trời & Vầng Trăng Khuyết đặt tại vùng trời thoáng bên phải tiêu đề (né cụm 3 nút phải)
+      var moonX = Math.max(cx + 140, Math.min(W - 380, Math.round(W * 0.65)));
+      var moonY = 23;
+      var showMoon = W >= 760;
+
+      var skyHtml =
+        '<circle class="star-twinkle" cx="' + (W * 0.26).toFixed(0) + '" cy="18" r="1.2" fill="#e2e8f0"/>' +
+        '<circle class="star-twinkle" cx="' + (W * 0.34).toFixed(0) + '" cy="12" r="1" fill="#fde68a"/>' +
+        '<circle class="star-twinkle" cx="' + (W * 0.41).toFixed(0) + '" cy="24" r="0.9" fill="#ffffff"/>' +
+        '<circle class="star-twinkle" cx="' + (W * 0.59).toFixed(0) + '" cy="15" r="1.1" fill="#7dd3fc"/>' +
+        '<circle class="star-twinkle" cx="' + (W * 0.72).toFixed(0) + '" cy="28" r="1" fill="#e2e8f0"/>';
+
+      if (showMoon) {
+        skyHtml +=
+          '<g id="ltMoonGroup">' +
+            '<circle cx="' + moonX + '" cy="' + moonY + '" r="22" fill="url(#ltMoonHalo)"/>' +
+            '<circle cx="' + moonX + '" cy="' + moonY + '" r="10.5" fill="#fef08a"/>' +
+            '<circle cx="' + (moonX + 4.4) + '" cy="' + (moonY - 2.2) + '" r="9.4" fill="#102847"/>' +
+            '<g class="moon-shimmer">' +
+              '<rect x="' + (moonX - 14) + '" y="' + (H - 22) + '" width="28" height="2" rx="1" fill="#fef08a"/>' +
+              '<rect x="' + (moonX - 10) + '" y="' + (H - 15) + '" width="20" height="1.8" rx="1" fill="#fde047"/>' +
+              '<rect x="' + (moonX - 6) + '" y="' + (H - 9) + '" width="12" height="1.5" rx="1" fill="#fde047"/>' +
+            '</g>' +
+          '</g>';
+      }
+      var skyEl = document.getElementById("ltLayerSky");
+      if (skyEl) skyEl.innerHTML = skyHtml;
+
+      // 2. Tháp Hải đăng ở giữa
+      var lhBody = document.getElementById("ltLhBody");
+      var lhStripe = document.getElementById("ltLhStripe");
+      var lhGlass = document.getElementById("ltLhGlass");
+      var lhRoof = document.getElementById("ltLhRoof");
+      var lhHalo = document.getElementById("ltLhHalo");
+      var lhBulb = document.getElementById("ltLhBulb");
+      if (lhBody) {
+        lhBody.setAttribute(
+          "d",
+          "M" + (cx - 6.5) + "," + (H - 12) + " L" + (cx - 3.2) + "," + (lampY + 4) +
+          " L" + (cx + 3.2) + "," + (lampY + 4) + " L" + (cx + 6.5) + "," + (H - 12) + " Z"
+        );
+      }
+      if (lhStripe) {
+        lhStripe.setAttribute("x", cx - 3.5);
+        lhStripe.setAttribute("y", lampY + 12);
+      }
+      if (lhGlass) {
+        lhGlass.setAttribute("x", cx - 5);
+        lhGlass.setAttribute("y", lampY - 4);
+      }
+      if (lhRoof) {
+        lhRoof.setAttribute(
+          "points",
+          (cx - 6) + "," + (lampY - 4) + " " + cx + "," + (lampY - 10) + " " + (cx + 6) + "," + (lampY - 4)
+        );
+      }
+      if (lhHalo) {
+        lhHalo.setAttribute("cx", cx);
+        lhHalo.setAttribute("cy", lampY);
+      }
+      if (lhBulb) {
+        lhBulb.setAttribute("cx", cx);
+        lhBulb.setAttribute("cy", lampY);
+      }
+
+      // 3. 2 lớp sóng tròn mềm mại trôi ngược chiều
+      var waveA = document.getElementById("ltLayerOldWaveA");
+      var waveB = document.getElementById("ltLayerOldWaveB");
+      if (waveA) {
+        waveA.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 18, 8, H + 4) + '" fill="#38bdf8"/>';
+      }
+      if (waveB) {
+        waveB.innerHTML = '<path d="' + buildLtOldWavePath(W, H - 12, 7, H + 4) + '" fill="#7dd3fc"/>';
+      }
+    }
+
+    function updateLtBeamPalette(isToday) {
+      var useBlue = !isToday;
+      var setAttr = function (id, attr, val) {
+        var el = document.getElementById(id);
+        if (el) el.setAttribute(attr, val);
+      };
+      setAttr("ltBo0", "stop-color", useBlue ? "#bae6fd" : "#fef08a");
+      setAttr("ltBo1", "stop-color", useBlue ? "#38bdf8" : "#fde047");
+      setAttr("ltBo2", "stop-color", useBlue ? "#0284c7" : "#fb923c");
+      setAttr("ltBc1", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
+      setAttr("ltBc2", "stop-color", useBlue ? "#38bdf8" : "#fbbf24");
+      setAttr("ltLh1", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
+      setAttr("ltLh2", "stop-color", useBlue ? "#38bdf8" : "#fbbf24");
+      setAttr("ltHs0", "stop-color", useBlue ? "#7dd3fc" : "#fef08a");
+      setAttr("ltHs1", "stop-color", useBlue ? "#0284c7" : "#fb923c");
+      setAttr("ltBeamFootBar", "fill", useBlue ? "#38bdf8" : "#fb923c");
+    }
+
+    function renderLtVhfHeaderUI(m) {
+      if (!m) return;
+      var d = ltCache.selectedDay;
+      var todayInMonth = getLtTodayInMonth(m);
+      var isToday = todayInMonth > 0 && d === todayInMonth;
+      var wInfo = getLtWeekdayInfo(m.year, m.month, d);
+      var dStr = pad2Lt(d) + "/" + pad2Lt(m.month);
+
+      var statusPill = document.getElementById("ltVhfStatusPill");
+      var statusText = document.getElementById("ltVhfStatusText");
+      var titleMain = document.getElementById("ltVhfTitleMain");
+      var titleSub = document.getElementById("ltVhfTitleSub");
+      var scanBtn = document.getElementById("btnLtScan");
+      var ch16Btn = document.getElementById("btnLtCh16");
+
+      if (statusPill) statusPill.classList.toggle("is-other-day", !isToday);
+      if (statusText) {
+        statusText.textContent = isToday
+          ? ("CH 16 · " + wInfo.wd + ", " + dStr)
+          : ("NGÀY " + wInfo.wd + ", " + dStr);
+      }
+      if (titleMain) {
+        titleMain.textContent = "PILOTBOAT · THÁNG " + pad2Lt(m.month) + "/" + m.year;
+      }
+      if (titleSub) {
+        titleSub.textContent = isToday
+          ? "★ CH 16 · TRỰC CHIẾN 24/24"
+          : ("SOI NGÀY " + dStr + " · " + getLtVhfFreq(d, false));
+      }
+      if (scanBtn) {
+        scanBtn.classList.toggle("is-scanning", Boolean(ltScanTimer));
+        scanBtn.textContent = ltScanTimer ? "STOP" : "SCAN";
+      }
+      if (ch16Btn) {
+        ch16Btn.title = todayInMonth > 0
+          ? ("Về Hôm nay (" + pad2Lt(todayInMonth) + "/" + pad2Lt(m.month) + ")")
+          : ("Về ngày 01/" + pad2Lt(m.month));
+      }
+      updateLtBeamPalette(isToday);
+    }
+
+    function paintLtVhfFrame() {
+      var hdr = document.getElementById("ltVhfHeader");
+      var scrollEl = document.getElementById("ltTableScroll");
+      var relEl = document.getElementById("ltTableRel");
+      var colBeam = document.getElementById("ltColBeam");
+      if (!hdr || !scrollEl || !colBeam) return;
+
+      var W = hdr.clientWidth;
+      var H = hdr.clientHeight;
+      if (W <= 0 || H <= 0) return;
+
+      if (W !== ltAnim.lastSceneW || H !== ltAnim.lastSceneH) {
+        var firstW = ltAnim.lastSceneW === 0;
+        ltAnim.lastSceneW = W;
+        ltAnim.lastSceneH = H;
+        buildLtStaticScene(W, H);
+        if (firstW || ltAnim.shipX > W + 120) {
+          ltAnim.shipX = Math.max(360, W * 0.62);
+        }
+      }
+
+      var cx = W * 0.5;
+      var lampY = Math.max(44, H - 54);
+      var m = getSelectedLtMonth();
+      var isToday = isLtSelectedToday(m);
+
+      // 1. Khung cột bảng trượt bằng GPU translate3d
+      colBeam.style.transform = "translate3d(" + ltAnim.curLeft.toFixed(2) + "px, 0, 0)";
+      colBeam.style.width = ltAnim.curWidth.toFixed(2) + "px";
+      colBeam.classList.toggle("is-today", isToday);
+
+      // 2. Chùm đèn Hải đăng chiếu thẳng xuống khớp bề rộng đỉnh cột ngày
+      var hasBeamTarget = ltAnim.init && !colBeam.classList.contains("is-hidden");
+      var outerPoly = document.getElementById("ltBeamOuterPoly");
+      var corePoly = document.getElementById("ltBeamCorePoly");
+      var spot = document.getElementById("ltBeamHitSpot");
+      var bar = document.getElementById("ltBeamFootBar");
+
+      if (hasBeamTarget) {
+        var offsetLeft = relEl
+          ? (relEl.getBoundingClientRect().left - hdr.getBoundingClientRect().left)
+          : (-scrollEl.scrollLeft);
+        var hitLeft = ltAnim.curLeft + offsetLeft;
+        var hitRight = hitLeft + ltAnim.curWidth;
+        var hitCenterX = (hitLeft + hitRight) * 0.5;
+        var halfW = ltAnim.curWidth * 0.5;
+
+        var dx = hitCenterX - cx;
+        var dy = H - lampY;
+        var len = Math.max(1, Math.hypot(dx, dy));
+        var nx = (-dy / len) * 2.6;
+        var ny = (dx / len) * 2.6;
+
+        var lx1 = cx - nx, ly1 = lampY - ny;
+        var lx2 = cx + nx, ly2 = lampY + ny;
+        var outerPad = Math.max(12, halfW * 1.15);
+
+        if (outerPoly) {
+          outerPoly.style.display = "";
+          outerPoly.setAttribute(
+            "points",
+            lx1.toFixed(1) + "," + ly1.toFixed(1) + " " + lx2.toFixed(1) + "," + ly2.toFixed(1) + " " +
+            (hitRight + outerPad).toFixed(1) + "," + H + " " + (hitLeft - outerPad).toFixed(1) + "," + H
+          );
+        }
+        if (corePoly) {
+          corePoly.style.display = "";
+          corePoly.setAttribute(
+            "points",
+            lx1.toFixed(1) + "," + ly1.toFixed(1) + " " + lx2.toFixed(1) + "," + ly2.toFixed(1) + " " +
+            hitRight.toFixed(1) + "," + H + " " + hitLeft.toFixed(1) + "," + H
+          );
+        }
+        ["ltBeamOuterGrad", "ltBeamCoreGrad"].forEach(function (id) {
+          var g = document.getElementById(id);
+          if (!g) return;
+          g.setAttribute("x1", cx.toFixed(1));
+          g.setAttribute("y1", lampY.toFixed(1));
+          g.setAttribute("x2", hitCenterX.toFixed(1));
+          g.setAttribute("y2", H.toFixed(1));
+        });
+
+        if (spot) {
+          spot.style.display = "";
+          spot.setAttribute("cx", hitCenterX.toFixed(1));
+          spot.setAttribute("cy", H.toFixed(1));
+          spot.setAttribute("rx", Math.max(18, halfW * 1.4).toFixed(1));
+        }
+        if (bar) {
+          bar.style.display = "";
+          bar.setAttribute("x", hitLeft.toFixed(1));
+          bar.setAttribute("y", (H - 3).toFixed(1));
+          bar.setAttribute("width", Math.max(4, ltAnim.curWidth).toFixed(1));
+        }
+      } else {
+        if (outerPoly) outerPoly.style.display = "none";
+        if (corePoly) corePoly.style.display = "none";
+        if (spot) spot.style.display = "none";
+        if (bar) bar.style.display = "none";
+      }
+
+      // 3. Cano Hoa tiêu lướt đón đồng bộ & tự quay mũi trái/phải + đổi đèn mạn Xanh/Đỏ
+      var boatY = H - 28;
+      var pilotMover = document.getElementById("ltPilotBoatMover");
+      var pilotFlip = document.getElementById("ltPilotBoatFlip");
+      var pilotLight = document.getElementById("ltPilotSideLight");
+      if (pilotMover) {
+        pilotMover.setAttribute("transform", "translate(" + ltAnim.boatX.toFixed(1) + "," + boatY.toFixed(1) + ")");
+      }
+      if (pilotFlip) {
+        pilotFlip.setAttribute("transform", ltAnim.boatFacing < 0 ? "translate(60, 0) scale(-1, 1)" : "");
+      }
+      if (pilotLight) {
+        pilotLight.setAttribute("fill", ltAnim.boatFacing < 0 ? "#ef4444" : "#10b981");
+      }
+
+      // 4. Tàu Hàng Rời 3 Cần Cẩu (mũi hướng trái, chạy từ phải sang trái)
+      var shipY = H - 48;
+      var cargoMover = document.getElementById("ltCargoShipMover");
+      if (cargoMover) {
+        cargoMover.setAttribute("transform", "translate(" + ltAnim.shipX.toFixed(1) + "," + shipY.toFixed(1) + ")");
+      }
+    }
+
+    function tickLtVhfAnimation(ts) {
+      if (!isLtVhfSceneVisible()) {
+        ltAnim.rafId = 0;
+        ltAnim.lastTs = 0;
+        return;
+      }
+
+      if (!ltAnim.lastTs) ltAnim.lastTs = ts;
+      var dt = Math.min(0.05, (ts - ltAnim.lastTs) / 1000);
+      ltAnim.lastTs = ts;
+
+      // Lò xo tới hạn (critically-damped spring) cho đèn Hải đăng + khung cột
+      var w1 = 11.2, k1 = w1 * w1, c1 = 2 * w1;
+      ltAnim.velLeft = (ltAnim.velLeft + (ltAnim.targetLeft - ltAnim.curLeft) * k1 * dt) / (1 + c1 * dt);
+      ltAnim.curLeft += ltAnim.velLeft * dt;
+
+      ltAnim.velWidth = (ltAnim.velWidth + (ltAnim.targetWidth - ltAnim.curWidth) * k1 * dt) / (1 + c1 * dt);
+      ltAnim.curWidth += ltAnim.velWidth * dt;
+
+      // Lò xo tới hạn cho Cano Hoa tiêu
+      var w2 = 5.4, k2 = w2 * w2, c2 = 2 * w2;
+      ltAnim.boatVelX = (ltAnim.boatVelX + (ltAnim.boatTargetX - ltAnim.boatX) * k2 * dt) / (1 + c2 * dt);
+      ltAnim.boatX += ltAnim.boatVelX * dt;
+
+      // Tàu Hàng Rời chạy khoan thai từ phải sang trái (~16px/s)
+      var hdr = document.getElementById("ltVhfHeader");
+      var W = hdr ? hdr.clientWidth : 1000;
+      var reduced = isLtReducedMotion();
+
+      if (!reduced) {
+        ltAnim.shipX -= 16 * dt;
+        if (ltAnim.shipX < -170) ltAnim.shipX = W + 35;
+      }
+
+      paintLtVhfFrame();
+
+      var springDone =
+        Math.abs(ltAnim.targetLeft - ltAnim.curLeft) < 0.12 && Math.abs(ltAnim.velLeft) < 0.4 &&
+        Math.abs(ltAnim.targetWidth - ltAnim.curWidth) < 0.12 && Math.abs(ltAnim.velWidth) < 0.4 &&
+        Math.abs(ltAnim.boatTargetX - ltAnim.boatX) < 0.25 && Math.abs(ltAnim.boatVelX) < 0.5;
+
+      if (!springDone || !reduced) {
+        ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
+      } else {
+        ltAnim.curLeft = ltAnim.targetLeft;
+        ltAnim.curWidth = ltAnim.targetWidth;
+        ltAnim.boatX = ltAnim.boatTargetX;
+        ltAnim.velLeft = ltAnim.velWidth = ltAnim.boatVelX = 0;
+        paintLtVhfFrame();
+        ltAnim.rafId = 0;
+        ltAnim.lastTs = 0;
+      }
+    }
+
+    function ensureLtVhfLoop() {
+      if (!isLtVhfSceneVisible()) return;
+      if (!ltAnim.rafId) {
+        ltAnim.lastTs = 0;
+        ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
+      }
+    }
+
+    function pauseLtVhfLoop() {
+      if (ltAnim.rafId) {
+        cancelAnimationFrame(ltAnim.rafId);
+        ltAnim.rafId = 0;
+      }
+      ltAnim.lastTs = 0;
+    }
+
+    function pauseLtVhfScene(alsoStopScan) {
+      if (alsoStopScan) stopLtScan(true);
+      pauseLtVhfLoop();
+    }
+    window.pauseLtVhfScene = pauseLtVhfScene;
+
+    function resumeLtVhfScene(instant) {
+      initLtVhfInteractions();
+      if (!isLtVhfSceneVisible()) return;
+      ltAnim.lastSceneW = 0;
+      ltAnim.lastSceneH = 0;
+      var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
+      if (th) {
+        syncLtVhfTargets(Boolean(instant), false);
+      } else {
+        paintLtVhfFrame();
+        ensureLtVhfLoop();
+      }
+    }
+    window.resumeLtVhfScene = resumeLtVhfScene;
+
+    function syncLtVhfLayout() {
+      if (!isLtVhfSceneVisible()) return;
+      ltAnim.lastSceneW = 0;
+      ltAnim.lastSceneH = 0;
+      syncLtVhfTargets(true, false);
+    }
+    window.syncLtVhfLayout = syncLtVhfLayout;
+
+    function syncLtVhfTargets(instant, ensureVisible) {
+      var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
+      var hdr = document.getElementById("ltVhfHeader");
+      var scrollEl = document.getElementById("ltTableScroll");
+      var relEl = document.getElementById("ltTableRel");
+      var colBeam = document.getElementById("ltColBeam");
+
+      if (!th || !hdr || !relEl || hdr.clientWidth === 0) {
+        if (colBeam && !th) colBeam.classList.add("is-hidden");
+        return;
+      }
+      if (colBeam) colBeam.classList.remove("is-hidden");
+
+      var relRect = relEl.getBoundingClientRect();
+      var thRect = th.getBoundingClientRect();
+      ltAnim.targetLeft = thRect.left - relRect.left;
+      ltAnim.targetWidth = thRect.width;
+
+      // Tự cuộn ngang gọn trên mobile nếu cột ngày đang chọn nằm khuất ngoài khung nhìn
+      if (ensureVisible && scrollEl && scrollEl.scrollWidth > scrollEl.clientWidth + 2) {
+        var firstTh = document.querySelector("#ltTableContainer thead th:first-child");
+        var stickyW = firstTh ? firstTh.offsetWidth : 140;
+        var visLeft = scrollEl.scrollLeft + stickyW + 6;
+        var visRight = scrollEl.scrollLeft + scrollEl.clientWidth - 6;
+        if (ltAnim.targetLeft < visLeft) {
+          scrollEl.scrollLeft = Math.max(0, ltAnim.targetLeft - stickyW - 12);
+        } else if (ltAnim.targetLeft + ltAnim.targetWidth > visRight) {
+          scrollEl.scrollLeft = ltAnim.targetLeft + ltAnim.targetWidth - scrollEl.clientWidth + 12;
+        }
+      }
+
+      var W = hdr.clientWidth;
+      var safeMin = Math.min(W * 0.36, 240);
+      var safeMax = Math.max(safeMin + 40, W - 95);
+      var offsetLeft = relEl.getBoundingClientRect().left - hdr.getBoundingClientRect().left;
+      var colCenter = ltAnim.targetLeft + ltAnim.targetWidth * 0.5 + offsetLeft;
+      var nextBoatX = Math.max(safeMin, Math.min(safeMax, colCenter - 66));
+
+      if (ltAnim.init && Math.abs(nextBoatX - ltAnim.boatX) > 10) {
+        ltAnim.boatFacing = nextBoatX >= ltAnim.boatX ? 1 : -1;
+      } else if (!ltAnim.init) {
+        ltAnim.boatFacing = 1;
+      }
+      ltAnim.boatTargetX = nextBoatX;
+
+      updateLtBeamPalette(isLtSelectedToday(getSelectedLtMonth()));
+
+      var snap = Boolean(instant) || !ltAnim.init || isLtReducedMotion();
+      if (snap) {
+        ltAnim.init = true;
+        ltAnim.curLeft = ltAnim.targetLeft;
+        ltAnim.curWidth = ltAnim.targetWidth;
+        ltAnim.boatX = ltAnim.boatTargetX;
+        ltAnim.velLeft = ltAnim.velWidth = ltAnim.boatVelX = 0;
+        paintLtVhfFrame();
+      }
+      ensureLtVhfLoop();
+    }
+
+    function onLtUserPickDay(day) {
+      stopLtScan(false);
+      selectLtDay(day, false);
+    }
+
+    function stepLtDay(delta) {
+      stopLtScan(false);
+      var m = getSelectedLtMonth();
+      if (!m || !m.numDays) return;
+      var next = ltCache.selectedDay + delta;
+      if (next > m.numDays) next = 1;
+      if (next < 1) next = m.numDays;
+      selectLtDay(next, false);
+    }
+
+    function jumpLtCh16() {
+      stopLtScan(false);
+      var m = getSelectedLtMonth();
+      if (!m || !m.numDays) return;
+      var todayInMonth = getLtTodayInMonth(m);
+      selectLtDay(todayInMonth > 0 ? todayInMonth : 1, false);
+    }
+
+    function toggleLtScan() {
+      var m = getSelectedLtMonth();
+      if (!m || !m.numDays) return;
+      if (ltScanTimer) {
+        stopLtScan(true);
+        return;
+      }
+      clearLtAutoReset();
+      ltScanTimer = setInterval(function () {
+        if (!isLtVhfSceneVisible()) return;
+        var curM = getSelectedLtMonth();
+        if (!curM || !curM.numDays) {
+          stopLtScan(true);
+          return;
+        }
+        var nextDay = ltCache.selectedDay >= curM.numDays ? 1 : (ltCache.selectedDay + 1);
+        selectLtDay(nextDay, true);
+      }, 1250);
+      renderLtVhfHeaderUI(m);
+      var tbl = document.querySelector("#ltTableContainer table");
+      if (tbl) tbl.classList.add("lt-is-scanning");
+      ensureLtVhfLoop();
+    }
+
+    function clearLtTableHover() {
+      if (!ltHoverDay) return;
+      var container = document.getElementById("ltTableContainer");
+      if (container) {
+        container.querySelectorAll(".lt-hover-col").forEach(function (el) {
+          el.classList.remove("lt-hover-col");
+        });
+      }
+      ltHoverDay = "";
+    }
+
+    function initLtVhfInteractions() {
+      if (ltVhfEventsBound) return;
+      ltVhfEventsBound = true;
+
+      var scrollEl = document.getElementById("ltTableScroll");
+      if (scrollEl) {
+        scrollEl.addEventListener("scroll", paintLtVhfFrame, { passive: true });
+      }
+
+      var tableHost = document.getElementById("ltTableContainer");
+      if (tableHost) {
+        tableHost.addEventListener("mouseover", function (e) {
+          var cell = e.target && e.target.closest ? e.target.closest("[data-day]") : null;
+          var nextDay = cell ? (cell.getAttribute("data-day") || "") : "";
+          if (nextDay === ltHoverDay) return;
+          clearLtTableHover();
+          if (!nextDay) return;
+          ltHoverDay = nextDay;
+          tableHost.querySelectorAll('[data-day="' + nextDay + '"]').forEach(function (el) {
+            el.classList.add("lt-hover-col");
+          });
+        });
+        tableHost.addEventListener("mouseleave", clearLtTableHover);
+      }
+
+      var hdr = document.getElementById("ltVhfHeader");
+      if (hdr && typeof ResizeObserver !== "undefined") {
+        ltVhfResizeObserver = new ResizeObserver(function () {
+          if (!isLtVhfSceneVisible()) return;
+          ltAnim.lastSceneW = 0;
+          ltAnim.lastSceneH = 0;
+          syncLtVhfTargets(true, false);
+        });
+        ltVhfResizeObserver.observe(hdr);
+      }
+
+      window.addEventListener("resize", function () {
+        if (!isLtVhfSceneVisible()) return;
+        ltAnim.lastSceneW = 0;
+        ltAnim.lastSceneH = 0;
+        syncLtVhfTargets(true, false);
+      }, { passive: true });
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          pauseLtVhfLoop();
+        } else {
+          resumeLtVhfScene(false);
+        }
+      });
+
+      if (ltReducedMotionMQ && typeof ltReducedMotionMQ.addEventListener === "function") {
+        ltReducedMotionMQ.addEventListener("change", function () {
+          if (isLtVhfSceneVisible()) syncLtVhfTargets(true, false);
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (document.documentElement.getAttribute("data-auth") !== "ok") return;
+        if (!isLtViewActive()) return;
+        var confirmModal = document.getElementById("confirmModal");
+        if (confirmModal && confirmModal.classList.contains("show")) return;
+        var t = e.target;
+        var tag = t && t.tagName ? t.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+        e.preventDefault();
+        stepLtDay(e.key === "ArrowLeft" ? -1 : 1);
+      });
     }
 
     function switchLichTrucSubtab(mode) {
@@ -101,8 +748,14 @@
       }
 
       if (typeof closeQuickShiftPopover === "function") closeQuickShiftPopover();
-      if (!isEdit && ltCache.months.length === 0 && !ltCache.isLoading) {
-        loadLichTrucFromApi(false);
+      if (isEdit) {
+        pauseLtVhfScene(true);
+      } else {
+        if (ltCache.months.length === 0 && !ltCache.isLoading) {
+          loadLichTrucFromApi(false);
+        } else {
+          requestAnimationFrame(function () { resumeLtVhfScene(true); });
+        }
       }
     }
 
@@ -444,6 +1097,7 @@
 
     function selectLtMonth(idx) {
       if (idx < 0 || idx >= ltCache.months.length) return;
+      stopLtScan(false);
       ltCache.selectedMonthIdx = idx;
       var m = ltCache.months[idx];
       var now = new Date();
@@ -456,19 +1110,21 @@
       closeLtMonthMenu();
       if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
       syncLtMonthPillUI();
-      renderLichTrucAll();
-      var ltWrap = document.querySelector("#ltViewLichTruc .table-wrap");
+      var ltWrap = document.getElementById("ltTableScroll") || document.querySelector("#ltViewLichTruc .table-wrap");
       if (ltWrap) ltWrap.scrollLeft = 0;
+      renderLichTrucAll();
     }
 
     function selectLtMonthAndDay(idx, day) {
       if (idx < 0 || idx >= ltCache.months.length) return;
+      stopLtScan(false);
       ltCache.selectedMonthIdx = idx;
       var m = ltCache.months[idx];
       ltCache.selectedDay = Math.max(1, Math.min(m.numDays, day));
       closeLtMonthMenu();
       syncLtMonthPillUI();
       renderLichTrucAll();
+      syncLtVhfTargets(false, true);
       if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
       else scheduleLtAutoReset();
     }
@@ -476,7 +1132,7 @@
     function selectLtCrew(name) {
       ltCache.focusCrew = (ltCache.focusCrew === name && name !== "") ? "" : name;
       var m = getSelectedLtMonth();
-      if (m) renderLtTable(m);
+      if (m) renderLtTable(m, { instant: true });
     }
 
     function toggleLtStatCols() {
@@ -492,22 +1148,25 @@
         btn.setAttribute("aria-expanded", ltCache.compactCols ? "false" : "true");
         btn.classList.toggle("active", !ltCache.compactCols);
       }
-      var m = getSelectedLtMonth();
-      if (m) renderLtTable(m);
       if (ltCache.compactCols) {
-        var ltWrap = document.querySelector("#ltViewLichTruc .table-wrap");
+        var ltWrap = document.getElementById("ltTableScroll") || document.querySelector("#ltViewLichTruc .table-wrap");
         if (ltWrap) ltWrap.scrollLeft = 0;
       }
+      var m = getSelectedLtMonth();
+      if (m) renderLtTable(m, { instant: false, ensureVisible: false });
     }
 
-    function selectLtDay(day) {
+    function selectLtDay(day, fromScan) {
+      if (!fromScan) stopLtScan(false);
       var m = getSelectedLtMonth();
       if (!m) return;
       ltCache.selectedDay = Math.max(1, Math.min(m.numDays, day));
       renderLtTodayCards(m);
-      renderLtTable(m);
-      if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
-      else scheduleLtAutoReset();
+      renderLtTable(m, { instant: false, ensureVisible: true });
+      if (!fromScan) {
+        if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
+        else scheduleLtAutoReset();
+      }
     }
 
     function shortCrewName(fullName) {
@@ -780,10 +1439,12 @@
       }
     }
 
-    function renderLtTable(m) {
+    function renderLtTable(m, opts) {
+      initLtVhfInteractions();
       var container = document.getElementById("ltTableContainer");
       if (!container) return;
       container.style.padding = "0";
+      ltHoverDay = "";
 
       var now = new Date();
       var isCurrentRealMonth = m.month === (now.getMonth() + 1) && m.year === now.getFullYear();
@@ -794,14 +1455,17 @@
       var allTT = ["Huỳnh Kim Nhu", "Võ Trung Hải", "Nguyễn Văn Ninh", "Phan Duy Lâm"];
       var allMT = ["Hoàng Mạnh Cường", "Trương Quốc Đại Lộc", "Trần Văn Nghĩa", "Bùi Chí Trung"];
 
-      var tblCls = ltCache.compactCols ? "lt-compact" : "";
-      var html = '<table class="' + tblCls + '"><thead><tr><th>Tên TV/Ngày Trực</th>';
+      var tblClsList = [];
+      if (ltCache.compactCols) tblClsList.push("lt-compact");
+      if (ltScanTimer) tblClsList.push("lt-is-scanning");
+
+      var html = '<table class="' + tblClsList.join(" ") + '"><thead><tr><th>Tên TV/Ngày Trực</th>';
       for (var d = 1; d <= m.numDays; d++) {
         var hCls = ["day-head", "lt-day-clickable"];
         if (isWeekendDay(m.year, m.month, d)) hCls.push("weekend");
         if (isCurrentRealMonth && d === realToday) hCls.push("lt-col-today-head");
         if (d === ltCache.selectedDay) hCls.push("lt-col-sel-head");
-        html += '<th class="' + hCls.join(" ") + '" onclick="selectLtDay(' + d + ')" title="Bấm để xem phân công ngày ' + d + '/' + m.month + '">' + d + '</th>';
+        html += '<th class="' + hCls.join(" ") + '" data-day="' + d + '" onclick="onLtUserPickDay(' + d + ')" title="Bấm để xem phân công ngày ' + d + '/' + m.month + '">' + d + '</th>';
       }
       if (!ltCache.compactCols) {
         html += '<th class="col-stat col-total-border">T</th>' +
@@ -844,9 +1508,11 @@
           else if (val === "A") cntA++;
 
           var label = val === "A " ? "A" : val;
-          var cCls = getCellClass(val);
+          var cellClsArr = [getCellClass(val), "lt-shift-cell"];
+          if (isCurrentRealMonth && d === realToday) cellClsArr.push("lt-today-col");
+          if (d === ltCache.selectedDay) cellClsArr.push("lt-selected-col");
           var tip = val === "A " ? 'Nghỉ dư ("A ")' : (val === "C" ? "Trực phụ CR" : val);
-          html += '<td class="' + cCls + '" title="' + escapeHtml(r.name + " • Ngày " + d + ": " + tip) + '">' + escapeHtml(label) + '</td>';
+          html += '<td class="' + cellClsArr.join(" ") + '" data-day="' + d + '" onclick="onLtUserPickDay(' + d + ')" title="' + escapeHtml(r.name + " • Ngày " + d + ": " + tip) + '">' + escapeHtml(label) + '</td>';
         }
 
         if (!ltCache.compactCols) {
@@ -915,10 +1581,11 @@
         var rCls = "summary-row" + (sIdx === 0 ? " summary-first" : "");
         html += '<tr class="' + rCls + '"><td>' + def.label + '</td>';
         def.arr.forEach(function (val, idx) {
+          var dayNum = idx + 1;
           var clsArr = [];
           if (def.badCheck && def.badCheck(val)) clsArr.push("alert-bad");
           else if (def.vpRed) clsArr.push("cell-VP");
-          html += '<td' + (clsArr.length ? ' class="' + clsArr.join(" ") + '"' : '') + '>' + val + '</td>';
+          html += '<td' + (clsArr.length ? ' class="' + clsArr.join(" ") + '"' : '') + ' data-day="' + dayNum + '">' + val + '</td>';
         });
         html += '<td class="col-stat-bold col-total-border">' + def.total + '</td>' +
           '<td colspan="' + emptySpan + '" style="border: none; background: transparent;"></td>' +
@@ -934,6 +1601,9 @@
           selectLtCrew(td.getAttribute("data-crew"));
         });
       });
+
+      renderLtVhfHeaderUI(m);
+      syncLtVhfTargets(Boolean(opts && opts.instant), Boolean(opts && opts.ensureVisible));
     }
 
     function buildLtReportText(m) {
@@ -1010,10 +1680,10 @@
       }
       var title = document.getElementById("ltHeadingTitle");
       if (title) {
-        title.textContent = "LỊCH TRỰC CANO VP - NT - CR — THÁNG " + m.key + (isLive ? "" : " (LƯU TRỮ)");
+        title.textContent = "LỊCH TRỰC CANO VP - NT - CR — THÁNG " + pad2Lt(m.month) + "/" + m.year + (isLive ? "" : " (LƯU TRỮ)");
       }
       renderLtTodayCards(m);
-      renderLtTable(m);
+      renderLtTable(m, { instant: !ltAnim.init, ensureVisible: false });
       var reportBox = document.getElementById("ltReportBox");
       if (reportBox) {
         reportBox.innerHTML = formatScheduleReport(buildLtReportText(m));
@@ -1128,3 +1798,19 @@
         closeLtMonthMenu();
       }
     });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        initLtVhfInteractions();
+        if (isLtVhfSceneVisible()) {
+          paintLtVhfFrame();
+          ensureLtVhfLoop();
+        }
+      }, { once: true });
+    } else {
+      initLtVhfInteractions();
+      if (isLtVhfSceneVisible()) {
+        paintLtVhfFrame();
+        ensureLtVhfLoop();
+      }
+    }
