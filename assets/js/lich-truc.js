@@ -241,7 +241,11 @@
       setAttr("ltLh2", "stop-color", "#fbbf24");
       setAttr("ltHs0", "stop-color", "#fef08a");
       setAttr("ltHs1", "stop-color", "#fb923c");
-      setAttr("ltBeamFootBar", "fill", "#fb923c");
+    }
+
+    function updateLtFootBarColor(isToday) {
+      var bar = document.getElementById("ltBeamFootBar");
+      if (bar) bar.setAttribute("fill", isToday ? "#fb923c" : "#38bdf8");
     }
 
     function renderLtVhfHeaderUI(m) {
@@ -277,6 +281,7 @@
           : ("Về ngày 01/" + pad2Lt(m.month));
       }
       updateLtBeamPalette();
+      updateLtFootBarColor(isToday);
     }
 
     function paintLtVhfFrame() {
@@ -372,6 +377,7 @@
           bar.setAttribute("x", hitLeft.toFixed(1));
           bar.setAttribute("y", (H - 3).toFixed(1));
           bar.setAttribute("width", Math.max(4, ltAnim.curWidth).toFixed(1));
+          bar.setAttribute("fill", isToday ? "#fb923c" : "#38bdf8");
         }
       } else {
         if (outerPoly) outerPoly.style.display = "none";
@@ -548,6 +554,7 @@
       ltAnim.boatTargetX = nextBoatX;
 
       updateLtBeamPalette();
+      updateLtFootBarColor(isLtSelectedToday(getSelectedLtMonth()));
 
       var snap = Boolean(instant) || !ltAnim.init || isLtReducedMotion();
       if (snap) {
