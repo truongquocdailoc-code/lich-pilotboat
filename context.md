@@ -34,4 +34,4 @@
 - **Nút `"Làm mới"`:** chỉ hiện `"Đang tải..."` → `"✓ Đã cập nhật"` → `"Làm mới"` khi bấm tay (giữ cờ `gioHdManualRefresh`, không hiện xanh lá khi tự tải/lỗi/timeout).
 - **Phím `Esc` riêng 2 trang:** `data-focus-esc="true"` chỉ đặt ở `index.html` (ưu tiên modal → popover → dropdown → tắt cọ → thoát Focus); `tra-cuu.html` giữ logic `Esc` riêng.
 - **Hiệu năng:** bảng Sườn cứng Xếp lịch khởi tạo lười qua `initXepLichIfNeeded()` (chỉ dựng khi mở tab `Xếp lịch trực`); `exceljs@4.4.0` tải `defer`.
-- **Service Worker (`sw.js`):** mốc hiện tại `CACHE_NAME = "pilotboat-v132"` (luôn đọc trực tiếp `sw.js` trước khi tăng); precache đủ tài nguyên tĩnh + 3 icon PNG và giữ `cache: "no-store"` cho `data.json`.
+- **Service Worker (`sw.js`):** mốc hiện tại `CACHE_NAME = "pilotboat-v135"` (luôn đọc trực tiếp `sw.js` trước khi tăng); precache đủ tài nguyên tĩnh + 3 icon PNG và giữ `cache: "no-store"` cho `data.json`.
