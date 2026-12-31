@@ -661,7 +661,7 @@ document.addEventListener("keydown", function (ev) {
     gioHdManualRefresh = false;
     setGioHdMetaState("ok");
     if (statusEl) {
-      statusEl.textContent = sourceNote + " (0 ngày)";
+      statusEl.textContent = sourceNote;
     }
     return;
   }
@@ -673,7 +673,7 @@ document.addEventListener("keydown", function (ev) {
   gioHdManualRefresh = false;
   setGioHdMetaState("ok");
   if (statusEl) {
-    statusEl.textContent = sourceNote + " (" + activeRows.length + " ngày)";
+    statusEl.textContent = sourceNote;
   }
 }
 

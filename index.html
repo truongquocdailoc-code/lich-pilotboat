@@ -1421,24 +1421,81 @@
         </div>
 
         <div class="gh-dock-body">
-          <!-- HÀNG 1: TIÊU ĐỀ + BADGE CHỐT GIỜ NHỎ GỌN (KHÔNG CÓ BADGE ĐỎ VƯỢT MỐC) | NGUỒN (GỒM GỌI ONEDRIVE) + LÀM MỚI + ? -->
+          <!-- HÀNG 1: TIÊU ĐỀ + BADGE + CỤM 3 NÚT (THÁNG / BÁO CÁO / NGƯỠNG) SÁT TRÁI | NGUỒN + LÀM MỚI + ? GÓC PHẢI -->
           <div class="gh-dock-row gh-row-top">
             <div class="gh-title-wrap">
               <div class="gh-title-line">
                 <h2 class="gh-dock-title">GIỜ HOẠT ĐỘNG ĐỘI TÀU CANO</h2>
                 <span id="gioHdDateBadge" class="nhd-live"><span class="live-dot" aria-hidden="true"></span><span id="gioHdDateBadgeText">Đang tải...</span></span>
               </div>
-              <p class="gh-dock-sub">
-                <span>Tổng hợp giờ chạy ngày &amp; lũy kế tháng (Σ)</span>
-                <span class="gh-sub-sep" aria-hidden="true">—</span>
-                <span class="gh-sub-sync">
-                  <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
-                  <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
-                </span>
-              </p>
+              <div class="gh-dock-tools gh-primary-tools">
+                <div class="gh-dd gh-month-dd" id="gioHdMonthDropdown">
+                  <button type="button" class="gh-dd-trigger gh-month-trigger" id="gioHdMonthPill" aria-haspopup="listbox" aria-expanded="false" aria-label="Tháng dữ liệu hiện hành" onclick="toggleGioHdDropdown('gioHdMonthDropdown', event)">
+                    <span class="m-dot" aria-hidden="true"></span>
+                    <span id="gioHdMonthPillLabel">Tháng --/----</span>
+                    <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="gh-dd-menu" id="gioHdMonthMenu" role="listbox" aria-label="Tháng dữ liệu hiện hành">
+                    <button type="button" class="gh-dd-item is-selected" role="option" aria-selected="true" onclick="closeAllGioHdDropdowns()">
+                      <span class="gh-dd-check">✓</span>
+                      <div>
+                        <div class="gh-dd-title" id="gioHdMonthMenuTitle">Tháng --/----</div>
+                        <div class="gh-dd-meta" id="gioHdMonthMenuMeta">Bảng hiện hành · Đang tải dữ liệu...</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
+                  <span>Báo cáo</span>
+                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+
+                <div class="gh-dd gh-limit-dd" id="gioHdLimitDropdown">
+                  <button type="button" class="gh-dd-trigger gh-pill-btn gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
+                    <span id="gioHdLimitLabel">Ngưỡng: 140h</span>
+                    <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </button>
+                  <div class="gh-dd-menu gh-limit-menu" id="gioHdLimitMenu" role="menu" aria-label="Chọn ngưỡng cảnh báo giờ" onclick="event.stopPropagation()">
+                    <button type="button" class="gh-dd-item is-selected" role="menuitemradio" aria-checked="true" data-limit="140" onclick="selectGioHdLimitPreset(140)">
+                      <span class="gh-dd-check">✓</span>
+                      <div>
+                        <div class="gh-dd-title">140 giờ</div>
+                        <div class="gh-dd-meta">Mức chuẩn mặc định</div>
+                      </div>
+                    </button>
+                    <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="200" onclick="selectGioHdLimitPreset(200)">
+                      <span class="gh-dd-check"></span>
+                      <div>
+                        <div class="gh-dd-title">200 giờ</div>
+                        <div class="gh-dd-meta">Mức cao điểm</div>
+                      </div>
+                    </button>
+                    <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="250" onclick="selectGioHdLimitPreset(250)">
+                      <span class="gh-dd-check"></span>
+                      <div>
+                        <div class="gh-dd-title">250 giờ</div>
+                        <div class="gh-dd-meta">Mức mở rộng</div>
+                      </div>
+                    </button>
+                    <div class="gh-limit-menu-sep" aria-hidden="true"></div>
+                    <div class="gh-limit-custom">
+                      <span class="gh-limit-custom-lbl">Tùy ý (20–500h)</span>
+                      <div class="stepper">
+                        <button type="button" class="step-btn" onclick="stepGioHdLimit(-10)" title="Giảm 10 giờ" aria-label="Giảm ngưỡng 10 giờ">−</button>
+                        <span class="step-input-wrap">
+                          <input type="number" id="gioHdLimitInput" class="step-input" min="20" max="500" step="10" value="140" aria-label="Ngưỡng mốc giờ" onchange="setGioHdLimit(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); setGioHdLimit(this.value); }" />
+                          <span class="step-unit">h</span>
+                        </span>
+                        <button type="button" class="step-btn" onclick="stepGioHdLimit(10)" title="Tăng 10 giờ" aria-label="Tăng ngưỡng 10 giờ">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div class="gh-dock-tools">
+            <div class="gh-dock-tools gh-top-tools">
               <input type="hidden" id="gioHdSourceSelect" value="json" />
               <div class="gh-dd gh-source-dd" id="gioHdSourceDropdown">
                 <button type="button" class="gh-dd-trigger gh-pill-btn gh-source-trigger" id="gioHdSourceTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn nguồn dữ liệu và đồng bộ OneDrive" onclick="toggleGioHdDropdown('gioHdSourceDropdown', event)">
@@ -1491,78 +1548,13 @@
             </div>
           </div>
 
-          <!-- HÀNG 2: THÁNG (VIÊN THUỐC VÀNG KEM) + BÁO CÁO + NGƯỠNG -->
-          <div class="gh-dock-row gh-row-mid">
-            <div class="gh-dock-tools">
-              <div class="gh-dd gh-month-dd" id="gioHdMonthDropdown">
-                <button type="button" class="gh-dd-trigger gh-month-trigger" id="gioHdMonthPill" aria-haspopup="listbox" aria-expanded="false" aria-label="Tháng dữ liệu hiện hành" onclick="toggleGioHdDropdown('gioHdMonthDropdown', event)">
-                  <span class="m-dot" aria-hidden="true"></span>
-                  <span id="gioHdMonthPillLabel">Tháng --/----</span>
-                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="gh-dd-menu" id="gioHdMonthMenu" role="listbox" aria-label="Tháng dữ liệu hiện hành">
-                  <button type="button" class="gh-dd-item is-selected" role="option" aria-selected="true" onclick="closeAllGioHdDropdowns()">
-                    <span class="gh-dd-check">✓</span>
-                    <div>
-                      <div class="gh-dd-title" id="gioHdMonthMenuTitle">Tháng --/----</div>
-                      <div class="gh-dd-meta" id="gioHdMonthMenuMeta">Bảng hiện hành · Đang tải dữ liệu...</div>
-                    </div>
-                  </button>
-                </div>
-              </div>
-
-              <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
-                <span>Báo cáo</span>
-                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-              </button>
-
-              <div class="gh-dd gh-limit-dd" id="gioHdLimitDropdown">
-                <button type="button" class="gh-dd-trigger gh-pill-btn gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
-                  <span id="gioHdLimitLabel">Ngưỡng: 140h</span>
-                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-                <div class="gh-dd-menu gh-limit-menu" id="gioHdLimitMenu" role="menu" aria-label="Chọn ngưỡng cảnh báo giờ" onclick="event.stopPropagation()">
-                  <button type="button" class="gh-dd-item is-selected" role="menuitemradio" aria-checked="true" data-limit="140" onclick="selectGioHdLimitPreset(140)">
-                    <span class="gh-dd-check">✓</span>
-                    <div>
-                      <div class="gh-dd-title">140 giờ</div>
-                      <div class="gh-dd-meta">Mức chuẩn mặc định</div>
-                    </div>
-                  </button>
-                  <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="200" onclick="selectGioHdLimitPreset(200)">
-                    <span class="gh-dd-check"></span>
-                    <div>
-                      <div class="gh-dd-title">200 giờ</div>
-                      <div class="gh-dd-meta">Mức cao điểm</div>
-                    </div>
-                  </button>
-                  <button type="button" class="gh-dd-item" role="menuitemradio" aria-checked="false" data-limit="250" onclick="selectGioHdLimitPreset(250)">
-                    <span class="gh-dd-check"></span>
-                    <div>
-                      <div class="gh-dd-title">250 giờ</div>
-                      <div class="gh-dd-meta">Mức mở rộng</div>
-                    </div>
-                  </button>
-                  <div class="gh-limit-menu-sep" aria-hidden="true"></div>
-                  <div class="gh-limit-custom">
-                    <span class="gh-limit-custom-lbl">Tùy ý (20–500h)</span>
-                    <div class="stepper">
-                      <button type="button" class="step-btn" onclick="stepGioHdLimit(-10)" title="Giảm 10 giờ" aria-label="Giảm ngưỡng 10 giờ">−</button>
-                      <span class="step-input-wrap">
-                        <input type="number" id="gioHdLimitInput" class="step-input" min="20" max="500" step="10" value="140" aria-label="Ngưỡng mốc giờ" onchange="setGioHdLimit(this.value)" onkeydown="if(event.key==='Enter'){ event.preventDefault(); setGioHdLimit(this.value); }" />
-                        <span class="step-unit">h</span>
-                      </span>
-                      <button type="button" class="step-btn" onclick="stepGioHdLimit(10)" title="Tăng 10 giờ" aria-label="Tăng ngưỡng 10 giờ">+</button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- HÀNG 3: DẢI 7 NGÀY BÊN TRÁI (MẶT BIỂN BÊN PHẢI THOÁNG RỘNG CHO CANO X-QUANG) -->
+          <!-- HÀNG 2: DẢI 7 NGÀY BÊN TRÁI + DÒNG TRẠNG THÁI ĐỒNG BỘ NGAY BÊN DƯỚI -->
           <div class="gh-dock-row gh-row-days">
             <div class="gio-day-strip day-pills" id="gioHdDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
+            <div class="gh-sub-sync">
+              <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
+              <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
+            </div>
           </div>
         </div>
 
