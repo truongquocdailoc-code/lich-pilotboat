@@ -1177,11 +1177,11 @@
           </div>
           <div class="exec-rule-card">
             <strong>2. Sóng biển &amp; Mưa</strong>
-            Khung phải đối chiếu song song <b>Sóng biển (ECMWF Waves)</b> hoặc <b>Mưa &amp; Dông (ECMWF)</b> tại cùng tọa độ trạm, hỗ trợ tắt bớt thành 1 khung toàn màn hình khi cần xem rộng.
+            Khung phải đối chiếu song song <b>Sóng biển (ECMWF Waves)</b> hoặc <b>Mưa &amp; Dông (ECMWF)</b> tại cùng vùng trạm đang chọn.
           </div>
           <div class="exec-rule-card">
             <strong>3. Lưu ý Windy Premium</strong>
-            Bản đồ nhúng sử dụng dữ liệu công khai của <b>Windy</b> (kéo bản đồ, bấm chọn điểm xem thông số, bấm Play và zoom +/− bình thường). Chọn <b>Mở Windy Premium ↗</b> để mở đầy đủ tính năng Premium trên Windy.
+            Bản đồ nhúng sử dụng dữ liệu công khai của <b>Windy</b> (kéo bản đồ, bấm chọn điểm xem thông số, bấm Play và zoom +/− bình thường). Chọn <b>Mở Windy ↗</b> để mở đầy đủ tính năng Premium trên Windy.
           </div>
         </div>
         <div class="exec-credits">
@@ -1396,57 +1396,75 @@
         </div>
       </div>
 
-      <!-- Hàng 1: Tiêu đề + Trạng thái cano + Nút công cụ -->
+      <!-- Hàng 1: Trái = Tiêu đề + Badge + Phụ đề | Phải = Trạng thái cano + Nút "?" -->
       <div class="tt-row tt-row-top">
         <div class="tt-dock-head-left">
           <div class="tt-title-line">
             <h2 class="tt-st-title">ĐỐI CHIẾU KÉP: GIÓ &amp; SÓNG BIỂN</h2>
             <span class="tt-sync-badge"><span class="tt-badge-dot" aria-hidden="true"></span><span>Đồng bộ 2 lớp</span></span>
-            <span class="tt-crew-status-pill" id="ttCrewStatusPill">🎣 Cột phao chờ cuốc · Biển êm</span>
           </div>
           <p class="tt-st-sub">Xem cùng lúc Gió (trái) và Sóng biển / Mưa (phải) tại 1 trạm trước khi xuất cano.</p>
         </div>
-        <div class="tt-stage-tools">
-          <button type="button" id="ttBtnDualToggle" class="tt-hdr-btn is-on" aria-pressed="true">Xem kép 2 khung: Bật</button>
-          <button type="button" id="ttBtnUnitToggle" class="tt-hdr-btn">Đơn vị: kt</button>
-          <a id="ttBtnAisVishipel" class="tt-hdr-btn" href="https://quanlytau.ais.vishipel.vn/default.html" target="_blank" rel="noopener">Mở AIS Vishipel ↗</a>
-          <a id="ttBtnWindyPremium" class="tt-hdr-btn tt-hdr-amber" href="https://www.windy.com/?wind,12.250,109.320,9" target="_blank" rel="noopener">Mở Windy Premium ↗</a>
+        <div class="tt-top-right">
+          <span class="tt-crew-status-pill" id="ttCrewStatusPill">🎣 Cột phao chờ cuốc · Biển êm</span>
           <div class="xl-help-wrap" id="ttHelpWrap">
-            <button type="button" class="xl-help-btn" id="btnTtHelp" aria-expanded="false" aria-controls="ttHelpPopover" title="Lưu ý bản đồ Windy & mẹo thao tác">?</button>
+            <button type="button" class="xl-help-btn" id="btnTtHelp" aria-expanded="false" aria-controls="ttHelpPopover" title="Lưu ý bản đồ Windy &amp; mẹo thao tác">?</button>
             <div class="xl-help-popover" id="ttHelpPopover" role="dialog" aria-label="Lưu ý bản đồ Windy và mẹo thao tác">
               <h4>Lưu ý bản đồ Windy &amp; Mẹo thao tác</h4>
               <p>Dữ liệu bản đồ nhúng là bản công khai của <b>Windy</b> (cần kết nối mạng internet).</p>
               <ul>
+                <li>Chọn nhanh khu vực bằng menu thả xuống; đối chiếu song song <b>Gió</b> (trái) và <b>Sóng biển / Mưa</b> (phải).</li>
                 <li>Kéo thả bản đồ, bấm chọn điểm đo và bấm <b>Play</b> để xem dự báo theo giờ.</li>
-                <li>Bấm <b>Mở Windy Premium ↗</b> để dùng các tính năng nâng cao của tài khoản Premium.</li>
+                <li>Bấm <b>Mở Windy ↗</b> để mở trang Windy đầy đủ tính năng theo đúng vùng và lớp đang xem.</li>
               </ul>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Hàng 2: 4 nút trạm + Hộp LCD tọa độ -->
+      <!-- Hàng 2: Gọn 1 hàng bên trái gồm Dropdown chọn khu vực + 3 nút công cụ đồng bộ -->
       <div class="tt-row tt-row-bottom">
-        <div class="tt-station-group" id="ttStationGroup" role="tablist" aria-label="Chọn vùng trạm theo dõi">
-          <button type="button" class="tt-station-btn active" role="tab" aria-selected="true" data-station="ALL">
-            <span>Toàn tuyến</span>
-          </button>
-          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P05">
-            <span class="tt-st-dot tt-dot-p05" aria-hidden="true"></span>
-            <span>P05 · Cam Ranh</span>
-          </button>
-          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P07">
-            <span class="tt-st-dot tt-dot-p07" aria-hidden="true"></span>
-            <span>P07 · Vân Phong</span>
-          </button>
-          <button type="button" class="tt-station-btn" role="tab" aria-selected="false" data-station="P08">
-            <span class="tt-st-dot tt-dot-p08" aria-hidden="true"></span>
-            <span>P08 · Nha Trang</span>
-          </button>
-        </div>
-        <div class="tt-lcd-box" id="ttCoordLcd">
-          <span class="tt-lcd-dot tt-anim" aria-hidden="true"></span>
-          <span id="ttCoordDisplay">12.250°N, 109.320°E · Z9</span>
+        <div class="tt-controls-bar" id="ttControlsBar">
+          <div class="pill-dropdown tt-station-dd" id="ttStationDropdown">
+            <button type="button" class="tt-station-trigger" id="ttStationTrigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="ttStationMenu">
+              <span class="tt-st-dot tt-dot-all" id="ttStationTriggerDot" aria-hidden="true"></span>
+              <span id="ttStationTriggerLabel">Toàn tuyến</span>
+              <svg class="tt-dd-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="tt-station-menu" id="ttStationMenu" role="listbox" aria-label="Chọn khu vực theo dõi thời tiết biển">
+              <button type="button" class="tt-dd-item is-selected" role="option" aria-selected="true" data-station="ALL">
+                <span class="tt-dd-check" aria-hidden="true">✓</span>
+                <span class="tt-dd-body">
+                  <span class="tt-dd-title">Toàn tuyến</span>
+                  <span class="tt-dd-sub">3 vùng Cam Ranh · Vân Phong · Nha Trang</span>
+                </span>
+              </button>
+              <button type="button" class="tt-dd-item" role="option" aria-selected="false" data-station="P05">
+                <span class="tt-dd-check" aria-hidden="true"></span>
+                <span class="tt-dd-body">
+                  <span class="tt-dd-title">P05 · Cam Ranh</span>
+                  <span class="tt-dd-sub">Vịnh Cam Ranh</span>
+                </span>
+              </button>
+              <button type="button" class="tt-dd-item" role="option" aria-selected="false" data-station="P07">
+                <span class="tt-dd-check" aria-hidden="true"></span>
+                <span class="tt-dd-body">
+                  <span class="tt-dd-title">P07 · Vân Phong</span>
+                  <span class="tt-dd-sub">Vịnh Vân Phong</span>
+                </span>
+              </button>
+              <button type="button" class="tt-dd-item" role="option" aria-selected="false" data-station="P08">
+                <span class="tt-dd-check" aria-hidden="true"></span>
+                <span class="tt-dd-body">
+                  <span class="tt-dd-title">P08 · Nha Trang</span>
+                  <span class="tt-dd-sub">Vịnh Nha Trang</span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <button type="button" id="ttBtnUnitToggle" class="tt-hdr-btn">Đơn vị: kt</button>
+          <a id="ttBtnAisVishipel" class="tt-hdr-btn" href="https://quanlytau.ais.vishipel.vn/default.html" target="_blank" rel="noopener">Mở AIS Vishipel ↗</a>
+          <a id="ttBtnWindyPremium" class="tt-hdr-btn" href="https://www.windy.com/?wind,12.250,109.320,9" target="_blank" rel="noopener">Mở Windy ↗</a>
         </div>
       </div>
     </section>

@@ -1,7 +1,8 @@
 /* ==========================================================================
    THỜI TIẾT BIỂN — LOGIC WINDY EMBED (ĐỐI CHIẾU KÉP: GIÓ & SÓNG BIỂN)
    - Mặc định mở mới luôn ở trạm ALL (Toàn tuyến), không nạp đè trạm cũ.
-   - Lazy-load iframe chỉ khi người dùng mở #pageThoiTiet.
+   - Luôn đối chiếu mặc định 2 khung song song (Gió trái + Sóng biển/Mưa phải).
+   - Lazy-load iframe chỉ khi người dùng mở #pageThoiTiet, có báo ngoại tuyến.
    - Đồng bộ cảnh biển Sáng/Tối "Cano cột phao xanh lá P7 & câu cá" theo lớp
      thời tiết thực tế và tạm dừng animation qua #pageThoiTiet.is-tab-hidden.
    ========================================================================== */
@@ -9,13 +10,48 @@
   "use strict";
 
   var TT_UNIT_STORAGE_KEY = "pilotboat_tt_unit_v1";
-  var TT_DUAL_STORAGE_KEY = "pilotboat_tt_dual_v1";
 
   var TT_STATIONS = {
-    ALL: { id: "ALL", name: "Toàn tuyến", lat: 12.250, lon: 109.320, zoom: 9, ratio: 0.45 },
-    P05: { id: "P05", name: "P05 · Cam Ranh", lat: 11.880, lon: 109.220, zoom: 11, ratio: 0.40 },
-    P07: { id: "P07", name: "P07 · Vân Phong", lat: 12.531, lon: 109.472, zoom: 11, ratio: 0.51 },
-    P08: { id: "P08", name: "P08 · Nha Trang", lat: 12.215, lon: 109.235, zoom: 11, ratio: 0.46 }
+    ALL: {
+      id: "ALL",
+      name: "Toàn tuyến",
+      sub: "3 vùng Cam Ranh · Vân Phong · Nha Trang",
+      dotClass: "tt-dot-all",
+      lat: 12.250,
+      lon: 109.320,
+      zoom: 9,
+      trackPos: 0.45
+    },
+    P05: {
+      id: "P05",
+      name: "P05 · Cam Ranh",
+      sub: "Vịnh Cam Ranh",
+      dotClass: "tt-dot-p05",
+      lat: 11.880,
+      lon: 109.220,
+      zoom: 11,
+      trackPos: 0.14
+    },
+    P07: {
+      id: "P07",
+      name: "P07 · Vân Phong",
+      sub: "Vịnh Vân Phong",
+      dotClass: "tt-dot-p07",
+      lat: 12.531,
+      lon: 109.472,
+      zoom: 11,
+      trackPos: 0.86
+    },
+    P08: {
+      id: "P08",
+      name: "P08 · Nha Trang",
+      sub: "Vịnh Nha Trang",
+      dotClass: "tt-dot-p08",
+      lat: 12.215,
+      lon: 109.235,
+      zoom: 11,
+      trackPos: 0.56
+    }
   };
 
   var TT_OVERLAY_META = {
@@ -30,13 +66,13 @@
     unit: "kt",
     leftOverlay: "wind",
     rightOverlay: "waves",
-    dualMode: true,
     isActivated: false,
     eventsBound: false
   };
 
   var ttStageResizeObserver = null;
   var ttThemeObserver = null;
+  var ttDropdownObserver = null;
 
   function isTtDarkTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark";
@@ -49,22 +85,74 @@
       if (savedUnit === "kt" || savedUnit === "km/h") {
         ttState.unit = savedUnit;
       }
-      var savedDual = localStorage.getItem(TT_DUAL_STORAGE_KEY);
-      if (savedDual === "0" || savedDual === "1") {
-        ttState.dualMode = savedDual === "1";
-      }
     } catch (e) {}
   }
 
   function savePreferences() {
     try {
       localStorage.setItem(TT_UNIT_STORAGE_KEY, ttState.unit);
-      localStorage.setItem(TT_DUAL_STORAGE_KEY, ttState.dualMode ? "1" : "0");
     } catch (e) {}
   }
 
   function getActiveStation() {
     return TT_STATIONS[ttState.station] || TT_STATIONS.ALL;
+  }
+
+  function syncTtStationAria() {
+    var dd = document.getElementById("ttStationDropdown");
+    var trigger = document.getElementById("ttStationTrigger");
+    var menu = document.getElementById("ttStationMenu");
+    var isOpen = Boolean(dd && dd.classList.contains("open"));
+    if (trigger) {
+      trigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
+    if (!isOpen && menu) {
+      menu.style.left = "";
+      menu.style.right = "";
+    }
+  }
+
+  function closeTtStationMenu() {
+    var dd = document.getElementById("ttStationDropdown");
+    if (dd && dd.classList.contains("open")) {
+      dd.classList.remove("open");
+    }
+    syncTtStationAria();
+  }
+
+  function positionTtStationMenu() {
+    var menu = document.getElementById("ttStationMenu");
+    if (!menu) return;
+    menu.style.left = "";
+    menu.style.right = "";
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    if (!vw) return;
+    var rect = menu.getBoundingClientRect();
+    if (rect.right > vw - 12) {
+      menu.style.left = "auto";
+      menu.style.right = "0";
+      rect = menu.getBoundingClientRect();
+      if (rect.left < 12) {
+        menu.style.right = Math.round(rect.left - 12) + "px";
+      }
+    }
+  }
+
+  function toggleTtStationMenu(e) {
+    if (e && e.stopPropagation) e.stopPropagation();
+    var dd = document.getElementById("ttStationDropdown");
+    if (!dd) return;
+    var willOpen = !dd.classList.contains("open");
+    if (typeof global.closeAllPillDropdowns === "function") global.closeAllPillDropdowns();
+    if (typeof global.closeAllPilotHelpPopovers === "function") global.closeAllPilotHelpPopovers();
+    if (typeof global.closeLtMonthMenu === "function") global.closeLtMonthMenu();
+    if (typeof global.closeXlMonthYearMenu === "function") global.closeXlMonthYearMenu();
+    if (typeof global.closeAllGioHdDropdowns === "function") global.closeAllGioHdDropdowns();
+    dd.classList.toggle("open", willOpen);
+    syncTtStationAria();
+    if (willOpen) {
+      positionTtStationMenu();
+    }
   }
 
   function buildTtWavePath(totalW, baseY, amp, bottomY) {
@@ -97,18 +185,29 @@
     }
     var w = stage.clientWidth;
     if (!w || w <= 0) return;
+
     var st = stationObj || getActiveStation();
-    var maxAllowed = Math.max(16, w - 296);
-    var minX = Math.min(435, maxAllowed);
-    var maxX = w >= 960 ? Math.max(minX, w - 505) : maxAllowed;
-    maxX = Math.min(maxX, maxAllowed);
-    var ratio = typeof st.ratio === "number" ? st.ratio : 0.45;
-    var x = Math.round(Math.max(minX, Math.min(maxX, w * ratio)));
+    var grpWidth = grp.offsetWidth || 284;
+    var maxX = Math.max(16, w - grpWidth - 8);
+
+    var controlsRight = 480;
+    var controlsBar = document.getElementById("ttControlsBar");
+    if (controlsBar) {
+      var stageRect = stage.getBoundingClientRect();
+      var barRect = controlsBar.getBoundingClientRect();
+      if (barRect.width > 0) {
+        controlsRight = Math.ceil(barRect.right - stageRect.left);
+      }
+    }
+
+    var minX = Math.min(maxX, controlsRight + 10);
+    var pos = typeof st.trackPos === "number" ? st.trackPos : 0.45;
+    var x = Math.round(minX + (maxX - minX) * pos);
     grp.style.transform = "translateX(" + x + "px)";
   }
 
   function getTtWeatherMood() {
-    if (ttState.dualMode && ttState.rightOverlay === "rain") return "rain";
+    if (ttState.rightOverlay === "rain") return "rain";
     if (ttState.leftOverlay === "gust") return "gust";
     return "calm";
   }
@@ -132,11 +231,6 @@
       }
     }
 
-    var lcdEl = document.getElementById("ttCoordLcd");
-    if (lcdEl) {
-      lcdEl.classList.toggle("is-amber", mood !== "calm");
-    }
-
     paintTtWaves();
     positionTtMooring(stationObj);
   }
@@ -147,7 +241,9 @@
     var isAuthOk = document.documentElement.getAttribute("data-auth") === "ok";
     var isVisible = !document.hidden && isAuthOk && pageEl.classList.contains("active");
     pageEl.classList.toggle("is-tab-hidden", !isVisible);
-    if (isVisible) {
+    if (!isVisible) {
+      closeTtStationMenu();
+    } else {
       requestAnimationFrame(function () {
         positionTtMooring();
       });
@@ -183,7 +279,7 @@
     return "https://embed.windy.com/embed.html?" + params.join("&");
   }
 
-  function buildWindyPremiumUrl(stationObj, leftOverlay) {
+  function buildWindyUrl(stationObj, leftOverlay) {
     return (
       "https://www.windy.com/?" +
       leftOverlay +
@@ -227,14 +323,6 @@
     }
   }
 
-  function unloadIframe(iframeEl) {
-    if (!iframeEl) return;
-    if (iframeEl.dataset.loadedSrc || iframeEl.getAttribute("src")) {
-      iframeEl.removeAttribute("src");
-      delete iframeEl.dataset.loadedSrc;
-    }
-  }
-
   function setIframeUrlIfChanged(iframeEl, nextUrl) {
     if (!iframeEl || !nextUrl) return;
     if (iframeEl.dataset.loadedSrc === nextUrl) return;
@@ -245,45 +333,40 @@
   function syncThoiTietUI() {
     var stationObj = getActiveStation();
 
-    // 1. Nút trạm & tọa độ monospace
-    var stationBtns = document.querySelectorAll("#pageThoiTiet .tt-station-btn");
-    stationBtns.forEach(function (btn) {
-      var isActive = btn.getAttribute("data-station") === stationObj.id;
-      btn.classList.toggle("active", isActive);
-      btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    // 1. Nút trigger dropdown & danh sách khu vực
+    var triggerLabel = document.getElementById("ttStationTriggerLabel");
+    if (triggerLabel) {
+      triggerLabel.textContent = stationObj.name;
+    }
+
+    var triggerDot = document.getElementById("ttStationTriggerDot");
+    if (triggerDot) {
+      triggerDot.className = "tt-st-dot " + (stationObj.dotClass || "tt-dot-all");
+    }
+
+    var stationItems = document.querySelectorAll("#ttStationMenu .tt-dd-item");
+    stationItems.forEach(function (item) {
+      var isSelected = item.getAttribute("data-station") === stationObj.id;
+      item.classList.toggle("is-selected", isSelected);
+      item.setAttribute("aria-selected", isSelected ? "true" : "false");
+      var checkEl = item.querySelector(".tt-dd-check");
+      if (checkEl) {
+        checkEl.textContent = isSelected ? "✓" : "";
+      }
     });
 
-    var coordEl = document.getElementById("ttCoordDisplay");
-    if (coordEl) {
-      coordEl.textContent =
-        stationObj.lat.toFixed(3) + "°N, " + stationObj.lon.toFixed(3) + "°E · Z" + stationObj.zoom;
-    }
-
-    // 2. Nút chế độ kép, đơn vị & link Windy Premium
-    var dualBtn = document.getElementById("ttBtnDualToggle");
-    if (dualBtn) {
-      dualBtn.textContent = "Xem kép 2 khung: " + (ttState.dualMode ? "Bật" : "Tắt");
-      dualBtn.classList.toggle("is-on", ttState.dualMode);
-      dualBtn.setAttribute("aria-pressed", ttState.dualMode ? "true" : "false");
-    }
-
+    // 2. Nút đơn vị & link mở Windy
     var unitBtn = document.getElementById("ttBtnUnitToggle");
     if (unitBtn) {
       unitBtn.textContent = "Đơn vị: " + ttState.unit;
     }
 
-    var premiumLink = document.getElementById("ttBtnWindyPremium");
-    if (premiumLink) {
-      premiumLink.href = buildWindyPremiumUrl(stationObj, ttState.leftOverlay);
+    var windyLink = document.getElementById("ttBtnWindyPremium");
+    if (windyLink) {
+      windyLink.href = buildWindyUrl(stationObj, ttState.leftOverlay);
     }
 
-    // 3. Lưới 2 khung / 1 khung
-    var dualGrid = document.getElementById("ttDualGrid");
-    if (dualGrid) {
-      dualGrid.classList.toggle("is-single", !ttState.dualMode);
-    }
-
-    // 4. Tiêu đề động & nút chọn lớp 2 khung
+    // 3. Tiêu đề động & nút chọn lớp 2 khung
     var leftMeta = TT_OVERLAY_META[ttState.leftOverlay] || TT_OVERLAY_META.wind;
     var rightMeta = TT_OVERLAY_META[ttState.rightOverlay] || TT_OVERLAY_META.waves;
 
@@ -303,10 +386,10 @@
       btn.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
 
-    // 4b. Đồng bộ cảnh biển Sáng/Tối, nhãn trạng thái cano & màu LCD tọa độ
+    // 4. Đồng bộ cảnh biển Sáng/Tối, trạng thái cano & vị trí cụm cano + phao P7
     syncThoiTietScene(stationObj);
 
-    // 5. Lazy-load iframe chỉ khi tab #pageThoiTiet đã được mở (có xử lý ngoại tuyến & giải phóng khung phải)
+    // 5. Lazy-load cả 2 khung iframe Windy chỉ khi tab #pageThoiTiet đã được mở
     if (!ttState.isActivated) return;
 
     var leftIframe = document.getElementById("ttIframeLeft");
@@ -315,25 +398,14 @@
 
     if (offline) {
       setPaneOfflineNotice(leftIframe, true);
-      if (ttState.dualMode) {
-        setPaneOfflineNotice(rightIframe, true);
-      } else {
-        setPaneOfflineNotice(rightIframe, false);
-        unloadIframe(rightIframe);
-      }
+      setPaneOfflineNotice(rightIframe, true);
       return;
     }
 
     setPaneOfflineNotice(leftIframe, false);
+    setPaneOfflineNotice(rightIframe, false);
     setIframeUrlIfChanged(leftIframe, buildWindyEmbedUrl(stationObj, ttState.leftOverlay, ttState.unit));
-
-    if (ttState.dualMode) {
-      setPaneOfflineNotice(rightIframe, false);
-      setIframeUrlIfChanged(rightIframe, buildWindyEmbedUrl(stationObj, ttState.rightOverlay, ttState.unit));
-    } else {
-      setPaneOfflineNotice(rightIframe, false);
-      unloadIframe(rightIframe);
-    }
+    setIframeUrlIfChanged(rightIframe, buildWindyEmbedUrl(stationObj, ttState.rightOverlay, ttState.unit));
   }
 
   function bindThoiTietEvents() {
@@ -343,9 +415,16 @@
     ttState.eventsBound = true;
 
     pageEl.addEventListener("click", function (e) {
-      var stationBtn = e.target.closest(".tt-station-btn");
-      if (stationBtn) {
-        var nextStation = stationBtn.getAttribute("data-station");
+      var triggerBtn = e.target.closest("#ttStationTrigger");
+      if (triggerBtn) {
+        toggleTtStationMenu(e);
+        return;
+      }
+
+      var stationItem = e.target.closest("#ttStationMenu .tt-dd-item");
+      if (stationItem) {
+        var nextStation = stationItem.getAttribute("data-station");
+        closeTtStationMenu();
         if (nextStation && TT_STATIONS[nextStation] && ttState.station !== nextStation) {
           ttState.station = nextStation;
           syncThoiTietUI();
@@ -371,19 +450,35 @@
         return;
       }
 
-      var dualBtn = e.target.closest("#ttBtnDualToggle");
-      if (dualBtn) {
-        ttState.dualMode = !ttState.dualMode;
-        savePreferences();
-        syncThoiTietUI();
-        return;
-      }
-
       var unitBtn = e.target.closest("#ttBtnUnitToggle");
       if (unitBtn) {
         ttState.unit = ttState.unit === "kt" ? "km/h" : "kt";
         savePreferences();
         syncThoiTietUI();
+      }
+    });
+
+    document.addEventListener("click", function (e) {
+      var dd = document.getElementById("ttStationDropdown");
+      if (dd && dd.classList.contains("open") && (!e.target || !dd.contains(e.target))) {
+        closeTtStationMenu();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var dd = document.getElementById("ttStationDropdown");
+      if (dd && dd.classList.contains("open")) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeTtStationMenu();
+      }
+    });
+
+    window.addEventListener("blur", function () {
+      var dd = document.getElementById("ttStationDropdown");
+      if (dd && dd.classList.contains("open")) {
+        closeTtStationMenu();
       }
     });
 
@@ -397,6 +492,10 @@
 
     window.addEventListener("resize", function () {
       positionTtMooring();
+      var dd = document.getElementById("ttStationDropdown");
+      if (dd && dd.classList.contains("open")) {
+        positionTtStationMenu();
+      }
     }, { passive: true });
 
     document.addEventListener("visibilitychange", syncThoiTietAnimationState);
@@ -416,6 +515,15 @@
         attributes: true,
         attributeFilter: ["data-theme", "data-auth"]
       });
+
+      var ddEl = document.getElementById("ttStationDropdown");
+      if (ddEl) {
+        ttDropdownObserver = new MutationObserver(syncTtStationAria);
+        ttDropdownObserver.observe(ddEl, {
+          attributes: true,
+          attributeFilter: ["class"]
+        });
+      }
     }
   }
 
@@ -447,4 +555,5 @@
   global.initThoiTietIfNeeded = initThoiTietIfNeeded;
   global.syncThoiTietAnimationState = syncThoiTietAnimationState;
   global.syncThoiTietTheme = paintTtWaves;
+  global.closeTtStationMenu = closeTtStationMenu;
 })(window);
