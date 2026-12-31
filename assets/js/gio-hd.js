@@ -451,13 +451,12 @@ function syncGioHdDateBadge() {
   var rNorm = normalizeShortDate(row.date);
   var dt = parseGioHdRowDate(row.date);
   var padded = dt ? (pad2GioHd(dt.getDate()) + "/" + pad2GioHd(dt.getMonth() + 1)) : row.date;
-  var timeHM = extractTimeHMFromUpdatedAt(gioHdCache.updatedAt);
   var label;
   var isArchive = false;
   if (rNorm === refs.yestNorm) {
-    label = "Chốt hôm qua" + (timeHM ? (" · " + timeHM) : "");
+    label = "Chốt hôm qua";
   } else if (rNorm === refs.todayNorm) {
-    label = "Chốt hôm nay" + (timeHM ? (" · " + timeHM) : "");
+    label = "Chốt hôm nay";
   } else {
     label = "Ngày " + padded;
     isArchive = true;
