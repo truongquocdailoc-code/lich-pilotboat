@@ -15,8 +15,10 @@
     var ltAutoResetTimer = null;
     var ltScanTimer = null;
     var ltHoverDay = "";
+    var ltHoverEls = [];
     var ltVhfEventsBound = false;
     var ltVhfResizeObserver = null;
+    var ltVhfHeaderObserver = null;
     var ltReducedMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
     var LT_CRESCENT_MOON_PATH = "M 9.09,5.84 A 10.8,10.8 0 1,1 1.11,-10.74 A 9.2,9.2 0 0,0 9.09,5.84 Z";
     var LT_SHIPS = [
@@ -143,11 +145,61 @@
       shipIdx: 0,
       shipInit: false,
       rafId: 0,
+      scrollRafId: 0,
       lastTs: 0,
+      lastShipPaintTs: 0,
       lastSceneW: 0,
       lastSceneH: 0,
-      lastTheme: ""
+      lastTheme: "",
+      baseRelOffset: 0,
+      lastScrollLeft: -1,
+      lastColTransform: "",
+      lastColWidth: "",
+      lastBoatFacing: 0,
+      beamDirty: true,
+      boatDirty: true,
+      headerInView: true,
+      dom: null
     };
+
+    function getLtVhfDom() {
+      if (ltAnim.dom && ltAnim.dom.hdr && document.body.contains(ltAnim.dom.hdr)) {
+        return ltAnim.dom;
+      }
+      var hdr = document.getElementById("ltVhfHeader");
+      if (!hdr) return null;
+      ltAnim.dom = {
+        viewEl: document.getElementById("ltViewLichTruc"),
+        hdr: hdr,
+        scrollEl: document.getElementById("ltTableScroll"),
+        relEl: document.getElementById("ltTableRel"),
+        colBeam: document.getElementById("ltColBeam"),
+        outerPoly: document.getElementById("ltBeamOuterPoly"),
+        corePoly: document.getElementById("ltBeamCorePoly"),
+        outerGrad: document.getElementById("ltBeamOuterGrad"),
+        coreGrad: document.getElementById("ltBeamCoreGrad"),
+        spot: document.getElementById("ltBeamHitSpot"),
+        sparkle: document.getElementById("ltSunSparkle"),
+        bar: document.getElementById("ltBeamFootBar"),
+        pilotMover: document.getElementById("ltPilotBoatMover"),
+        pilotFlip: document.getElementById("ltPilotBoatFlip"),
+        pilotLight: document.getElementById("ltPilotSideLight"),
+        cargoMover: document.getElementById("ltCargoShipMover")
+      };
+      return ltAnim.dom;
+    }
+
+    function syncLtScenePauseClasses() {
+      var dom = getLtVhfDom();
+      if (!dom) return;
+      var viewVisible = isLtVhfSceneVisible();
+      if (dom.viewEl) {
+        dom.viewEl.classList.toggle("is-scene-paused", !viewVisible);
+      }
+      if (dom.hdr) {
+        dom.hdr.classList.toggle("is-scene-paused", !(viewVisible && ltAnim.headerInView));
+      }
+    }
 
     function applyLtShipArt() {
       var s = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
@@ -571,16 +623,19 @@
       updateLtFootBarColor(isToday);
     }
 
-    function paintLtVhfFrame() {
-      var hdr = document.getElementById("ltVhfHeader");
-      var scrollEl = document.getElementById("ltTableScroll");
-      var relEl = document.getElementById("ltTableRel");
-      var colBeam = document.getElementById("ltColBeam");
-      if (!hdr || !scrollEl || !colBeam) return;
+    function measureLtSceneGeometry(dom) {
+      if (!dom || !dom.hdr || !dom.scrollEl) return false;
+      var W = dom.hdr.clientWidth;
+      var H = dom.hdr.clientHeight;
+      if (W <= 0 || H <= 0) return false;
 
-      var W = hdr.clientWidth;
-      var H = hdr.clientHeight;
-      if (W <= 0 || H <= 0) return;
+      if (dom.relEl) {
+        var relRect = dom.relEl.getBoundingClientRect();
+        var hdrRect = dom.hdr.getBoundingClientRect();
+        ltAnim.baseRelOffset = (relRect.left - hdrRect.left) + dom.scrollEl.scrollLeft;
+      } else {
+        ltAnim.baseRelOffset = 0;
+      }
 
       var isDark = isLtDarkTheme();
       var themeKey = isDark ? "dark" : "light";
@@ -594,123 +649,165 @@
           ltAnim.shipInit = true;
           ltAnim.shipX = Math.max(360, W * 0.62);
         }
+        ltAnim.beamDirty = true;
+        ltAnim.boatDirty = true;
+      }
+      return true;
+    }
+
+    function paintLtVhfFrame(opts) {
+      var dom = getLtVhfDom();
+      if (!dom || !dom.hdr || !dom.scrollEl || !dom.colBeam) return;
+
+      var forceAll = !opts || opts.forceAll === true;
+      if (forceAll || ltAnim.lastSceneW <= 0 || ltAnim.lastSceneH <= 0 || !ltAnim.lastTheme) {
+        if (!measureLtSceneGeometry(dom)) return;
       }
 
-      var cx = W * 0.5;
-      var lampY = Math.max(44, H - 54);
-      var sun = getLtSunPos(W, H);
-      var originX = isDark ? cx : sun.x;
-      var originY = isDark ? lampY : sun.y;
-      var m = getSelectedLtMonth();
-      var isToday = isLtSelectedToday(m);
+      var W = ltAnim.lastSceneW;
+      var H = ltAnim.lastSceneH;
+      if (W <= 0 || H <= 0) return;
 
-      // 1. Khung cột bảng trượt bằng GPU translate3d
-      colBeam.style.transform = "translate3d(" + ltAnim.curLeft.toFixed(2) + "px, 0, 0)";
-      colBeam.style.width = ltAnim.curWidth.toFixed(2) + "px";
-      colBeam.classList.toggle("is-today", isToday);
+      var curScrollLeft = dom.scrollEl.scrollLeft;
+      if (curScrollLeft !== ltAnim.lastScrollLeft) {
+        ltAnim.lastScrollLeft = curScrollLeft;
+        ltAnim.beamDirty = true;
+      }
 
-      // 2. Luồng ánh sáng (Đêm: đèn Hải đăng / Ngày: Tia nắng Mặt Trời) chiếu khớp đỉnh cột ngày
-      var hasBeamTarget = ltAnim.init && !colBeam.classList.contains("is-hidden");
-      var outerPoly = document.getElementById("ltBeamOuterPoly");
-      var corePoly = document.getElementById("ltBeamCorePoly");
-      var spot = document.getElementById("ltBeamHitSpot");
-      var sparkle = document.getElementById("ltSunSparkle");
-      var bar = document.getElementById("ltBeamFootBar");
+      var needBeam = forceAll || Boolean(opts && opts.updateBeam) || ltAnim.beamDirty;
+      var needBoat = forceAll || Boolean(opts && opts.updateBoat) || ltAnim.boatDirty;
+      var needShip = forceAll || Boolean(opts && opts.updateShip);
 
-      if (hasBeamTarget) {
-        var offsetLeft = relEl
-          ? (relEl.getBoundingClientRect().left - hdr.getBoundingClientRect().left)
-          : (-scrollEl.scrollLeft);
-        var hitLeft = ltAnim.curLeft + offsetLeft;
-        var hitRight = hitLeft + ltAnim.curWidth;
-        var hitCenterX = (hitLeft + hitRight) * 0.5;
-        var halfW = ltAnim.curWidth * 0.5;
+      var isDark = ltAnim.lastTheme === "dark";
 
-        var dx = hitCenterX - originX;
-        var dy = H - originY;
-        var len = Math.max(1, Math.hypot(dx, dy));
-        var ux = -dy / len;
-        var uy = dx / len;
-        var coreSrcW = isDark ? 2.6 : 4.6;
-        var outerSrcW = isDark ? 2.6 : 9.4;
-
-        var ox1 = originX - ux * outerSrcW, oy1 = originY - uy * outerSrcW;
-        var ox2 = originX + ux * outerSrcW, oy2 = originY + uy * outerSrcW;
-        var cx1 = originX - ux * coreSrcW, cy1 = originY - uy * coreSrcW;
-        var cx2 = originX + ux * coreSrcW, cy2 = originY + uy * coreSrcW;
-        var outerPad = Math.max(isDark ? 12 : 14, halfW * (isDark ? 1.15 : 1.25));
-
-        if (outerPoly) {
-          outerPoly.style.display = "";
-          outerPoly.setAttribute(
-            "points",
-            ox1.toFixed(1) + "," + oy1.toFixed(1) + " " + ox2.toFixed(1) + "," + oy2.toFixed(1) + " " +
-            (hitRight + outerPad).toFixed(1) + "," + H + " " + (hitLeft - outerPad).toFixed(1) + "," + H
-          );
+      // 1 & 2. Khung cột bảng + Luồng ánh sáng (chỉ cập nhật khi đổi ngày / lò xo đang chạy / cuộn ngang)
+      if (needBeam) {
+        var m = getSelectedLtMonth();
+        var isToday = isLtSelectedToday(m);
+        var nextTransform = "translate3d(" + ltAnim.curLeft.toFixed(2) + "px, 0, 0)";
+        var nextWidth = ltAnim.curWidth.toFixed(2) + "px";
+        if (nextTransform !== ltAnim.lastColTransform) {
+          ltAnim.lastColTransform = nextTransform;
+          dom.colBeam.style.transform = nextTransform;
         }
-        if (corePoly) {
-          corePoly.style.display = "";
-          corePoly.setAttribute(
-            "points",
-            cx1.toFixed(1) + "," + cy1.toFixed(1) + " " + cx2.toFixed(1) + "," + cy2.toFixed(1) + " " +
-            hitRight.toFixed(1) + "," + H + " " + hitLeft.toFixed(1) + "," + H
-          );
+        if (nextWidth !== ltAnim.lastColWidth) {
+          ltAnim.lastColWidth = nextWidth;
+          dom.colBeam.style.width = nextWidth;
         }
-        ["ltBeamOuterGrad", "ltBeamCoreGrad"].forEach(function (id) {
-          var g = document.getElementById(id);
-          if (!g) return;
-          g.setAttribute("x1", originX.toFixed(1));
-          g.setAttribute("y1", originY.toFixed(1));
-          g.setAttribute("x2", hitCenterX.toFixed(1));
-          g.setAttribute("y2", H.toFixed(1));
-        });
+        dom.colBeam.classList.toggle("is-today", isToday);
 
-        if (spot) {
-          spot.style.display = "";
-          spot.setAttribute("cx", hitCenterX.toFixed(1));
-          spot.setAttribute("cy", H.toFixed(1));
-          spot.setAttribute("rx", Math.max(18, halfW * 1.4).toFixed(1));
+        if (ltAnim.headerInView || forceAll) {
+          var cx = W * 0.5;
+          var lampY = Math.max(44, H - 54);
+          var sun = getLtSunPos(W, H);
+          var originX = isDark ? cx : sun.x;
+          var originY = isDark ? lampY : sun.y;
+          var hasBeamTarget = ltAnim.init && !dom.colBeam.classList.contains("is-hidden");
+
+          if (hasBeamTarget) {
+            var offsetLeft = ltAnim.baseRelOffset - curScrollLeft;
+            var hitLeft = ltAnim.curLeft + offsetLeft;
+            var hitRight = hitLeft + ltAnim.curWidth;
+            var hitCenterX = (hitLeft + hitRight) * 0.5;
+            var halfW = ltAnim.curWidth * 0.5;
+
+            var dx = hitCenterX - originX;
+            var dy = H - originY;
+            var len = Math.max(1, Math.hypot(dx, dy));
+            var ux = -dy / len;
+            var uy = dx / len;
+            var coreSrcW = isDark ? 2.6 : 4.6;
+            var outerSrcW = isDark ? 2.6 : 9.4;
+
+            var ox1 = originX - ux * outerSrcW, oy1 = originY - uy * outerSrcW;
+            var ox2 = originX + ux * outerSrcW, oy2 = originY + uy * outerSrcW;
+            var cx1 = originX - ux * coreSrcW, cy1 = originY - uy * coreSrcW;
+            var cx2 = originX + ux * coreSrcW, cy2 = originY + uy * coreSrcW;
+            var outerPad = Math.max(isDark ? 12 : 14, halfW * (isDark ? 1.15 : 1.25));
+
+            if (dom.outerPoly) {
+              dom.outerPoly.style.display = "";
+              dom.outerPoly.setAttribute(
+                "points",
+                ox1.toFixed(1) + "," + oy1.toFixed(1) + " " + ox2.toFixed(1) + "," + oy2.toFixed(1) + " " +
+                (hitRight + outerPad).toFixed(1) + "," + H + " " + (hitLeft - outerPad).toFixed(1) + "," + H
+              );
+            }
+            if (dom.corePoly) {
+              dom.corePoly.style.display = "";
+              dom.corePoly.setAttribute(
+                "points",
+                cx1.toFixed(1) + "," + cy1.toFixed(1) + " " + cx2.toFixed(1) + "," + cy2.toFixed(1) + " " +
+                hitRight.toFixed(1) + "," + H + " " + hitLeft.toFixed(1) + "," + H
+              );
+            }
+            var oxStr = originX.toFixed(1), oyStr = originY.toFixed(1), hxStr = hitCenterX.toFixed(1), hStr = H.toFixed(1);
+            if (dom.outerGrad) {
+              dom.outerGrad.setAttribute("x1", oxStr);
+              dom.outerGrad.setAttribute("y1", oyStr);
+              dom.outerGrad.setAttribute("x2", hxStr);
+              dom.outerGrad.setAttribute("y2", hStr);
+            }
+            if (dom.coreGrad) {
+              dom.coreGrad.setAttribute("x1", oxStr);
+              dom.coreGrad.setAttribute("y1", oyStr);
+              dom.coreGrad.setAttribute("x2", hxStr);
+              dom.coreGrad.setAttribute("y2", hStr);
+            }
+
+            if (dom.spot) {
+              dom.spot.style.display = "";
+              dom.spot.setAttribute("cx", hxStr);
+              dom.spot.setAttribute("cy", hStr);
+              dom.spot.setAttribute("rx", Math.max(18, halfW * 1.4).toFixed(1));
+            }
+            if (dom.sparkle) {
+              dom.sparkle.style.display = "";
+              dom.sparkle.setAttribute("transform", "translate(" + hxStr + "," + (H - 5).toFixed(1) + ")");
+            }
+            if (dom.bar) {
+              dom.bar.style.display = "";
+              dom.bar.setAttribute("x", hitLeft.toFixed(1));
+              dom.bar.setAttribute("y", (H - 3).toFixed(1));
+              dom.bar.setAttribute("width", Math.max(4, ltAnim.curWidth).toFixed(1));
+              dom.bar.setAttribute("fill", isToday ? (isDark ? "#fb923c" : "#ea580c") : (isDark ? "#38bdf8" : "#0284c7"));
+            }
+          } else {
+            if (dom.outerPoly) dom.outerPoly.style.display = "none";
+            if (dom.corePoly) dom.corePoly.style.display = "none";
+            if (dom.spot) dom.spot.style.display = "none";
+            if (dom.sparkle) dom.sparkle.style.display = "none";
+            if (dom.bar) dom.bar.style.display = "none";
+          }
         }
-        if (sparkle) {
-          sparkle.style.display = "";
-          sparkle.setAttribute("transform", "translate(" + hitCenterX.toFixed(1) + "," + (H - 5).toFixed(1) + ")");
-        }
-        if (bar) {
-          bar.style.display = "";
-          bar.setAttribute("x", hitLeft.toFixed(1));
-          bar.setAttribute("y", (H - 3).toFixed(1));
-          bar.setAttribute("width", Math.max(4, ltAnim.curWidth).toFixed(1));
-          bar.setAttribute("fill", isToday ? (isDark ? "#fb923c" : "#ea580c") : (isDark ? "#38bdf8" : "#0284c7"));
-        }
-      } else {
-        if (outerPoly) outerPoly.style.display = "none";
-        if (corePoly) corePoly.style.display = "none";
-        if (spot) spot.style.display = "none";
-        if (sparkle) sparkle.style.display = "none";
-        if (bar) bar.style.display = "none";
+        ltAnim.beamDirty = false;
       }
 
       // 3. Cano Hoa tiêu lướt đón đồng bộ (tỷ lệ 0.82) & tự quay mũi trái/phải + đổi đèn mạn Xanh/Đỏ
-      var boatY = H - 30;
-      var pilotMover = document.getElementById("ltPilotBoatMover");
-      var pilotFlip = document.getElementById("ltPilotBoatFlip");
-      var pilotLight = document.getElementById("ltPilotSideLight");
-      if (pilotMover) {
-        pilotMover.setAttribute("transform", "translate(" + ltAnim.boatX.toFixed(1) + "," + boatY.toFixed(1) + ")");
-      }
-      if (pilotFlip) {
-        pilotFlip.setAttribute("transform", ltAnim.boatFacing < 0 ? "translate(60, 0) scale(-0.82, 0.82)" : "scale(0.82)");
-      }
-      if (pilotLight) {
-        pilotLight.setAttribute("fill", ltAnim.boatFacing < 0 ? "#ef4444" : "#10b981");
+      if (needBoat && (ltAnim.headerInView || forceAll)) {
+        var boatY = H - 30;
+        if (dom.pilotMover) {
+          dom.pilotMover.setAttribute("transform", "translate(" + ltAnim.boatX.toFixed(1) + "," + boatY.toFixed(1) + ")");
+        }
+        if (ltAnim.boatFacing !== ltAnim.lastBoatFacing || forceAll) {
+          ltAnim.lastBoatFacing = ltAnim.boatFacing;
+          if (dom.pilotFlip) {
+            dom.pilotFlip.setAttribute("transform", ltAnim.boatFacing < 0 ? "translate(60, 0) scale(-0.82, 0.82)" : "scale(0.82)");
+          }
+          if (dom.pilotLight) {
+            dom.pilotLight.setAttribute("fill", ltAnim.boatFacing < 0 ? "#ef4444" : "#10b981");
+          }
+        }
+        ltAnim.boatDirty = false;
       }
 
       // 4. Tàu biển 8 loại luân phiên (mũi hướng trái, chạy từ phải sang trái)
-      var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
-      var shipY = H - curShip.yOffset;
-      var cargoMover = document.getElementById("ltCargoShipMover");
-      if (cargoMover) {
-        cargoMover.setAttribute("transform", "translate(" + ltAnim.shipX.toFixed(1) + "," + shipY.toFixed(1) + ")");
+      if (needShip && (ltAnim.headerInView || forceAll)) {
+        var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
+        var shipY = H - curShip.yOffset;
+        if (dom.cargoMover) {
+          dom.cargoMover.setAttribute("transform", "translate(" + ltAnim.shipX.toFixed(1) + "," + shipY.toFixed(1) + ")");
+        }
       }
     }
 
@@ -718,65 +815,105 @@
       if (!isLtVhfSceneVisible()) {
         ltAnim.rafId = 0;
         ltAnim.lastTs = 0;
+        syncLtScenePauseClasses();
         return;
+      }
+
+      var reduced = isLtReducedMotion();
+      var beamSettled =
+        Math.abs(ltAnim.targetLeft - ltAnim.curLeft) < 0.12 && Math.abs(ltAnim.velLeft) < 0.4 &&
+        Math.abs(ltAnim.targetWidth - ltAnim.curWidth) < 0.12 && Math.abs(ltAnim.velWidth) < 0.4;
+      var boatSettled =
+        Math.abs(ltAnim.boatTargetX - ltAnim.boatX) < 0.25 && Math.abs(ltAnim.boatVelX) < 0.5;
+      var springDone = beamSettled && boatSettled;
+      var shipShouldRun = !reduced && ltAnim.headerInView;
+
+      // Khi lò xo đã đứng yên và không cuộn ngang: giảm nhịp vẽ tàu hàng xuống ~30fps cho nhẹ máy
+      if (springDone && !ltAnim.beamDirty && !ltAnim.boatDirty && shipShouldRun) {
+        if (ltAnim.lastShipPaintTs && (ts - ltAnim.lastShipPaintTs) < 32) {
+          ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
+          return;
+        }
       }
 
       if (!ltAnim.lastTs) ltAnim.lastTs = ts;
       var dt = Math.min(0.05, (ts - ltAnim.lastTs) / 1000);
       ltAnim.lastTs = ts;
 
-      // Lò xo tới hạn (critically-damped spring) cho đèn Hải đăng + khung cột
-      var w1 = 11.2, k1 = w1 * w1, c1 = 2 * w1;
-      ltAnim.velLeft = (ltAnim.velLeft + (ltAnim.targetLeft - ltAnim.curLeft) * k1 * dt) / (1 + c1 * dt);
-      ltAnim.curLeft += ltAnim.velLeft * dt;
+      var didBeamMove = false;
+      var didBoatMove = false;
 
-      ltAnim.velWidth = (ltAnim.velWidth + (ltAnim.targetWidth - ltAnim.curWidth) * k1 * dt) / (1 + c1 * dt);
-      ltAnim.curWidth += ltAnim.velWidth * dt;
+      if (!beamSettled) {
+        var w1 = 11.2, k1 = w1 * w1, c1 = 2 * w1;
+        ltAnim.velLeft = (ltAnim.velLeft + (ltAnim.targetLeft - ltAnim.curLeft) * k1 * dt) / (1 + c1 * dt);
+        ltAnim.curLeft += ltAnim.velLeft * dt;
 
-      // Lò xo tới hạn cho Cano Hoa tiêu
-      var w2 = 5.4, k2 = w2 * w2, c2 = 2 * w2;
-      ltAnim.boatVelX = (ltAnim.boatVelX + (ltAnim.boatTargetX - ltAnim.boatX) * k2 * dt) / (1 + c2 * dt);
-      ltAnim.boatX += ltAnim.boatVelX * dt;
+        ltAnim.velWidth = (ltAnim.velWidth + (ltAnim.targetWidth - ltAnim.curWidth) * k1 * dt) / (1 + c1 * dt);
+        ltAnim.curWidth += ltAnim.velWidth * dt;
+        didBeamMove = true;
+      }
 
-      // 8 loại tàu biển luân phiên chạy khoan thai từ phải sang trái
-      var hdr = document.getElementById("ltVhfHeader");
-      var W = hdr ? hdr.clientWidth : 1000;
-      var reduced = isLtReducedMotion();
-      var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
+      if (!boatSettled) {
+        var w2 = 5.4, k2 = w2 * w2, c2 = 2 * w2;
+        ltAnim.boatVelX = (ltAnim.boatVelX + (ltAnim.boatTargetX - ltAnim.boatX) * k2 * dt) / (1 + c2 * dt);
+        ltAnim.boatX += ltAnim.boatVelX * dt;
+        didBoatMove = true;
+      }
 
-      if (!reduced) {
+      var didShipMove = false;
+      if (shipShouldRun) {
+        var W = ltAnim.lastSceneW || 1000;
+        var curShip = LT_SHIPS[ltAnim.shipIdx] || LT_SHIPS[0];
         ltAnim.shipX -= curShip.speed * dt;
         if (ltAnim.shipX < -170) {
           ltAnim.shipX = W + 35;
           ltAnim.shipIdx = (ltAnim.shipIdx + 1) % LT_SHIPS.length;
           applyLtShipArt();
         }
+        ltAnim.lastShipPaintTs = ts;
+        didShipMove = true;
       }
 
-      paintLtVhfFrame();
+      paintLtVhfFrame({
+        forceAll: false,
+        updateBeam: didBeamMove || ltAnim.beamDirty,
+        updateBoat: didBoatMove || ltAnim.boatDirty,
+        updateShip: didShipMove
+      });
 
-      var springDone =
+      var nowBeamDone =
         Math.abs(ltAnim.targetLeft - ltAnim.curLeft) < 0.12 && Math.abs(ltAnim.velLeft) < 0.4 &&
-        Math.abs(ltAnim.targetWidth - ltAnim.curWidth) < 0.12 && Math.abs(ltAnim.velWidth) < 0.4 &&
+        Math.abs(ltAnim.targetWidth - ltAnim.curWidth) < 0.12 && Math.abs(ltAnim.velWidth) < 0.4;
+      var nowBoatDone =
         Math.abs(ltAnim.boatTargetX - ltAnim.boatX) < 0.25 && Math.abs(ltAnim.boatVelX) < 0.5;
+      var nowSpringDone = nowBeamDone && nowBoatDone;
 
-      if (!springDone || !reduced) {
-        ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
-      } else {
+      if (nowBeamDone && didBeamMove) {
         ltAnim.curLeft = ltAnim.targetLeft;
         ltAnim.curWidth = ltAnim.targetWidth;
+        ltAnim.velLeft = ltAnim.velWidth = 0;
+        paintLtVhfFrame({ forceAll: false, updateBeam: true, updateBoat: false, updateShip: false });
+      }
+      if (nowBoatDone && didBoatMove) {
         ltAnim.boatX = ltAnim.boatTargetX;
-        ltAnim.velLeft = ltAnim.velWidth = ltAnim.boatVelX = 0;
-        paintLtVhfFrame();
+        ltAnim.boatVelX = 0;
+        paintLtVhfFrame({ forceAll: false, updateBeam: false, updateBoat: true, updateShip: false });
+      }
+
+      if (!nowSpringDone || shipShouldRun) {
+        ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
+      } else {
         ltAnim.rafId = 0;
         ltAnim.lastTs = 0;
       }
     }
 
     function ensureLtVhfLoop() {
+      syncLtScenePauseClasses();
       if (!isLtVhfSceneVisible()) return;
       if (!ltAnim.rafId) {
         ltAnim.lastTs = 0;
+        ltAnim.lastShipPaintTs = 0;
         ltAnim.rafId = requestAnimationFrame(tickLtVhfAnimation);
       }
     }
@@ -786,7 +923,13 @@
         cancelAnimationFrame(ltAnim.rafId);
         ltAnim.rafId = 0;
       }
+      if (ltAnim.scrollRafId) {
+        cancelAnimationFrame(ltAnim.scrollRafId);
+        ltAnim.scrollRafId = 0;
+      }
       ltAnim.lastTs = 0;
+      ltAnim.lastShipPaintTs = 0;
+      syncLtScenePauseClasses();
     }
 
     function pauseLtVhfScene(alsoStopScan) {
@@ -797,15 +940,18 @@
 
     function resumeLtVhfScene(instant) {
       initLtVhfInteractions();
+      syncLtScenePauseClasses();
       if (!isLtVhfSceneVisible()) return;
       ltAnim.lastSceneW = 0;
       ltAnim.lastSceneH = 0;
       ltAnim.lastTheme = "";
+      ltAnim.beamDirty = true;
+      ltAnim.boatDirty = true;
       var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
       if (th) {
         syncLtVhfTargets(Boolean(instant), false);
       } else {
-        paintLtVhfFrame();
+        paintLtVhfFrame({ forceAll: true });
         ensureLtVhfLoop();
       }
     }
@@ -813,10 +959,12 @@
 
     function syncLtVhfTheme() {
       ltAnim.lastTheme = "";
+      ltAnim.beamDirty = true;
+      ltAnim.boatDirty = true;
       updateLtBeamPalette();
       updateLtFootBarColor(isLtSelectedToday(getSelectedLtMonth()));
       if (!isLtVhfSceneVisible()) return;
-      paintLtVhfFrame();
+      paintLtVhfFrame({ forceAll: true });
       ensureLtVhfLoop();
     }
     window.syncLtVhfTheme = syncLtVhfTheme;
@@ -826,22 +974,25 @@
       ltAnim.lastSceneW = 0;
       ltAnim.lastSceneH = 0;
       ltAnim.lastTheme = "";
+      ltAnim.beamDirty = true;
+      ltAnim.boatDirty = true;
       var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
       if (th) {
         syncLtVhfTargets(true, false);
       } else {
-        paintLtVhfFrame();
+        paintLtVhfFrame({ forceAll: true });
         ensureLtVhfLoop();
       }
     }
     window.syncLtVhfLayout = syncLtVhfLayout;
 
     function syncLtVhfTargets(instant, ensureVisible) {
+      var dom = getLtVhfDom();
       var th = document.querySelector('#ltTableContainer th.day-head[data-day="' + ltCache.selectedDay + '"]');
-      var hdr = document.getElementById("ltVhfHeader");
-      var scrollEl = document.getElementById("ltTableScroll");
-      var relEl = document.getElementById("ltTableRel");
-      var colBeam = document.getElementById("ltColBeam");
+      var hdr = dom ? dom.hdr : document.getElementById("ltVhfHeader");
+      var scrollEl = dom ? dom.scrollEl : document.getElementById("ltTableScroll");
+      var relEl = dom ? dom.relEl : document.getElementById("ltTableRel");
+      var colBeam = dom ? dom.colBeam : document.getElementById("ltColBeam");
 
       if (!th || !hdr || !relEl || hdr.clientWidth === 0) {
         if (colBeam && !th) colBeam.classList.add("is-hidden");
@@ -867,10 +1018,14 @@
         }
       }
 
-      var W = hdr.clientWidth;
+      if (dom) {
+        measureLtSceneGeometry(dom);
+      }
+
+      var W = ltAnim.lastSceneW || hdr.clientWidth;
       var safeMin = Math.min(W * 0.36, 240);
       var safeMax = Math.max(safeMin + 40, W - 95);
-      var offsetLeft = relEl.getBoundingClientRect().left - hdr.getBoundingClientRect().left;
+      var offsetLeft = ltAnim.baseRelOffset - (scrollEl ? scrollEl.scrollLeft : 0);
       var colCenter = ltAnim.targetLeft + ltAnim.targetWidth * 0.5 + offsetLeft;
       var nextBoatX = Math.max(safeMin, Math.min(safeMax, colCenter - 66));
 
@@ -880,6 +1035,8 @@
         ltAnim.boatFacing = 1;
       }
       ltAnim.boatTargetX = nextBoatX;
+      ltAnim.beamDirty = true;
+      ltAnim.boatDirty = true;
 
       updateLtBeamPalette();
       updateLtFootBarColor(isLtSelectedToday(getSelectedLtMonth()));
@@ -891,7 +1048,7 @@
         ltAnim.curWidth = ltAnim.targetWidth;
         ltAnim.boatX = ltAnim.boatTargetX;
         ltAnim.velLeft = ltAnim.velWidth = ltAnim.boatVelX = 0;
-        paintLtVhfFrame();
+        paintLtVhfFrame({ forceAll: true });
       }
       ensureLtVhfLoop();
     }
@@ -944,13 +1101,11 @@
     }
 
     function clearLtTableHover() {
-      if (!ltHoverDay) return;
-      var container = document.getElementById("ltTableContainer");
-      if (container) {
-        container.querySelectorAll(".lt-hover-col").forEach(function (el) {
-          el.classList.remove("lt-hover-col");
-        });
+      if (!ltHoverDay && !ltHoverEls.length) return;
+      for (var i = 0; i < ltHoverEls.length; i++) {
+        ltHoverEls[i].classList.remove("lt-hover-col");
       }
+      ltHoverEls = [];
       ltHoverDay = "";
     }
 
@@ -960,7 +1115,17 @@
 
       var scrollEl = document.getElementById("ltTableScroll");
       if (scrollEl) {
-        scrollEl.addEventListener("scroll", paintLtVhfFrame, { passive: true });
+        scrollEl.addEventListener("scroll", function () {
+          ltAnim.beamDirty = true;
+          if (!ltAnim.rafId && !ltAnim.scrollRafId) {
+            ltAnim.scrollRafId = requestAnimationFrame(function () {
+              ltAnim.scrollRafId = 0;
+              if (isLtVhfSceneVisible()) {
+                paintLtVhfFrame({ forceAll: false, updateBeam: true, updateBoat: false, updateShip: false });
+              }
+            });
+          }
+        }, { passive: true });
       }
 
       var tableHost = document.getElementById("ltTableContainer");
@@ -972,14 +1137,33 @@
           clearLtTableHover();
           if (!nextDay) return;
           ltHoverDay = nextDay;
-          tableHost.querySelectorAll('[data-day="' + nextDay + '"]').forEach(function (el) {
-            el.classList.add("lt-hover-col");
-          });
+          var matches = tableHost.querySelectorAll('[data-day="' + nextDay + '"]');
+          ltHoverEls = [];
+          for (var i = 0; i < matches.length; i++) {
+            matches[i].classList.add("lt-hover-col");
+            ltHoverEls.push(matches[i]);
+          }
         });
         tableHost.addEventListener("mouseleave", clearLtTableHover);
       }
 
       var hdr = document.getElementById("ltVhfHeader");
+      if (hdr && typeof IntersectionObserver !== "undefined") {
+        ltVhfHeaderObserver = new IntersectionObserver(function (entries) {
+          var visible = entries.some(function (entry) { return entry.isIntersecting; });
+          if (ltAnim.headerInView === visible) return;
+          ltAnim.headerInView = visible;
+          syncLtScenePauseClasses();
+          if (visible && isLtVhfSceneVisible()) {
+            ltAnim.beamDirty = true;
+            ltAnim.boatDirty = true;
+            paintLtVhfFrame({ forceAll: true });
+            ensureLtVhfLoop();
+          }
+        }, { threshold: 0 });
+        ltVhfHeaderObserver.observe(hdr);
+      }
+
       if (hdr && typeof ResizeObserver !== "undefined") {
         ltVhfResizeObserver = new ResizeObserver(function () {
           if (!isLtVhfSceneVisible()) return;
@@ -988,14 +1172,14 @@
           syncLtVhfTargets(true, false);
         });
         ltVhfResizeObserver.observe(hdr);
+      } else {
+        window.addEventListener("resize", function () {
+          if (!isLtVhfSceneVisible()) return;
+          ltAnim.lastSceneW = 0;
+          ltAnim.lastSceneH = 0;
+          syncLtVhfTargets(true, false);
+        }, { passive: true });
       }
-
-      window.addEventListener("resize", function () {
-        if (!isLtVhfSceneVisible()) return;
-        ltAnim.lastSceneW = 0;
-        ltAnim.lastSceneH = 0;
-        syncLtVhfTargets(true, false);
-      }, { passive: true });
 
       document.addEventListener("visibilitychange", function () {
         if (document.hidden) {
@@ -1479,13 +1663,36 @@
       if (m) renderLtTable(m, { instant: false, ensureVisible: false });
     }
 
+    function updateLtSelectedDayInTable(m, opts) {
+      var container = document.getElementById("ltTableContainer");
+      var tbl = container ? container.querySelector("table") : null;
+      if (!tbl || tbl.getAttribute("data-month-key") !== m.key) {
+        renderLtTable(m, opts);
+        return;
+      }
+      var prevHead = tbl.querySelector("th.lt-col-sel-head");
+      if (prevHead) prevHead.classList.remove("lt-col-sel-head");
+      var nextHead = tbl.querySelector('th.day-head[data-day="' + ltCache.selectedDay + '"]');
+      if (nextHead) nextHead.classList.add("lt-col-sel-head");
+
+      tbl.querySelectorAll("td.lt-selected-col").forEach(function (td) {
+        td.classList.remove("lt-selected-col");
+      });
+      tbl.querySelectorAll('td.lt-shift-cell[data-day="' + ltCache.selectedDay + '"]').forEach(function (td) {
+        td.classList.add("lt-selected-col");
+      });
+
+      renderLtVhfHeaderUI(m);
+      syncLtVhfTargets(Boolean(opts && opts.instant), Boolean(opts && opts.ensureVisible));
+    }
+
     function selectLtDay(day, fromScan) {
       if (!fromScan) stopLtScan(false);
       var m = getSelectedLtMonth();
       if (!m) return;
       ltCache.selectedDay = Math.max(1, Math.min(m.numDays, day));
       renderLtTodayCards(m);
-      renderLtTable(m, { instant: false, ensureVisible: true });
+      updateLtSelectedDayInTable(m, { instant: false, ensureVisible: true });
       if (!fromScan) {
         if (isLtOnRealToday(m, ltCache.selectedDay)) clearLtAutoReset();
         else scheduleLtAutoReset();
@@ -1768,6 +1975,7 @@
       if (!container) return;
       container.style.padding = "0";
       ltHoverDay = "";
+      ltHoverEls = [];
 
       var now = new Date();
       var isCurrentRealMonth = m.month === (now.getMonth() + 1) && m.year === now.getFullYear();
@@ -1782,7 +1990,7 @@
       if (ltCache.compactCols) tblClsList.push("lt-compact");
       if (ltScanTimer) tblClsList.push("lt-is-scanning");
 
-      var html = '<table class="' + tblClsList.join(" ") + '"><thead><tr><th>Tên TV/Ngày Trực</th>';
+      var html = '<table class="' + tblClsList.join(" ") + '" data-month-key="' + escapeHtml(m.key) + '"><thead><tr><th>Tên TV/Ngày Trực</th>';
       for (var d = 1; d <= m.numDays; d++) {
         var hCls = ["day-head", "lt-day-clickable"];
         if (isWeekendDay(m.year, m.month, d)) hCls.push("weekend");
@@ -2125,15 +2333,17 @@
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", function () {
         initLtVhfInteractions();
+        syncLtScenePauseClasses();
         if (isLtVhfSceneVisible()) {
-          paintLtVhfFrame();
+          paintLtVhfFrame({ forceAll: true });
           ensureLtVhfLoop();
         }
       }, { once: true });
     } else {
       initLtVhfInteractions();
+      syncLtScenePauseClasses();
       if (isLtVhfSceneVisible()) {
-        paintLtVhfFrame();
+        paintLtVhfFrame({ forceAll: true });
         ensureLtVhfLoop();
       }
     }

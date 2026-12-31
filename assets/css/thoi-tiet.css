@@ -46,6 +46,9 @@ html[data-theme="dark"] #pageThoiTiet {
 #pageThoiTiet.is-tab-hidden .tt-anim,
 #pageThoiTiet.is-tab-hidden .tt-anim::before,
 #pageThoiTiet.is-tab-hidden .tt-anim::after,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim::before,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim::after,
 #pageThoiTiet.is-tab-hidden #execBannerThoiTiet .exec-banner-emblem .a-wave {
   animation-play-state: paused;
 }
@@ -93,13 +96,11 @@ html[data-theme="dark"] #pageThoiTiet {
   padding: 6px 12px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.11);
   color: #f1f5f9;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
@@ -176,6 +177,7 @@ html[data-theme="dark"] #pageThoiTiet .tt-stage.is-rain {
   inset: 0;
   border-radius: inherit;
   overflow: hidden;
+  contain: layout paint;
   pointer-events: none;
   z-index: 1;
 }
@@ -319,6 +321,10 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
   stroke: #bae6fd;
   stroke-width: 1.2;
   opacity: 0.65;
+  animation: none;
+}
+
+#pageThoiTiet .tt-stage.is-rain .rain-drop {
   animation: ttRainFall 0.95s linear infinite;
 }
 
@@ -642,28 +648,24 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(8, 28, 52, 0.78);
+  background: rgba(8, 28, 52, 0.84);
   border: 1px solid rgba(224, 242, 254, 0.42);
   color: #f8fafc;
   font-size: 11.8px;
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 #pageThoiTiet .tt-stage button#btnTtHelp {
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: rgba(12, 32, 58, 0.78);
+  background: rgba(12, 32, 58, 0.84);
   border: 1.5px solid #fbbf24;
   color: #fef08a;
   font-size: 13px;
   font-weight: 800;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 html[data-theme="dark"] #pageThoiTiet .tt-stage button#btnTtHelp {
@@ -873,7 +875,7 @@ html[data-theme="dark"] #pageThoiTiet button.tt-station-trigger {
   height: 32px;
   padding: 0 12px;
   border-radius: 999px;
-  background: rgba(8, 28, 52, 0.78);
+  background: rgba(8, 28, 52, 0.84);
   border: 1px solid rgba(224, 242, 254, 0.42);
   color: #f8fafc;
   font-size: 11.8px;
@@ -883,8 +885,6 @@ html[data-theme="dark"] #pageThoiTiet button.tt-station-trigger {
   white-space: nowrap;
   cursor: pointer;
   box-shadow: none;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 

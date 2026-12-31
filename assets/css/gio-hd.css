@@ -132,7 +132,10 @@
 
     #pageGioHD.is-tab-hidden .gh-anim,
     #pageGioHD.is-tab-hidden .gh-anim::before,
-    #pageGioHD.is-tab-hidden .gh-anim::after {
+    #pageGioHD.is-tab-hidden .gh-anim::after,
+    #pageGioHD .gio-dock.is-scene-paused .gh-anim,
+    #pageGioHD .gio-dock.is-scene-paused .gh-anim::before,
+    #pageGioHD .gio-dock.is-scene-paused .gh-anim::after {
       animation-play-state: paused;
     }
 
@@ -208,6 +211,7 @@
       inset: 0;
       border-radius: inherit;
       overflow: hidden;
+      contain: layout paint;
       pointer-events: none;
       z-index: 1;
     }
@@ -395,25 +399,23 @@
       font-weight: 800;
       padding: 2px 8.5px;
       border-radius: 999px;
-      background: rgba(11, 52, 54, 0.52);
+      background: rgba(11, 52, 54, 0.72);
       color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.42);
+      border: 1px solid rgba(52, 211, 153, 0.48);
       white-space: nowrap;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
     }
     html[data-theme="dark"] #pageGioHD .nhd-live {
-      background: rgba(16, 185, 129, 0.16);
+      background: rgba(10, 42, 46, 0.72);
       color: #6ee7b7;
       border-color: rgba(52, 211, 153, 0.42);
     }
     #pageGioHD .nhd-live.archive {
-      background: rgba(58, 38, 12, 0.50);
+      background: rgba(58, 38, 12, 0.72);
       color: #fcd34d;
-      border-color: rgba(251, 191, 36, 0.42);
+      border-color: rgba(251, 191, 36, 0.48);
     }
     html[data-theme="dark"] #pageGioHD .nhd-live.archive {
-      background: rgba(245, 158, 11, 0.16);
+      background: rgba(52, 34, 12, 0.72);
       color: #fcd34d;
       border-color: rgba(251, 191, 36, 0.42);
     }
@@ -484,7 +486,7 @@
       max-width: 100%;
     }
 
-    /* Nút viên thuốc kính mờ trong suốt nhẹ (thấy rõ mây trời / cảnh động phía sau) */
+    /* Nút viên thuốc bán trong suốt nhẹ (thấy nền trời/mây nhẹ mà không dùng backdrop-filter tốn GPU) */
     #pageGioHD .gh-pill-btn,
     #pageGioHD #btnRefreshGioHd {
       display: inline-flex;
@@ -495,8 +497,8 @@
       padding: 0 12px;
       margin-left: 0;
       border-radius: 999px;
-      background: rgba(8, 28, 52, 0.28);
-      border: 1px solid rgba(224, 242, 254, 0.48);
+      background: rgba(8, 28, 52, 0.56);
+      border: 1px solid rgba(224, 242, 254, 0.50);
       color: #ffffff;
       font-family: var(--gh-sans);
       font-size: 11.8px;
@@ -506,28 +508,26 @@
       cursor: pointer;
       white-space: nowrap;
       filter: none;
-      backdrop-filter: blur(6px) saturate(1.12);
-      -webkit-backdrop-filter: blur(6px) saturate(1.12);
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     html[data-theme="dark"] #pageGioHD .gh-pill-btn,
     html[data-theme="dark"] #pageGioHD #btnRefreshGioHd {
-      background: rgba(10, 28, 52, 0.38);
-      border-color: rgba(186, 230, 253, 0.34);
+      background: rgba(10, 28, 52, 0.68);
+      border-color: rgba(186, 230, 253, 0.36);
       color: #f8fafc;
     }
     @media (hover: hover) {
       #pageGioHD .gh-pill-btn:hover:not(:disabled),
       #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
-        background: rgba(10, 38, 70, 0.46);
-        border-color: rgba(224, 242, 254, 0.82);
+        background: rgba(10, 38, 70, 0.76);
+        border-color: rgba(224, 242, 254, 0.85);
         color: #ffffff;
         filter: none;
       }
       html[data-theme="dark"] #pageGioHD .gh-pill-btn:hover:not(:disabled),
       html[data-theme="dark"] #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
-        background: rgba(18, 52, 92, 0.56);
-        border-color: rgba(125, 211, 252, 0.78);
+        background: rgba(18, 52, 92, 0.82);
+        border-color: rgba(125, 211, 252, 0.80);
         color: #ffffff;
       }
     }
@@ -565,21 +565,19 @@
       box-shadow: 0 0 0 2.5px rgba(251, 191, 36, 0.32);
     }
 
-    /* Nút "?" kính mờ trong suốt viền vàng hổ phách */
+    /* Nút "?" bán trong suốt viền vàng hổ phách */
     #pageGioHD .gio-dock button#btnGioHelp {
       width: 30px;
       height: 30px;
       border-radius: 999px;
-      background: rgba(10, 30, 56, 0.30);
+      background: rgba(10, 30, 56, 0.60);
       border: 1.5px solid #fbbf24;
       color: #fef08a;
       font-size: 13px;
       font-weight: 800;
-      backdrop-filter: blur(6px) saturate(1.12);
-      -webkit-backdrop-filter: blur(6px) saturate(1.12);
     }
     html[data-theme="dark"] #pageGioHD .gio-dock button#btnGioHelp {
-      background: rgba(10, 28, 52, 0.40);
+      background: rgba(10, 28, 52, 0.70);
       border-color: #fbbf24;
       color: #fcd34d;
     }
@@ -863,7 +861,7 @@
       color: var(--gh-muted);
     }
 
-    /* Nút Báo cáo kính mờ trong suốt nhẹ */
+    /* Nút Báo cáo bán trong suốt nhẹ */
     #pageGioHD .btn-report {
       display: inline-flex;
       align-items: center;
@@ -878,34 +876,32 @@
       line-height: 1;
       text-shadow: 0 1px 2px rgba(4, 14, 28, 0.42);
       box-sizing: border-box;
-      background: rgba(8, 28, 52, 0.28);
-      border: 1px solid rgba(224, 242, 254, 0.48);
+      background: rgba(8, 28, 52, 0.56);
+      border: 1px solid rgba(224, 242, 254, 0.50);
       color: #ffffff;
       white-space: nowrap;
       cursor: pointer;
-      backdrop-filter: blur(6px) saturate(1.12);
-      -webkit-backdrop-filter: blur(6px) saturate(1.12);
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     html[data-theme="dark"] #pageGioHD .btn-report {
-      background: rgba(10, 28, 52, 0.38);
-      border-color: rgba(186, 230, 253, 0.34);
+      background: rgba(10, 28, 52, 0.68);
+      border-color: rgba(186, 230, 253, 0.36);
       color: #f8fafc;
     }
     @media (hover: hover) {
       #pageGioHD .btn-report:hover {
-        background: rgba(10, 38, 70, 0.46);
-        border-color: rgba(224, 242, 254, 0.82);
+        background: rgba(10, 38, 70, 0.76);
+        border-color: rgba(224, 242, 254, 0.85);
         color: #ffffff;
       }
       html[data-theme="dark"] #pageGioHD .btn-report:hover {
-        background: rgba(18, 52, 92, 0.56);
-        border-color: rgba(125, 211, 252, 0.78);
+        background: rgba(18, 52, 92, 0.82);
+        border-color: rgba(125, 211, 252, 0.80);
         color: #ffffff;
       }
     }
     #pageGioHD .btn-report.is-open {
-      background: rgba(12, 34, 62, 0.54);
+      background: rgba(12, 34, 62, 0.80);
       border-color: #fbbf24;
       color: #fef08a;
       box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.24);
@@ -920,7 +916,7 @@
       transform: rotate(180deg);
     }
 
-    /* Dải 7 ngày kính mờ trong suốt nằm ngay dưới cụm nút Tháng / Báo cáo / Ngưỡng */
+    /* Dải 7 ngày bán trong suốt nằm ngay dưới cụm nút Tháng / Báo cáo / Ngưỡng */
     #pageGioHD .gio-day-strip {
       position: relative;
       z-index: 2;
@@ -931,26 +927,15 @@
       padding: 3px;
       margin-top: 2px;
       border-radius: 11px;
-      background: rgba(7, 26, 48, 0.30);
-      border: 1px solid rgba(224, 242, 254, 0.42);
+      background: rgba(7, 26, 48, 0.58);
+      border: 1px solid rgba(224, 242, 254, 0.44);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(6px) saturate(1.12);
-      -webkit-backdrop-filter: blur(6px) saturate(1.12);
       max-width: 100%;
     }
     html[data-theme="dark"] #pageGioHD .gio-day-strip {
-      background: rgba(8, 22, 42, 0.40);
-      border-color: rgba(148, 197, 255, 0.28);
+      background: rgba(8, 22, 42, 0.70);
+      border-color: rgba(148, 197, 255, 0.30);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    }
-    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-      #pageGioHD .gh-pill-btn,
-      #pageGioHD #btnRefreshGioHd,
-      #pageGioHD .btn-report,
-      #pageGioHD .gio-dock button#btnGioHelp,
-      #pageGioHD .gio-day-strip {
-        background: rgba(8, 28, 52, 0.62);
-      }
     }
     #pageGioHD button.day-pill {
       display: inline-flex;
@@ -1076,10 +1061,8 @@
       gap: 11px;
     }
     #pageGioHD .dock-report-card {
-      background: rgba(6, 22, 42, 0.36);
-      -webkit-backdrop-filter: blur(6px) saturate(1.18);
-      backdrop-filter: blur(6px) saturate(1.18);
-      border: 1px solid rgba(186, 230, 253, 0.36);
+      background: rgba(6, 22, 42, 0.74);
+      border: 1px solid rgba(186, 230, 253, 0.38);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(3, 12, 26, 0.28);
       border-radius: 11px;
       padding: 12px 14px 13px;
@@ -1087,11 +1070,6 @@
       flex-direction: column;
       gap: 8px;
       min-width: 0;
-    }
-    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-      #pageGioHD .dock-report-card {
-        background: rgba(6, 22, 42, 0.72);
-      }
     }
     #pageGioHD .drc-head {
       display: flex;

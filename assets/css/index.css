@@ -642,13 +642,11 @@
       padding: 6px 12px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.11);
       color: #f1f5f9;
       font-size: 12.5px;
       font-weight: 600;
       line-height: 1.2;
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
       transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
     }
     #pageLichTruc .exec-banner .exec-toggle-btn svg,
@@ -1657,6 +1655,7 @@
       position: absolute;
       inset: 0;
       overflow: hidden;
+      contain: layout paint;
       pointer-events: none;
       z-index: 1;
       border-radius: inherit;
@@ -1668,6 +1667,12 @@
       height: 100%;
       pointer-events: none;
       display: block;
+    }
+
+    /* Tạm dừng toàn bộ chuyển động CSS khi cảnh Hải đăng bị ẩn hoặc cuộn khuất màn hình */
+    #ltViewLichTruc .lt-vhf-header.is-scene-paused *,
+    #ltViewLichTruc.is-scene-paused .col-signal-beam::after {
+      animation-play-state: paused;
     }
 
     /* 2 lớp sóng tròn mềm mại trôi ngược chiều */
@@ -1938,20 +1943,18 @@
       height: 30px;
       padding: 0 12px;
       border-radius: 999px;
-      background: rgba(8, 38, 70, 0.72);
+      background: rgba(8, 38, 70, 0.82);
       border: 1px solid rgba(255, 255, 255, 0.45);
       color: #ffffff;
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols,
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnToggleLtCols.active,
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnPrintLt {
-      background: rgba(13, 30, 52, 0.72);
+      background: rgba(13, 30, 52, 0.82);
       border-color: rgba(148, 163, 184, 0.40);
       color: #f1f5f9;
     }
@@ -1959,13 +1962,11 @@
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: rgba(8, 38, 70, 0.80);
+      background: rgba(8, 38, 70, 0.86);
       border: 1.5px solid rgba(253, 224, 71, 0.75);
       color: #fde047;
       font-size: 13px;
       font-weight: 900;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
     }
     html[data-theme="dark"] #ltViewLichTruc .lt-vhf-header button#btnLtHelp {
       background: rgba(15, 31, 54, 0.85);
@@ -2052,7 +2053,7 @@
       background: transparent;
       box-shadow: none;
       overflow: hidden;
-      will-change: transform, width;
+      will-change: transform;
     }
     #ltViewLichTruc .col-signal-beam.is-hidden {
       display: none;
@@ -2063,20 +2064,19 @@
     #ltViewLichTruc .col-signal-beam::after {
       content: "";
       position: absolute;
-      left: 0;
-      right: 0;
-      height: 24px;
-      background: linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.48) 55%, transparent 100%);
+      inset: 0;
+      background: linear-gradient(180deg, transparent 42%, rgba(56, 189, 248, 0.48) 50%, transparent 58%);
+      will-change: transform, opacity;
       animation: ltBeamSweepDown 2.2s ease-in-out infinite;
     }
     #ltViewLichTruc .col-signal-beam.is-today::after {
-      background: linear-gradient(180deg, transparent 0%, rgba(251, 146, 60, 0.48) 55%, transparent 100%);
+      background: linear-gradient(180deg, transparent 42%, rgba(251, 146, 60, 0.48) 50%, transparent 58%);
     }
     @keyframes ltBeamSweepDown {
-      0% { top: -26px; opacity: 0; }
+      0% { transform: translate3d(0, -60%, 0); opacity: 0; }
       18% { opacity: 0.95; }
       85% { opacity: 0.85; }
-      100% { top: 100%; opacity: 0; }
+      100% { transform: translate3d(0, 60%, 0); opacity: 0; }
     }
 
     /* Bảng lịch trực tháng: z-index cột tên cố định (9/10) CAO HƠN .col-signal-beam (6) */

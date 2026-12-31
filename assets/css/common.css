@@ -336,6 +336,11 @@ html[data-theme="dark"] .login-field input {
   animation-delay: -0.5s;
 }
 
+html[data-auth="ok"] #loginGate .a-wave,
+.app-page-view:not(.active) .exec-banner-emblem * {
+  animation-play-state: paused;
+}
+
 .sidebar-user-meta {
   min-width: 0;
 }
@@ -682,7 +687,6 @@ html[data-theme="dark"] .top-nav-shell .main-menu-tabs.has-indicator .menu-tab-b
   align-items: center;
   justify-content: center;
   overflow: visible;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.32));
 }
 
 .exec-banner-emblem svg {

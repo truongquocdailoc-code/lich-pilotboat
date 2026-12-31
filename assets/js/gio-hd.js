@@ -1633,8 +1633,11 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
  var gioHdEng = {
    rafId: 0,
    lastTs: 0,
+   lastPaintTs: 0,
    cycleAngle: 0,
    isOverLimit: false,
+   inViewport: true,
+   dockObserver: null,
    themeObserver: null,
    eventsBound: false,
    dom: null
@@ -1671,7 +1674,10 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
        spark: document.getElementById("ghSpark" + c.id),
        flame: document.getElementById("ghFlame" + c.id),
        wall: document.getElementById("ghCylWall" + c.id),
-       num: document.getElementById("ghCylNum" + c.id)
+       num: document.getElementById("ghCylNum" + c.id),
+       sparkOn: true,
+       flameOn: true,
+       wallColor: ""
      };
    });
    gioHdEng.dom = {
@@ -1770,8 +1776,10 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
        if (phase < 0.73) {
          var spOp = Math.sin((phase / 0.73) * Math.PI);
          c.spark.setAttribute("opacity", Math.min(1, spOp * 1.2).toFixed(2));
-       } else {
+         c.sparkOn = true;
+       } else if (c.sparkOn) {
          c.spark.setAttribute("opacity", "0");
+         c.sparkOn = false;
        }
      }
 
@@ -1783,12 +1791,23 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
          c.flame.setAttribute("height", flH.toFixed(1));
          c.flame.setAttribute("opacity", Math.min(1, flOp * 1.15).toFixed(2));
        }
-       if (c.wall) c.wall.setAttribute("stroke", flOp > 0.45 ? "#fbbf24" : "#f97316");
-       if (c.num) c.num.setAttribute("fill", "#fef08a");
-     } else {
+       var nextWall = flOp > 0.45 ? "#fbbf24" : "#f97316";
+       if (c.wall && c.wallColor !== nextWall) {
+         c.wall.setAttribute("stroke", nextWall);
+         c.wallColor = nextWall;
+       }
+       if (c.num && !c.flameOn) {
+         c.num.setAttribute("fill", "#fef08a");
+       }
+       c.flameOn = true;
+     } else if (c.flameOn) {
        if (c.flame) c.flame.setAttribute("opacity", "0");
-       if (c.wall) c.wall.setAttribute("stroke", "#64748b");
+       if (c.wall && c.wallColor !== "#64748b") {
+         c.wall.setAttribute("stroke", "#64748b");
+         c.wallColor = "#64748b";
+       }
        if (c.num) c.num.setAttribute("fill", "#cbd5e1");
+       c.flameOn = false;
      }
    }
 
@@ -1824,17 +1843,24 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
      gioHdEng.rafId = 0;
    }
    gioHdEng.lastTs = 0;
+   gioHdEng.lastPaintTs = 0;
  }
 
  function tickGioHdEngine(ts) {
-   if (!isGioHdSceneVisible() || isGioHdReducedMotion()) {
+   if (!isGioHdSceneVisible() || !gioHdEng.inViewport || isGioHdReducedMotion()) {
      gioHdEng.rafId = 0;
      gioHdEng.lastTs = 0;
+     gioHdEng.lastPaintTs = 0;
+     return;
+   }
+   if (gioHdEng.lastPaintTs && (ts - gioHdEng.lastPaintTs) < 32) {
+     gioHdEng.rafId = requestAnimationFrame(tickGioHdEngine);
      return;
    }
    if (!gioHdEng.lastTs) gioHdEng.lastTs = ts;
-   var dt = Math.min(0.05, (ts - gioHdEng.lastTs) / 1000);
+   var dt = Math.min(0.08, (ts - gioHdEng.lastTs) / 1000);
    gioHdEng.lastTs = ts;
+   gioHdEng.lastPaintTs = ts;
 
    var radPerSec = gioHdEng.isOverLimit ? 8.6 : 5.4;
    gioHdEng.cycleAngle = (gioHdEng.cycleAngle + radPerSec * dt) % GIOHD_FOUR_PI;
@@ -1847,7 +1873,13 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    if (!pageEl) return;
    var visible = isGioHdSceneVisible();
    var reduced = isGioHdReducedMotion();
+   var shouldRun = visible && gioHdEng.inViewport;
    pageEl.classList.toggle("is-tab-hidden", !visible);
+
+   var dom = getGioHdEngDom();
+   if (dom && dom.dock) {
+     dom.dock.classList.toggle("is-scene-paused", !shouldRun);
+   }
 
    if (!visible) {
      stopGioHdEngineLoop();
@@ -1859,14 +1891,15 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    paintGioHdWaves();
    syncGioHdXrayState();
 
-   if (reduced) {
+   if (!shouldRun || reduced) {
      stopGioHdEngineLoop();
-     renderGioHdEngineFrame(0);
+     if (reduced) renderGioHdEngineFrame(0);
      return;
    }
 
    if (!gioHdEng.rafId) {
      gioHdEng.lastTs = 0;
+     gioHdEng.lastPaintTs = 0;
      gioHdEng.rafId = requestAnimationFrame(tickGioHdEngine);
    }
  }
@@ -1875,6 +1908,17 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    if (!gioHdEng.eventsBound) {
      gioHdEng.eventsBound = true;
      document.addEventListener("visibilitychange", syncGioHdSceneState);
+
+     var dockEl = document.getElementById("gioDock");
+     if (dockEl && typeof IntersectionObserver !== "undefined") {
+       gioHdEng.dockObserver = new IntersectionObserver(function (entries) {
+         var nextInView = entries.some(function (entry) { return entry.isIntersecting; });
+         if (gioHdEng.inViewport === nextInView) return;
+         gioHdEng.inViewport = nextInView;
+         syncGioHdSceneState();
+       }, { threshold: 0 });
+       gioHdEng.dockObserver.observe(dockEl);
+     }
 
      if (gioHdReducedMotionMQ) {
        if (typeof gioHdReducedMotionMQ.addEventListener === "function") {

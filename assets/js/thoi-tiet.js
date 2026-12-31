@@ -67,12 +67,15 @@
     leftOverlay: "wind",
     rightOverlay: "waves",
     isActivated: false,
-    eventsBound: false
+    eventsBound: false,
+    stageInView: true
   };
 
   var ttStageResizeObserver = null;
+  var ttStageViewObserver = null;
   var ttThemeObserver = null;
   var ttDropdownObserver = null;
+  var ttIdleUnloadTimer = null;
 
   function isTtDarkTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark";
@@ -235,12 +238,62 @@
     positionTtMooring(stationObj);
   }
 
+  function clearTtIdleUnloadTimer() {
+    if (ttIdleUnloadTimer) {
+      clearTimeout(ttIdleUnloadTimer);
+      ttIdleUnloadTimer = null;
+    }
+  }
+
+  function unloadWindyIframes() {
+    clearTtIdleUnloadTimer();
+    var leftIframe = document.getElementById("ttIframeLeft");
+    var rightIframe = document.getElementById("ttIframeRight");
+    if (leftIframe && leftIframe.dataset.loadedSrc) {
+      leftIframe.src = "about:blank";
+      delete leftIframe.dataset.loadedSrc;
+    }
+    if (rightIframe && rightIframe.dataset.loadedSrc) {
+      rightIframe.src = "about:blank";
+      delete rightIframe.dataset.loadedSrc;
+    }
+    ttState.isActivated = false;
+  }
+
   function syncThoiTietAnimationState() {
     var pageEl = document.getElementById("pageThoiTiet");
     if (!pageEl) return;
     var isAuthOk = document.documentElement.getAttribute("data-auth") === "ok";
-    var isVisible = !document.hidden && isAuthOk && pageEl.classList.contains("active");
+    var isTabActive = isAuthOk && pageEl.classList.contains("active");
+    var isVisible = !document.hidden && isTabActive;
     pageEl.classList.toggle("is-tab-hidden", !isVisible);
+
+    var stageEl = document.getElementById("ttStage");
+    if (stageEl) {
+      stageEl.classList.toggle("is-scene-paused", !(isVisible && ttState.stageInView));
+    }
+
+    if (!isAuthOk) {
+      closeTtStationMenu();
+      unloadWindyIframes();
+      return;
+    }
+
+    if (!isTabActive) {
+      closeTtStationMenu();
+      if (ttState.isActivated && !ttIdleUnloadTimer) {
+        ttIdleUnloadTimer = setTimeout(function () {
+          ttIdleUnloadTimer = null;
+          var p = document.getElementById("pageThoiTiet");
+          if (!p || !p.classList.contains("active")) {
+            unloadWindyIframes();
+          }
+        }, 60000);
+      }
+      return;
+    }
+
+    clearTtIdleUnloadTimer();
     if (!isVisible) {
       closeTtStationMenu();
     } else {
@@ -488,6 +541,15 @@
         positionTtMooring();
       });
       ttStageResizeObserver.observe(stageEl);
+    }
+    if (stageEl && typeof IntersectionObserver !== "undefined") {
+      ttStageViewObserver = new IntersectionObserver(function (entries) {
+        var inView = entries.some(function (entry) { return entry.isIntersecting; });
+        if (ttState.stageInView === inView) return;
+        ttState.stageInView = inView;
+        syncThoiTietAnimationState();
+      }, { threshold: 0 });
+      ttStageViewObserver.observe(stageEl);
     }
 
     window.addEventListener("resize", function () {

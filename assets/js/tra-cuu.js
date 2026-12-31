@@ -1331,11 +1331,18 @@
     // Gom nhóm các dòng liền kề cùng đối tượng (Cách 1, Cách 2, Cách 3)
  function applyTableGroupStyling(tbodyId, groupKeys) {
    var tbody = document.getElementById(tbodyId);
-   if (!tbody || !groupKeys || !groupKeys.length) return;
+   if (!tbody || !groupKeys || !groupKeys.length) {
+     if (tbody) {
+       tbody._groupRowsMap = {};
+       tbody._activeHoverKey = "";
+     }
+     return;
+   }
    var trs = tbody.querySelectorAll("tr");
    if (trs.length !== groupKeys.length) return;
 
    var groupIndex = 0;
+   var groupRowsMap = {};
    for (var i = 0; i < trs.length; i++) {
      if (i > 0 && groupKeys[i] !== groupKeys[i - 1]) {
        groupIndex++;
@@ -1348,23 +1355,43 @@
        trs[i].classList.add("group-end");
      }
      trs[i].setAttribute("data-group-key", gKey);
+     if (!groupRowsMap[gKey]) groupRowsMap[gKey] = [];
+     groupRowsMap[gKey].push(trs[i]);
    }
+   tbody._groupRowsMap = groupRowsMap;
+   tbody._activeHoverKey = "";
 
    if (!tbody.dataset.hoverBound) {
      tbody.dataset.hoverBound = "1";
+     var clearGroupHover = function () {
+       var prevKey = tbody._activeHoverKey;
+       if (!prevKey) return;
+       var prevRows = tbody._groupRowsMap && tbody._groupRowsMap[prevKey];
+       if (prevRows) {
+         for (var j = 0; j < prevRows.length; j++) {
+           prevRows[j].classList.remove("group-hover");
+         }
+       }
+       tbody._activeHoverKey = "";
+     };
      tbody.addEventListener("mouseover", function (e) {
        var tr = e.target.closest("tr[data-group-key]");
-       if (!tr || !tbody.contains(tr)) return;
+       if (!tr || !tbody.contains(tr)) {
+         clearGroupHover();
+         return;
+       }
        var key = tr.getAttribute("data-group-key");
-       tbody.querySelectorAll("tr[data-group-key]").forEach(function (row) {
-         row.classList.toggle("group-hover", row.getAttribute("data-group-key") === key);
-       });
+       if (key === tbody._activeHoverKey) return;
+       clearGroupHover();
+       var nextRows = tbody._groupRowsMap && tbody._groupRowsMap[key];
+       if (nextRows) {
+         for (var k = 0; k < nextRows.length; k++) {
+           nextRows[k].classList.add("group-hover");
+         }
+         tbody._activeHoverKey = key;
+       }
      });
-     tbody.addEventListener("mouseleave", function () {
-       tbody.querySelectorAll("tr.group-hover").forEach(function (row) {
-         row.classList.remove("group-hover");
-       });
-     });
+     tbody.addEventListener("mouseleave", clearGroupHover);
    }
  }
  // Trạng thái thu gọn / mở rộng mặc định của 5 bảng (true = đang thu gọn, false = đang mở)
@@ -2001,14 +2028,26 @@
 
  (function initScrollTopBtn() {
    var btn = document.getElementById("btnScrollTop");
-   var app = document.getElementById("mainAppContainer");
    if (!btn) return;
+   var rafPending = false;
+   var lastShown = null;
    function updateVisibility() {
-     var appVisible = app && app.style.display !== "none";
-     btn.classList.toggle("show", Boolean(appVisible) && window.scrollY > 220);
+     var appVisible = document.documentElement.getAttribute("data-auth") === "ok";
+     var shouldShow = Boolean(appVisible && window.scrollY > 220);
+     if (shouldShow === lastShown) return;
+     lastShown = shouldShow;
+     btn.classList.toggle("show", shouldShow);
    }
-   window.addEventListener("scroll", updateVisibility, { passive: true });
-   window.addEventListener("resize", updateVisibility);
+   function scheduleUpdate() {
+     if (rafPending) return;
+     rafPending = true;
+     requestAnimationFrame(function () {
+       rafPending = false;
+       updateVisibility();
+     });
+   }
+   window.addEventListener("scroll", scheduleUpdate, { passive: true });
+   window.addEventListener("resize", scheduleUpdate, { passive: true });
    updateVisibility();
  })();
  updateGeminiKeyButtonLabel();
