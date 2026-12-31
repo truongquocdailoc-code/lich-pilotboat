@@ -271,16 +271,16 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
 }
 
 #pageThoiTiet .cloud-a {
-  animation: ttCloudMoveA 46s linear infinite;
+  animation: ttCloudMoveA var(--tt-cloud-dur, 28s) linear infinite;
 }
 
 @keyframes ttCloudMoveA {
-  0% { transform: translateX(-180px); }
-  100% { transform: translateX(1320px); }
+  0% { transform: translateX(var(--tt-cloud-from, -920px)); }
+  100% { transform: translateX(0); }
 }
 
 #pageThoiTiet .gull-run {
-  animation: ttGullFly 20s linear infinite;
+  animation: ttGullFly var(--tt-gull-dur, 20s) linear infinite;
   transition: opacity 0.4s ease;
 }
 
@@ -290,11 +290,11 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
 }
 
 @keyframes ttGullFly {
-  0% { transform: translate(-80px, 6px); opacity: 0; }
+  0% { transform: translate(-60px, 6px); opacity: 0; }
   10% { opacity: 0.9; }
-  50% { transform: translate(520px, -8px); opacity: 0.95; }
+  50% { transform: translate(var(--tt-gull-mid, 520px), -8px); opacity: 0.95; }
   90% { opacity: 0.88; }
-  100% { transform: translate(1180px, 4px); opacity: 0; }
+  100% { transform: translate(var(--tt-gull-end, 1180px), 4px); opacity: 0; }
 }
 
 #pageThoiTiet .gull-wing {
@@ -331,7 +331,7 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
 @keyframes ttRainFall {
   0% { transform: translate(0px, -18px); opacity: 0; }
   20% { opacity: 0.72; }
-  100% { transform: translate(-28px, 126px); opacity: 0; }
+  100% { transform: translate(var(--tt-rain-dx, -28px), var(--tt-rain-dy, 126px)); opacity: 0; }
 }
 
 #pageThoiTiet .wind-streak {
@@ -343,19 +343,29 @@ html[data-theme="dark"] #pageThoiTiet .tt-only-night {
 
 #pageThoiTiet .tt-stage.is-gust .wind-streak {
   opacity: 0.7;
-  animation: ttWindGlide 1.6s linear infinite;
+  animation: ttWindGlide var(--tt-wind-dur, 1.6s) linear infinite;
 }
 
 #pageThoiTiet .tt-stage.is-rain .wind-streak {
   opacity: 0.4;
-  animation: ttWindGlide 2.2s linear infinite;
+  animation: ttWindGlide var(--tt-wind-rain-dur, 2.2s) linear infinite;
 }
 
 @keyframes ttWindGlide {
-  0% { transform: translateX(-120px); opacity: 0; }
+  0% { transform: translateX(-110px); opacity: 0; }
   25% { opacity: 0.7; }
   85% { opacity: 0.6; }
-  100% { transform: translateX(420px); opacity: 0; }
+  100% { transform: translateX(var(--tt-wind-dx, 420px)); opacity: 0; }
+}
+
+/* Giữ quyền tạm dừng cao hơn các rule bật mưa/gió giật mà không cần !important */
+#pageThoiTiet.is-tab-hidden .tt-stage .tt-anim,
+#pageThoiTiet.is-tab-hidden .tt-stage .tt-anim::before,
+#pageThoiTiet.is-tab-hidden .tt-stage .tt-anim::after,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim::before,
+#pageThoiTiet .tt-stage.is-scene-paused .tt-anim::after {
+  animation-play-state: paused;
 }
 
 /* === CỤM TRUNG TÂM: CANO HOA TIÊU + DÂY MÓC + PHAO XANH LÁ P7 + CÂU CÁ === */

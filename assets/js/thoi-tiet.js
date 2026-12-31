@@ -76,6 +76,7 @@
   var ttThemeObserver = null;
   var ttDropdownObserver = null;
   var ttIdleUnloadTimer = null;
+  var ttSceneMetrics = { w: 0, h: 0, fallbackRendered: false };
 
   function isTtDarkTheme() {
     return document.documentElement.getAttribute("data-theme") === "dark";
@@ -159,23 +160,229 @@
   }
 
   function buildTtWavePath(totalW, baseY, amp, bottomY) {
+    var limit = Math.ceil((totalW + 320) / 160) * 160;
     var d = "M0," + baseY;
-    for (var x = 0; x < totalW + 320; x += 160) {
+    for (var x = 0; x < limit; x += 160) {
       d += " Q" + (x + 40) + "," + (baseY - amp) + " " + (x + 80) + "," + baseY +
            " T" + (x + 160) + "," + baseY;
     }
-    return d + " L" + (totalW + 320) + "," + bottomY + " L0," + bottomY + " Z";
+    return d + " L" + limit + "," + bottomY + " L0," + bottomY + " Z";
   }
 
-  function paintTtWaves() {
+  function getTtSceneSize() {
+    var stage = document.getElementById("ttStage");
+    var svg = document.getElementById("ttSceneSvg");
+    var w = Math.round((svg && svg.clientWidth) || (stage && stage.clientWidth) || 0);
+    var h = Math.round((svg && svg.clientHeight) || (stage && stage.clientHeight) || 0);
+    if (w > 0 && h > 0) {
+      return { w: w, h: h, measured: true };
+    }
+    return { w: 1280, h: 166, measured: false };
+  }
+
+  function paintTtWaves(sceneW, sceneH) {
     var wA = document.getElementById("ttWaveA");
     var wB = document.getElementById("ttWaveB");
     if (!wA || !wB) return;
+
+    var w = (typeof sceneW === "number" && sceneW > 0) ? sceneW : (ttSceneMetrics.w || 1280);
+    var h = (typeof sceneH === "number" && sceneH > 0) ? sceneH : (ttSceneMetrics.h || 166);
     var dark = isTtDarkTheme();
+
+    // Điều chỉnh mực nước & biên độ sóng ăn khớp tỉ lệ thu phóng của cụm cano + phao P7
+    var isCompact = w <= 768;
+    var isMedium = !isCompact && w <= 980;
+    var waveAY = h - (isCompact ? 20 : (isMedium ? 24 : 28));
+    var waveBY = h - (isCompact ? 12 : (isMedium ? 15 : 18));
+    var ampA = isCompact ? 6.5 : (isMedium ? 7.5 : 9);
+    var ampB = isCompact ? 5 : (isMedium ? 6 : 7);
+    var bottomY = h + 6;
+
     wA.setAttribute("opacity", dark ? "0.32" : "0.48");
     wB.setAttribute("opacity", dark ? "0.22" : "0.36");
-    wA.innerHTML = '<path d="' + buildTtWavePath(1280, 138, 9, 170) + '" fill="' + (dark ? "#38bdf8" : "#0369a1") + '"/>';
-    wB.innerHTML = '<path d="' + buildTtWavePath(1280, 148, 7, 170) + '" fill="#7dd3fc"/>';
+    wA.innerHTML = '<path d="' + buildTtWavePath(w, waveAY, ampA, bottomY) + '" fill="' + (dark ? "#38bdf8" : "#0369a1") + '"/>';
+    wB.innerHTML = '<path d="' + buildTtWavePath(w, waveBY, ampB, bottomY) + '" fill="#7dd3fc"/>';
+  }
+
+  function renderTtScene(force) {
+    var stage = document.getElementById("ttStage");
+    var svg = document.getElementById("ttSceneSvg");
+    if (!stage || !svg) return;
+
+    var size = getTtSceneSize();
+    if (!size.measured) {
+      if (ttSceneMetrics.fallbackRendered && !force) return;
+      ttSceneMetrics.fallbackRendered = true;
+    } else {
+      if (!force && Math.abs(size.w - ttSceneMetrics.w) < 2 && Math.abs(size.h - ttSceneMetrics.h) < 2) {
+        return;
+      }
+      ttSceneMetrics.w = size.w;
+      ttSceneMetrics.h = size.h;
+      ttSceneMetrics.fallbackRendered = false;
+    }
+
+    var W = size.w;
+    var H = size.h;
+    var isMobile = W <= 768;
+    var isNarrow = W <= 520;
+
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    // Đồng bộ biến CSS cho quãng di chuyển mây, hải âu, mưa & gió giật theo đúng kích thước thẻ
+    var cloudPeriod = isMobile ? 380 : 920;
+    var cloudDur = isMobile ? 16 : 29;
+    var gullMid = Math.round(W * 0.46);
+    var gullEnd = W + 64;
+    var gullDur = Math.max(10, Math.round((W + 124) / 64));
+    var rainDy = Math.max(110, H - 34);
+    var rainDx = -Math.round(rainDy * 0.22);
+    var windDx = Math.max(180, Math.min(420, Math.round(W * 0.72)));
+    var windDur = Math.max(1.15, Math.min(1.6, +(windDx / 260).toFixed(2)));
+    var windRainDur = +(windDur * 1.35).toFixed(2);
+
+    stage.style.setProperty("--tt-cloud-from", "-" + cloudPeriod + "px");
+    stage.style.setProperty("--tt-cloud-dur", cloudDur + "s");
+    stage.style.setProperty("--tt-gull-mid", gullMid + "px");
+    stage.style.setProperty("--tt-gull-end", gullEnd + "px");
+    stage.style.setProperty("--tt-gull-dur", gullDur + "s");
+    stage.style.setProperty("--tt-rain-dx", rainDx + "px");
+    stage.style.setProperty("--tt-rain-dy", rainDy + "px");
+    stage.style.setProperty("--tt-wind-dx", windDx + "px");
+    stage.style.setProperty("--tt-wind-dur", windDur + "s");
+    stage.style.setProperty("--tt-wind-rain-dur", windRainDur + "s");
+
+    // Tọa độ Mặt trời / Trăng khuyết: luôn nằm gọn trong khung nhìn và thoáng đẹp trên mọi màn hình
+    var celestialX = isMobile
+      ? Math.max(64, W - (isNarrow ? 38 : 48))
+      : Math.max(460, Math.min(W - 310, Math.round(W * 0.652)));
+    var celestialScale = isNarrow ? 0.84 : (isMobile ? 0.92 : 1);
+    var sunY = isMobile ? 30 : 32;
+    var moonY = isMobile ? 28 : 30;
+
+    // 1. BAN ĐÊM: Sao trời rải đều theo bề rộng + Trăng khuyết đúng tỉ lệ 1:1
+    var nightEl = document.getElementById("ttNightLayer");
+    if (nightEl) {
+      var starDefs = isMobile
+        ? [
+            { p: 0.14, y: 18, r: 1.1, fill: "#e2e8f0", d: 0 },
+            { p: 0.34, y: 14, r: 1.0, fill: "#fde68a", d: -1.0 },
+            { p: 0.56, y: 22, r: 1.1, fill: "#7dd3fc", d: -2.0 },
+            { p: 0.72, y: 16, r: 1.0, fill: "#e2e8f0", d: -0.5 }
+          ]
+        : [
+            { p: 0.35, y: 18, r: 1.2, fill: "#e2e8f0", d: 0 },
+            { p: 0.465, y: 14, r: 1.0, fill: "#fde68a", d: -1.0 },
+            { p: 0.594, y: 22, r: 1.1, fill: "#7dd3fc", d: -2.0 },
+            { p: 0.72, y: 16, r: 1.0, fill: "#e2e8f0", d: -0.5 }
+          ];
+      var starsHtml = "";
+      for (var s = 0; s < starDefs.length; s++) {
+        var st = starDefs[s];
+        var sx = Math.round(W * st.p);
+        if (Math.abs(sx - celestialX) < 30) continue;
+        var delayAttr = st.d ? ' style="animation-delay:' + st.d + 's;"' : "";
+        starsHtml += '<circle class="twinkle tt-anim" cx="' + sx + '" cy="' + st.y + '" r="' + st.r + '" fill="' + st.fill + '"' + delayAttr + "/>";
+      }
+      nightEl.innerHTML =
+        starsHtml +
+        '<g transform="translate(' + celestialX + "," + moonY + ") scale(" + celestialScale + ')">' +
+          '<circle r="22" fill="url(#ttMoonG)"/>' +
+          '<path d="M 9.09,5.84 A 10.8,10.8 0 1,1 1.11,-10.74 A 9.2,9.2 0 0,0 9.09,5.84 Z" fill="#fef08a"/>' +
+        "</g>";
+    }
+
+    // 2. BAN NGÀY: Mặt trời xoay tia + Mây trắng lặp mượt + Hải âu
+    var dayEl = document.getElementById("ttDayLayer");
+    if (dayEl) {
+      var cloudShapeA = "M0,22 Q14,6 38,12 Q56,0 80,12 Q96,10 102,22 Z";
+      var cloudShapeB = "M0,20 Q16,6 42,10 Q60,0 86,12 Q102,10 108,20 Z";
+      var cloudsHtml = '<g class="cloud-a tt-anim" opacity="0.70" fill="#ffffff">';
+      var cloudLimit = Math.ceil((W + cloudPeriod) / cloudPeriod) * cloudPeriod;
+      if (isMobile) {
+        for (var cxM = 0; cxM < cloudLimit; cxM += cloudPeriod) {
+          cloudsHtml +=
+            '<path transform="translate(' + (cxM + 22) + ',10) scale(0.76)" d="' + cloudShapeA + '"/>' +
+            '<path transform="translate(' + (cxM + 210) + ',18) scale(0.64)" d="' + cloudShapeB + '" opacity="0.78"/>';
+        }
+      } else {
+        for (var cxD = 0; cxD < cloudLimit; cxD += cloudPeriod) {
+          cloudsHtml +=
+            '<path transform="translate(' + (cxD + 160) + ',8)" d="' + cloudShapeA + '"/>' +
+            '<path transform="translate(' + (cxD + 620) + ',6)" d="' + cloudShapeB + '" opacity="0.82"/>';
+        }
+      }
+      cloudsHtml += "</g>";
+
+      var gullY1 = isMobile ? Math.min(54, Math.round(H * 0.22)) : 44;
+      var gullY2 = gullY1 - 8;
+      var gullScale1 = isNarrow ? 0.88 : 1;
+      var gullScale2 = isNarrow ? 0.68 : 0.78;
+
+      dayEl.innerHTML =
+        '<g transform="translate(' + celestialX + "," + sunY + ") scale(" + celestialScale + ')">' +
+          '<g class="day-sun-fade">' +
+            '<circle r="38" fill="url(#ttSunG)"/>' +
+            '<g class="sun-spin tt-anim" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" opacity="0.72">' +
+              '<line x1="0" y1="-19" x2="0" y2="-26"/><line x1="0" y1="19" x2="0" y2="26"/>' +
+              '<line x1="-19" y1="0" x2="-26" y2="0"/><line x1="19" y1="0" x2="26" y2="0"/>' +
+              '<line x1="-13" y1="-13" x2="-18" y2="-18"/><line x1="13" y1="13" x2="18" y2="18"/>' +
+              '<line x1="13" y1="-13" x2="18" y2="-18"/><line x1="-13" y1="13" x2="-18" y2="18"/>' +
+            "</g>" +
+            '<circle r="12.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.3"/>' +
+          "</g>" +
+        "</g>" +
+        cloudsHtml +
+        '<g class="gull-run tt-anim" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round">' +
+          '<g transform="translate(0,' + gullY1 + ") scale(" + gullScale1 + ')"><path class="gull-wing tt-anim" d="M-7,2 Q-3.5,-3.5 0,0 Q3.5,-3.5 7,2"/></g>' +
+          '<g transform="translate(24,' + gullY2 + ") scale(" + gullScale2 + ')"><path class="gull-wing tt-anim" style="animation-delay:-0.25s;" d="M-7,2 Q-3.5,-3.5 0,0 Q3.5,-3.5 7,2"/></g>' +
+        "</g>";
+    }
+
+    // 3. VỆT GIÓ LƯỚT NHANH (khi bật Gió giật / Mưa & Dông)
+    var windEl = document.getElementById("ttWindLayer");
+    if (windEl) {
+      var streakLen = isMobile ? Math.max(54, Math.min(82, Math.round(W * 0.21))) : 88;
+      var wx1 = Math.round(W * (isMobile ? 0.08 : 0.33));
+      var wx2 = Math.round(W * (isMobile ? 0.24 : 0.44));
+      var wx3 = Math.round(W * (isMobile ? 0.42 : 0.55));
+      var wy1 = isMobile ? 28 : 30;
+      var wy2 = isMobile ? Math.round(H * 0.42) : 58;
+      var wy3 = isMobile ? Math.round(H * 0.64) : 38;
+      windEl.innerHTML =
+        '<line class="wind-streak tt-anim" x1="' + wx1 + '" y1="' + wy1 + '" x2="' + (wx1 + streakLen) + '" y2="' + wy1 + '" stroke-width="1.4"/>' +
+        '<line class="wind-streak tt-anim" x1="' + wx2 + '" y1="' + wy2 + '" x2="' + (wx2 + streakLen + 4) + '" y2="' + wy2 + '" stroke-width="1.2" style="animation-delay:-0.6s;"/>' +
+        '<line class="wind-streak tt-anim" x1="' + wx3 + '" y1="' + wy3 + '" x2="' + (wx3 + streakLen + 4) + '" y2="' + wy3 + '" stroke-width="1.5" style="animation-delay:-1.1s;"/>';
+    }
+
+    // 4. MÂY DÔNG & MƯA XIÊN (khi bật Mưa & Dông)
+    var stormEl = document.getElementById("ttStormLayer");
+    if (stormEl) {
+      var stormPathA = "M0,32 Q18,8 52,16 Q78,0 114,16 Q138,14 146,32 Z";
+      var stormPathB = "M0,34 Q20,8 56,16 Q86,-2 124,18 Q150,14 158,34 Z";
+      var stormScale = isNarrow ? 0.76 : (isMobile ? 0.86 : 1);
+      var sc1X = isMobile ? Math.round(W * 0.06) : Math.round(W * 0.35);
+      var sc2X = isMobile ? Math.max(sc1X + 115, Math.round(W * 0.50)) : Math.round(W * 0.547);
+      var rainStart = isMobile ? Math.round(W * 0.14) : Math.round(W * 0.38);
+      var rainEnd = isMobile ? Math.round(W * 0.88) : Math.round(W * 0.66);
+      var rainCount = isNarrow ? 5 : 6;
+      var rainDelays = [0, -0.25, -0.5, -0.15, -0.65, -0.35];
+      var rainHtml = "";
+      for (var r = 0; r < rainCount; r++) {
+        var frac = rainCount > 1 ? r / (rainCount - 1) : 0.5;
+        var rx = Math.round(rainStart + (rainEnd - rainStart) * frac);
+        var ry = 12 + (r % 3) * 3;
+        var rDelay = rainDelays[r] ? ' style="animation-delay:' + rainDelays[r] + 's;"' : "";
+        rainHtml += '<line class="rain-drop tt-anim" x1="' + rx + '" y1="' + ry + '" x2="' + (rx - 7) + '" y2="' + (ry + 18) + '"' + rDelay + "/>";
+      }
+      stormEl.innerHTML =
+        '<path transform="translate(' + sc1X + ',0) scale(' + stormScale + ')" d="' + stormPathA + '" fill="#1e293b" opacity="0.78"/>' +
+        '<path transform="translate(' + sc2X + ',0) scale(' + stormScale + ')" d="' + stormPathB + '" fill="#1e293b" opacity="0.78"/>' +
+        rainHtml;
+    }
+
+    // 5. 2 LỚP SÓNG BIỂN
+    paintTtWaves(W, H);
   }
 
   function positionTtMooring(stationObj) {
@@ -234,7 +441,7 @@
       }
     }
 
-    paintTtWaves();
+    renderTtScene(false);
     positionTtMooring(stationObj);
   }
 
@@ -298,6 +505,7 @@
       closeTtStationMenu();
     } else {
       requestAnimationFrame(function () {
+        renderTtScene(false);
         positionTtMooring();
       });
     }
@@ -538,6 +746,7 @@
     var stageEl = document.getElementById("ttStage");
     if (stageEl && typeof ResizeObserver !== "undefined") {
       ttStageResizeObserver = new ResizeObserver(function () {
+        renderTtScene(false);
         positionTtMooring();
       });
       ttStageResizeObserver.observe(stageEl);
@@ -553,6 +762,7 @@
     }
 
     window.addEventListener("resize", function () {
+      renderTtScene(false);
       positionTtMooring();
       var dd = document.getElementById("ttStationDropdown");
       if (dd && dd.classList.contains("open")) {

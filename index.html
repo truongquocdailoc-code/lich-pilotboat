@@ -1713,7 +1713,7 @@
     <!-- 2. THANH ĐIỀU KHIỂN CẢNH BIỂN SÁNG/TỐI: CANO CỘT PHAO XANH LÁ P7 CHỜ CUỐC & CÂU CÁ -->
     <section class="tt-stage no-print" id="ttStage" aria-label="Thanh điều khiển bản đồ thời tiết biển">
       <div class="scene-clip" aria-hidden="true">
-        <svg class="scene-svg" id="ttSceneSvg" viewBox="0 0 1280 166" preserveAspectRatio="none">
+        <svg class="scene-svg" id="ttSceneSvg" viewBox="0 0 1280 166">
           <defs>
             <radialGradient id="ttSunG" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
@@ -1726,62 +1726,11 @@
             </radialGradient>
           </defs>
 
-          <!-- BAN ĐÊM: Sao trời & Trăng khuyết -->
-          <g class="tt-only-night">
-            <circle class="twinkle tt-anim" cx="445" cy="18" r="1.2" fill="#e2e8f0"/>
-            <circle class="twinkle tt-anim" cx="595" cy="14" r="1" fill="#fde68a" style="animation-delay:-1s;"/>
-            <circle class="twinkle tt-anim" cx="760" cy="22" r="1.1" fill="#7dd3fc" style="animation-delay:-2s;"/>
-            <circle class="twinkle tt-anim" cx="920" cy="16" r="1" fill="#e2e8f0" style="animation-delay:-0.5s;"/>
-            <g transform="translate(835, 30)">
-              <circle r="22" fill="url(#ttMoonG)"/>
-              <path d="M 9.09,5.84 A 10.8,10.8 0 1,1 1.11,-10.74 A 9.2,9.2 0 0,0 9.09,5.84 Z" fill="#fef08a"/>
-            </g>
-          </g>
-
-          <!-- BAN NGÀY: Mặt trời + Mây trắng + Hải âu -->
-          <g class="tt-only-day">
-            <g transform="translate(835, 32)">
-              <g class="day-sun-fade">
-                <circle r="38" fill="url(#ttSunG)"/>
-                <g class="sun-spin tt-anim" stroke="#fef08a" stroke-width="1.5" stroke-linecap="round" opacity="0.72">
-                  <line x1="0" y1="-19" x2="0" y2="-26"/><line x1="0" y1="19" x2="0" y2="26"/>
-                  <line x1="-19" y1="0" x2="-26" y2="0"/><line x1="19" y1="0" x2="26" y2="0"/>
-                  <line x1="-13" y1="-13" x2="-18" y2="-18"/><line x1="13" y1="13" x2="18" y2="18"/>
-                  <line x1="13" y1="-13" x2="18" y2="-18"/><line x1="-13" y1="13" x2="-18" y2="18"/>
-                </g>
-                <circle r="12.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.3"/>
-              </g>
-            </g>
-            <g class="cloud-a tt-anim" opacity="0.70" fill="#ffffff">
-              <path d="M160,30 Q174,14 198,20 Q216,8 240,20 Q256,18 262,30 Z"/>
-              <path d="M620,26 Q636,12 662,16 Q680,6 706,18 Q722,16 728,26 Z" opacity="0.82"/>
-            </g>
-            <g class="gull-run tt-anim" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round">
-              <g transform="translate(0, 44)"><path class="gull-wing tt-anim" d="M-7,2 Q-3.5,-3.5 0,0 Q3.5,-3.5 7,2"/></g>
-              <g transform="translate(24, 36) scale(0.78)"><path class="gull-wing tt-anim" style="animation-delay:-0.25s;" d="M-7,2 Q-3.5,-3.5 0,0 Q3.5,-3.5 7,2"/></g>
-            </g>
-          </g>
-
-          <!-- Vệt gió lướt nhanh khi bật Gió giật -->
-          <g>
-            <line class="wind-streak tt-anim" x1="420" y1="30" x2="505" y2="30" stroke-width="1.4"/>
-            <line class="wind-streak tt-anim" x1="560" y1="58" x2="650" y2="58" stroke-width="1.2" style="animation-delay:-0.6s;"/>
-            <line class="wind-streak tt-anim" x1="710" y1="38" x2="800" y2="38" stroke-width="1.5" style="animation-delay:-1.1s;"/>
-          </g>
-
-          <!-- Mây dông & mưa xiên khi bật Mưa & Dông -->
-          <g class="storm-layer">
-            <path d="M450,32 Q468,8 502,16 Q528,0 564,16 Q588,14 596,32 Z" fill="#1e293b" opacity="0.78"/>
-            <path d="M700,34 Q720,8 756,16 Q786,-2 824,18 Q850,14 858,34 Z" fill="#1e293b" opacity="0.78"/>
-            <line class="rain-drop tt-anim" x1="490" y1="16" x2="480" y2="34"/>
-            <line class="rain-drop tt-anim" x1="545" y1="12" x2="535" y2="30" style="animation-delay:-0.25s;"/>
-            <line class="rain-drop tt-anim" x1="615" y1="18" x2="605" y2="36" style="animation-delay:-0.5s;"/>
-            <line class="rain-drop tt-anim" x1="690" y1="14" x2="680" y2="32" style="animation-delay:-0.15s;"/>
-            <line class="rain-drop tt-anim" x1="765" y1="16" x2="755" y2="34" style="animation-delay:-0.65s;"/>
-            <line class="rain-drop tt-anim" x1="840" y1="12" x2="830" y2="30" style="animation-delay:-0.35s;"/>
-          </g>
-
-          <!-- 2 lớp sóng mềm -->
+          <!-- Các lớp bầu trời, gió, mưa & sóng do assets/js/thoi-tiet.js vẽ theo tỉ lệ 1:1 đúng kích thước thật của #ttStage -->
+          <g class="tt-only-night" id="ttNightLayer"></g>
+          <g class="tt-only-day" id="ttDayLayer"></g>
+          <g id="ttWindLayer"></g>
+          <g class="storm-layer" id="ttStormLayer"></g>
           <g class="wave-a tt-anim" id="ttWaveA"></g>
           <g class="wave-b tt-anim" id="ttWaveB"></g>
         </svg>
