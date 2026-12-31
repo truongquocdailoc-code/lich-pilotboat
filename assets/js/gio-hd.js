@@ -155,6 +155,7 @@ function setGioHdLimit(val) {
     renderGioHdCards();
     renderGioHdHorizon();
   }
+  syncGioHdXrayState();
 }
 
 function stepGioHdLimit(delta) {
@@ -208,6 +209,27 @@ function gioHdBoatMiniIcon() {
   '</svg>';
 }
 
+function positionGioHdDropdownMenu(menu) {
+  if (!menu) return;
+  menu.style.left = "";
+  menu.style.right = "";
+  var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+  if (!vw) return;
+  var rect = menu.getBoundingClientRect();
+  var margin = 12;
+  if (rect.right > vw - margin) {
+    menu.style.left = "auto";
+    menu.style.right = "0";
+    rect = menu.getBoundingClientRect();
+    if (rect.left < margin) {
+      menu.style.right = Math.round(rect.left - margin) + "px";
+    }
+  } else if (rect.left < margin) {
+    menu.style.left = "0";
+    menu.style.right = "auto";
+  }
+}
+
 function toggleGioHdDropdown(dropdownId, ev) {
   if (ev && ev.stopPropagation) ev.stopPropagation();
   var target = document.getElementById(dropdownId);
@@ -215,10 +237,13 @@ function toggleGioHdDropdown(dropdownId, ev) {
   var willOpen = !target.classList.contains("open");
   closeAllGioHdDropdowns();
   if (typeof closeAllPillDropdowns === "function") closeAllPillDropdowns();
+  if (typeof closeAllPilotHelpPopovers === "function") closeAllPilotHelpPopovers();
   if (willOpen) {
     target.classList.add("open");
     var trig = target.querySelector(".gh-dd-trigger");
     if (trig) trig.setAttribute("aria-expanded", "true");
+    var menu = target.querySelector(".gh-dd-menu");
+    if (menu) positionGioHdDropdownMenu(menu);
   }
 }
 
@@ -227,6 +252,11 @@ function closeAllGioHdDropdowns() {
     dd.classList.remove("open");
     var trig = dd.querySelector(".gh-dd-trigger");
     if (trig) trig.setAttribute("aria-expanded", "false");
+    var menu = dd.querySelector(".gh-dd-menu");
+    if (menu) {
+      menu.style.left = "";
+      menu.style.right = "";
+    }
   });
 }
 
@@ -237,19 +267,33 @@ function selectGioHdSource(val) {
   loadGioHdFromSheet();
 }
 
+function syncGioHdSourceJsonMeta() {
+  var metaEl = document.getElementById("gioHdSourceJsonMeta");
+  if (!metaEl) return;
+  metaEl.textContent = gioHdCache.updatedAt
+    ? ("Cập nhật: " + gioHdCache.updatedAt)
+    : "Đồng bộ từ OneDrive / GitHub";
+}
+
 function syncSourcePillUI(val) {
   var sel = document.getElementById("gioHdSourceSelect");
   var normalized = (val === "sheet") ? "sheet" : "json";
   if (sel) sel.value = normalized;
   var labelEl = document.getElementById("gioHdSourceLabel");
-  if (labelEl) {
+  if (labelEl && !gioHdOneDriveSyncing) {
     labelEl.textContent = normalized === "sheet"
-      ? "Nguồn: Google Sheets (Dự trù)"
-      : "Nguồn: data.json (Nhanh)";
+      ? "Nguồn: Google Sheets"
+      : "Nguồn: data.json";
   }
+  var dotEl = document.getElementById("gioHdSourceDot");
+  if (dotEl && !gioHdOneDriveSyncing) {
+    dotEl.classList.remove("is-syncing");
+    dotEl.classList.toggle("is-sheet", normalized === "sheet");
+  }
+  syncGioHdSourceJsonMeta();
   var menu = document.getElementById("gioHdSourceMenu");
   if (menu) {
-    menu.querySelectorAll(".gh-dd-item").forEach(function (btn) {
+    menu.querySelectorAll(".gh-dd-item[data-val]").forEach(function (btn) {
       var isSel = btn.getAttribute("data-val") === normalized;
       btn.classList.toggle("is-selected", isSel);
       btn.setAttribute("aria-selected", isSel ? "true" : "false");
@@ -334,9 +378,17 @@ function extractMonthYearFromUpdatedAt(str) {
   return null;
 }
 
+function extractTimeHMFromUpdatedAt(str) {
+  var s = String(str || "").trim();
+  if (!s) return "";
+  var m = s.match(/\b(\d{1,2}:\d{2})(?::\d{2})?\b/);
+  return m ? m[1] : "";
+}
+
 function syncGioHdMonthPill() {
   var labelEl = document.getElementById("gioHdMonthPillLabel");
-  if (!labelEl) return;
+  var menuTitleEl = document.getElementById("gioHdMonthMenuTitle");
+  var menuMetaEl = document.getElementById("gioHdMonthMenuMeta");
   var rows = gioHdCache.rows || [];
   var row = rows[gioHdCache.selectedIdx] || (rows.length ? rows[rows.length - 1] : null);
   var month = 0;
@@ -374,7 +426,14 @@ function syncGioHdMonthPill() {
     year = now.getFullYear();
   }
 
-  labelEl.textContent = "Tháng " + pad2GioHd(month) + "/" + year;
+  var monthText = "Tháng " + pad2GioHd(month) + "/" + year;
+  if (labelEl) labelEl.textContent = monthText;
+  if (menuTitleEl) menuTitleEl.textContent = monthText;
+  if (menuMetaEl) {
+    menuMetaEl.textContent = rows.length > 0
+      ? ("Bảng hiện hành · " + rows.length + " ngày đã phát sinh")
+      : "Bảng hiện hành · Chưa có dữ liệu";
+  }
 }
 
 function syncGioHdDateBadge() {
@@ -392,12 +451,13 @@ function syncGioHdDateBadge() {
   var rNorm = normalizeShortDate(row.date);
   var dt = parseGioHdRowDate(row.date);
   var padded = dt ? (pad2GioHd(dt.getDate()) + "/" + pad2GioHd(dt.getMonth() + 1)) : row.date;
+  var timeHM = extractTimeHMFromUpdatedAt(gioHdCache.updatedAt);
   var label;
   var isArchive = false;
   if (rNorm === refs.yestNorm) {
-    label = "Chốt hôm qua";
+    label = "Chốt hôm qua" + (timeHM ? (" · " + timeHM) : "");
   } else if (rNorm === refs.todayNorm) {
-    label = "Chốt hôm nay";
+    label = "Chốt hôm nay" + (timeHM ? (" · " + timeHM) : "");
   } else {
     label = "Ngày " + padded;
     isArchive = true;
@@ -478,10 +538,25 @@ document.addEventListener("click", function (ev) {
 });
 document.addEventListener("keydown", function (ev) {
   if (ev.key !== "Escape") return;
+  var closed = false;
   if (document.querySelector("#pageGioHD .gh-dd.open")) {
+    closeAllGioHdDropdowns();
+    closed = true;
+  }
+  var helpPop = document.getElementById("gioHelpPopover");
+  if (helpPop && helpPop.classList.contains("open")) {
+    if (typeof closeAllPilotHelpPopovers === "function") {
+      closeAllPilotHelpPopovers();
+    } else {
+      helpPop.classList.remove("open");
+      var helpBtn = document.getElementById("btnGioHelp");
+      if (helpBtn) helpBtn.setAttribute("aria-expanded", "false");
+    }
+    closed = true;
+  }
+  if (closed) {
     ev.preventDefault();
     ev.stopImmediatePropagation();
-    closeAllGioHdDropdowns();
   }
 });
 
@@ -552,6 +627,7 @@ document.addEventListener("keydown", function (ev) {
      if (dinhKiEl) dinhKiEl.textContent = msg;
      if (hangNgayEl) hangNgayEl.textContent = msg;
    }
+   syncGioHdXrayState();
  }
 
  function finalizeGioHdRows(parsedRows, sourceNote) {
@@ -576,6 +652,7 @@ document.addEventListener("keydown", function (ev) {
 
   syncGioHdLimitUI();
   syncGioHdMonthPill();
+  syncGioHdSourceJsonMeta();
   if (activeRows.length === 0) {
     renderGioHdEmptyNotice("Chưa có dữ liệu phát sinh trong tháng.");
     if (gioHdManualRefresh) {
@@ -637,23 +714,36 @@ document.addEventListener("keydown", function (ev) {
 }
 
 var syncCountdownTimer = null;
+var gioHdOneDriveSyncing = false;
 
 function triggerGitHubSyncAction() {
+  if (typeof canAccessPilotFeature === "function" && !canAccessPilotFeature("gio-hd")) return;
   var btn = document.getElementById("btnTriggerSync");
   var btnLabel = document.getElementById("btnTriggerSyncLabel");
+  var btnMeta = document.getElementById("btnTriggerSyncMeta");
+  var sourceLabel = document.getElementById("gioHdSourceLabel");
+  var sourceDot = document.getElementById("gioHdSourceDot");
   var statusEl = document.getElementById("gioHdStatusText");
   var repoApiBase = "https://api.github.com/repos/truongquocdailoc-code/lich-pilotboat";
   var runsApi = repoApiBase + "/actions/workflows/sync.yml/runs?per_page=1";
   var contentsApi = repoApiBase + "/contents/data.json";
 
-  if (btn && btn.disabled) return;
+  if (gioHdOneDriveSyncing || (btn && btn.disabled)) return;
+  closeAllGioHdDropdowns();
+  gioHdOneDriveSyncing = true;
   gioHdManualRefresh = false;
   if (btn) {
     btn.disabled = true;
-    btn.style.opacity = "0.85";
+    btn.style.opacity = "0.72";
     btn.style.cursor = "wait";
   }
   if (btnLabel) btnLabel.textContent = "Đang gửi...";
+  if (btnMeta) btnMeta.textContent = "Đang gửi lệnh đồng bộ OneDrive...";
+  if (sourceLabel) sourceLabel.textContent = "OneDrive...";
+  if (sourceDot) {
+    sourceDot.classList.remove("is-sheet");
+    sourceDot.classList.add("is-syncing");
+  }
   setGioHdMetaState("loading");
   if (statusEl) statusEl.textContent = "Đang gửi lệnh Gọi OneDrive...";
 
@@ -664,16 +754,23 @@ function triggerGitHubSyncAction() {
 
   function resetSyncBtn() {
     syncFinished = true;
+    gioHdOneDriveSyncing = false;
     if (syncCountdownTimer) {
       clearInterval(syncCountdownTimer);
       syncCountdownTimer = null;
     }
     if (btn) {
       btn.disabled = false;
-      btn.style.opacity = "1";
-      btn.style.cursor = "pointer";
+      btn.style.opacity = "";
+      btn.style.cursor = "";
     }
     if (btnLabel) btnLabel.textContent = "Gọi OneDrive";
+    if (btnMeta) btnMeta.textContent = "Kích hoạt sync.py cập nhật data.json";
+    if (sourceDot) sourceDot.classList.remove("is-syncing");
+    var sel = document.getElementById("gioHdSourceSelect");
+    if (typeof syncSourcePillUI === "function") {
+      syncSourcePillUI(sel ? sel.value : "json");
+    }
   }
 
   function decodeGitHubFileJson(fileData) {
@@ -694,12 +791,12 @@ function triggerGitHubSyncAction() {
     if (syncFinished) return;
     var parsed = parseGioHdJsonPayload(payload);
     gioHdCache.updatedAt = parsed.updatedAt;
+    resetSyncBtn();
     if (typeof syncSourcePillUI === "function") syncSourcePillUI("json");
     gioHdIsLoading = false;
     gioHdManualRefresh = false;
     var note = labelPrefix + (parsed.updatedAt ? " • " + parsed.updatedAt : "");
     finalizeGioHdRows(parsed.parsedRows, note);
-    resetSyncBtn();
     if (typeof showStatus === "function") {
       showStatus(note, false);
     }
@@ -770,6 +867,8 @@ function triggerGitHubSyncAction() {
         var contentAttempts = 0;
 
         if (btnLabel) btnLabel.textContent = "Đồng bộ 0s";
+        if (btnMeta) btnMeta.textContent = "Đang chờ GitHub Actions khởi chạy...";
+        if (sourceLabel) sourceLabel.textContent = "OneDrive 0s";
         setGioHdMetaState("loading");
         if (statusEl) statusEl.textContent = "Đang chờ GitHub Actions khởi chạy (0s)...";
 
@@ -780,12 +879,18 @@ function triggerGitHubSyncAction() {
 
           if (actionSucceeded) {
             if (btnLabel) btnLabel.textContent = "Nạp số " + elapsed + "s";
+            if (btnMeta) btnMeta.textContent = "Đang đọc commit mới từ GitHub...";
+            if (sourceLabel) sourceLabel.textContent = "Nạp số " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Đang đọc thẳng commit mới từ GitHub (" + elapsed + "s)...";
           } else if (apiRateLimited) {
             if (btnLabel) btnLabel.textContent = "Đồng bộ " + elapsed + "s";
+            if (btnMeta) btnMeta.textContent = "Đang canh data.json mới...";
+            if (sourceLabel) sourceLabel.textContent = "OneDrive " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Chạm giới hạn GitHub API — đang canh data.json (" + elapsed + "s)...";
           } else {
             if (btnLabel) btnLabel.textContent = "Đồng bộ " + elapsed + "s";
+            if (btnMeta) btnMeta.textContent = "Đang kéo dữ liệu từ OneDrive...";
+            if (sourceLabel) sourceLabel.textContent = "OneDrive " + elapsed + "s";
             if (statusEl) statusEl.textContent = "Đang kéo dữ liệu OneDrive (" + elapsed + "s)...";
           }
 
@@ -1085,6 +1190,7 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    renderGioHdHorizon();
    renderGioHdTable();
    updateZaloPreview();
+   syncGioHdXrayState();
  }
 
  function renderGioHdCards() {
@@ -1506,5 +1612,309 @@ function loadGioHdFromSheet(isRetryFallback, isManual) {
    clearTimeout(gioHdResizeTimer);
    gioHdResizeTimer = setTimeout(function () {
      if (typeof positionGioHdBarLabels === "function") positionGioHdBarLabels();
+     document.querySelectorAll("#pageGioHD .gh-dd.open .gh-dd-menu").forEach(positionGioHdDropdownMenu);
    }, 60);
  });
+
+ /* ==========================================================================
+    CẢNH BIỂN SÁNG/TỐI "CANO X-QUANG BUỒNG MÁY SỐNG" — VÒNG LẶP 60FPS (v4)
+    - Chu trình 4 kỳ chuẩn 720° (4π rad), thứ tự nổ 1 -> 3 -> 4 -> 2
+    - Hộp số 3 bánh răng đồng thau (16 : 12 : 10), turbo, GE, chân vịt 3 cánh
+    - Chỉ chạy khi #pageGioHD thực sự hiển thị (đã đăng nhập & được phép xem),
+      tự dừng khi chưa mở tab, ẩn tab, rời tab, đăng xuất hoặc prefers-reduced-motion.
+    ========================================================================== */
+ var GIOHD_FOUR_PI = Math.PI * 4;
+ var GIOHD_CYLINDERS = [
+   { id: 1, fireOffset: 0 },
+   { id: 2, fireOffset: Math.PI * 3 },
+   { id: 3, fireOffset: Math.PI },
+   { id: 4, fireOffset: Math.PI * 2 }
+ ];
+ var gioHdReducedMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+ var gioHdEng = {
+   rafId: 0,
+   lastTs: 0,
+   cycleAngle: 0,
+   isOverLimit: false,
+   themeObserver: null,
+   eventsBound: false,
+   dom: null
+ };
+
+ function isGioHdDarkTheme() {
+   return document.documentElement.getAttribute("data-theme") === "dark";
+ }
+
+ function isGioHdReducedMotion() {
+   return Boolean(gioHdReducedMotionMQ && gioHdReducedMotionMQ.matches);
+ }
+
+ function isGioHdSceneVisible() {
+   if (document.hidden) return false;
+   if (document.documentElement.getAttribute("data-auth") !== "ok") return false;
+   if (typeof canAccessPilotFeature === "function" && !canAccessPilotFeature("gio-hd")) return false;
+   var pageEl = document.getElementById("pageGioHD");
+   return Boolean(pageEl && pageEl.classList.contains("active"));
+ }
+
+ function getGioHdEngDom() {
+   if (gioHdEng.dom && gioHdEng.dom.dock && document.body.contains(gioHdEng.dom.dock)) {
+     return gioHdEng.dom;
+   }
+   var dock = document.getElementById("gioDock");
+   if (!dock) return null;
+   var cyls = GIOHD_CYLINDERS.map(function (c) {
+     return {
+       id: c.id,
+       fireOffset: c.fireOffset,
+       pist: document.getElementById("ghPist" + c.id),
+       rod: document.getElementById("ghRod" + c.id),
+       spark: document.getElementById("ghSpark" + c.id),
+       flame: document.getElementById("ghFlame" + c.id),
+       wall: document.getElementById("ghCylWall" + c.id),
+       num: document.getElementById("ghCylNum" + c.id)
+     };
+   });
+   gioHdEng.dom = {
+     dock: dock,
+     waveBack: document.getElementById("ghWaveBack"),
+     waveMid: document.getElementById("ghWaveMid"),
+     waveFront: document.getElementById("ghWaveFront"),
+     erGlow0: document.getElementById("ghErGlow0"),
+     erGlow1: document.getElementById("ghErGlow1"),
+     wlGlow0: document.getElementById("ghWlGlow0"),
+     wlGlow1: document.getElementById("ghWlGlow1"),
+     erWarnDot: document.getElementById("ghErWarnDot"),
+     turboHousing: document.getElementById("ghTurboHousing"),
+     turboWheel: document.getElementById("ghTurboWheel"),
+     exhaustGroup: document.getElementById("ghExhaustGroup"),
+     chiefEngineer: document.getElementById("ghChiefEngineer"),
+     gearFlySpin: document.getElementById("ghGearFlySpin"),
+     gearMidSpin: document.getElementById("ghGearMidSpin"),
+     gearOutSpin: document.getElementById("ghGearOutSpin"),
+     geRotorSpin: document.getElementById("ghGeRotorSpin"),
+     propellerSpin: document.getElementById("ghPropellerSpin"),
+     miniGauge1: document.getElementById("ghMiniGauge1"),
+     miniGauge2: document.getElementById("ghMiniGauge2"),
+     cyls: cyls
+   };
+   return gioHdEng.dom;
+ }
+
+ function buildGioHdWavePath(totalW, baseY, amp, bottomY) {
+   var d = "M0," + baseY;
+   for (var x = 0; x < totalW + 320; x += 160) {
+     d += " Q" + (x + 40) + "," + (baseY - amp) + " " + (x + 80) + "," + baseY +
+          " T" + (x + 160) + "," + baseY;
+   }
+   return d + " L" + (totalW + 320) + "," + bottomY + " L0," + bottomY + " Z";
+ }
+
+ function paintGioHdWaves() {
+   var dom = getGioHdEngDom();
+   if (!dom || !dom.waveBack || !dom.waveMid || !dom.waveFront) return;
+   var dark = isGioHdDarkTheme();
+   dom.waveBack.setAttribute("opacity", dark ? "0.24" : "0.34");
+   dom.waveMid.setAttribute("opacity", dark ? "0.34" : "0.52");
+   dom.waveFront.setAttribute("opacity", dark ? "0.26" : "0.40");
+
+   dom.waveBack.innerHTML = '<path d="' + buildGioHdWavePath(1280, 198, 6, 258) + '" fill="' + (dark ? "#1d4ed8" : "#0284c7") + '"/>';
+   dom.waveMid.innerHTML = '<path d="' + buildGioHdWavePath(1280, 211, 8, 258) + '" fill="' + (dark ? "#38bdf8" : "#0369a1") + '"/>';
+   dom.waveFront.innerHTML = '<path d="' + buildGioHdWavePath(1280, 224, 7, 258) + '" fill="#7dd3fc"/>';
+ }
+
+ function hasAnyGioHdEngineAtOrOverLimit() {
+   var row = gioHdCache.rows[gioHdCache.selectedIdx];
+   if (!row || !row.check) return false;
+   var limitMin = gioHdCache.limitHours * 60;
+   if (limitMin <= 0) return false;
+   return GIOHD_VESSEL_GROUPS.some(function (v) {
+     return v.items.some(function (item) {
+       return parseDurationToMinutes(row.check[item.key]) >= limitMin;
+     });
+   });
+ }
+
+ function syncGioHdXrayState() {
+   var anyOver = hasAnyGioHdEngineAtOrOverLimit();
+   gioHdEng.isOverLimit = anyOver;
+   var dom = getGioHdEngDom();
+   if (!dom) return;
+
+   dom.dock.classList.toggle("is-over-limit", anyOver);
+   if (dom.erGlow0) dom.erGlow0.setAttribute("stop-color", anyOver ? "#fef08a" : "#a7f3d0");
+   if (dom.erGlow1) dom.erGlow1.setAttribute("stop-color", anyOver ? "#f97316" : "#10b981");
+   if (dom.wlGlow0) dom.wlGlow0.setAttribute("stop-color", anyOver ? "#fecaca" : "#bbf7d0");
+   if (dom.wlGlow1) dom.wlGlow1.setAttribute("stop-color", anyOver ? "#ef4444" : "#10b981");
+   if (dom.erWarnDot) dom.erWarnDot.setAttribute("fill", anyOver ? "#ef4444" : "#10b981");
+   if (dom.turboHousing) dom.turboHousing.setAttribute("stroke", anyOver ? "#fb923c" : "#7dd3fc");
+   if (dom.exhaustGroup) dom.exhaustGroup.style.opacity = anyOver ? "1" : "0.24";
+   if (dom.chiefEngineer) dom.chiefEngineer.style.opacity = anyOver ? "1" : "0";
+ }
+
+ function renderGioHdEngineFrame(ts) {
+   var dom = getGioHdEngDom();
+   if (!dom) return;
+   var over = gioHdEng.isOverLimit;
+
+   // Cập nhật 4 xi-lanh theo đúng chu trình 4 kỳ thứ tự nổ 1 - 3 - 4 - 2
+   for (var i = 0; i < dom.cyls.length; i++) {
+     var c = dom.cyls[i];
+     var phase = (gioHdEng.cycleAngle - c.fireOffset + GIOHD_FOUR_PI) % GIOHD_FOUR_PI;
+     var pistY = 13.0 - Math.cos(phase) * 5.5;
+
+     if (c.pist) c.pist.setAttribute("y", pistY.toFixed(1));
+     if (c.rod) c.rod.setAttribute("y1", (pistY + 7.0).toFixed(1));
+
+     // 1. Tia lửa trắng-vàng tại ĐCT (0° -> 42°, tức 0 -> 0.73 rad)
+     if (c.spark) {
+       if (phase < 0.73) {
+         var spOp = Math.sin((phase / 0.73) * Math.PI);
+         c.spark.setAttribute("opacity", Math.min(1, spOp * 1.2).toFixed(2));
+       } else {
+         c.spark.setAttribute("opacity", "0");
+       }
+     }
+
+     // 2. Ngọn lửa cháy giãn nở đẩy piston đi xuống (0° -> 150°, tức 0 -> 2.62 rad)
+     if (phase < 2.62) {
+       var flOp = Math.pow(1 - phase / 2.62, 0.75);
+       var flH = Math.max(4, pistY - 0.8);
+       if (c.flame) {
+         c.flame.setAttribute("height", flH.toFixed(1));
+         c.flame.setAttribute("opacity", Math.min(1, flOp * 1.15).toFixed(2));
+       }
+       if (c.wall) c.wall.setAttribute("stroke", flOp > 0.45 ? "#fbbf24" : "#f97316");
+       if (c.num) c.num.setAttribute("fill", "#fef08a");
+     } else {
+       if (c.flame) c.flame.setAttribute("opacity", "0");
+       if (c.wall) c.wall.setAttribute("stroke", "#64748b");
+       if (c.num) c.num.setAttribute("fill", "#cbd5e1");
+     }
+   }
+
+   // Hộp số 3 bánh răng đồng thau ăn khớp xoay ngược chiều (16 : 12 : 10)
+   var deg = gioHdEng.cycleAngle * 180 / Math.PI;
+   if (dom.gearFlySpin) dom.gearFlySpin.setAttribute("transform", "rotate(" + deg.toFixed(1) + ")");
+   if (dom.gearMidSpin) dom.gearMidSpin.setAttribute("transform", "rotate(" + (-deg * (16 / 12)).toFixed(1) + ")");
+   if (dom.gearOutSpin) dom.gearOutSpin.setAttribute("transform", "rotate(" + (deg * (16 / 10)).toFixed(1) + ")");
+
+   // Turbo, máy đèn GE & chân vịt 3 cánh xoay đồng bộ
+   if (dom.turboWheel) dom.turboWheel.setAttribute("transform", "rotate(" + (deg * 3.2).toFixed(1) + ")");
+   if (dom.geRotorSpin) dom.geRotorSpin.setAttribute("transform", "rotate(" + (deg * 1.2).toFixed(1) + ")");
+   if (dom.propellerSpin) dom.propellerSpin.setAttribute("transform", "rotate(" + (deg * 1.7).toFixed(1) + ")");
+
+   // Kim 2 đồng hồ áp suất & nhiệt độ
+   var g1Ang = (over ? -15 : -45) + Math.sin(ts * 0.008) * 5;
+   var g2Ang = (over ? 35 : -25) + Math.cos(ts * 0.006) * 4;
+   var rad1 = g1Ang * Math.PI / 180;
+   var rad2 = g2Ang * Math.PI / 180;
+   if (dom.miniGauge1) {
+     dom.miniGauge1.setAttribute("x2", (10 + Math.cos(rad1) * 4.5).toFixed(1));
+     dom.miniGauge1.setAttribute("y2", (11 + Math.sin(rad1) * 4.5).toFixed(1));
+   }
+   if (dom.miniGauge2) {
+     dom.miniGauge2.setAttribute("x2", (24 + Math.cos(rad2) * 4.5).toFixed(1));
+     dom.miniGauge2.setAttribute("y2", (11 + Math.sin(rad2) * 4.5).toFixed(1));
+   }
+ }
+
+ function stopGioHdEngineLoop() {
+   if (gioHdEng.rafId) {
+     cancelAnimationFrame(gioHdEng.rafId);
+     gioHdEng.rafId = 0;
+   }
+   gioHdEng.lastTs = 0;
+ }
+
+ function tickGioHdEngine(ts) {
+   if (!isGioHdSceneVisible() || isGioHdReducedMotion()) {
+     gioHdEng.rafId = 0;
+     gioHdEng.lastTs = 0;
+     return;
+   }
+   if (!gioHdEng.lastTs) gioHdEng.lastTs = ts;
+   var dt = Math.min(0.05, (ts - gioHdEng.lastTs) / 1000);
+   gioHdEng.lastTs = ts;
+
+   var radPerSec = gioHdEng.isOverLimit ? 8.6 : 5.4;
+   gioHdEng.cycleAngle = (gioHdEng.cycleAngle + radPerSec * dt) % GIOHD_FOUR_PI;
+   renderGioHdEngineFrame(ts);
+   gioHdEng.rafId = requestAnimationFrame(tickGioHdEngine);
+ }
+
+ function syncGioHdSceneState() {
+   var pageEl = document.getElementById("pageGioHD");
+   if (!pageEl) return;
+   var visible = isGioHdSceneVisible();
+   var reduced = isGioHdReducedMotion();
+   pageEl.classList.toggle("is-tab-hidden", !visible);
+
+   if (!visible) {
+     stopGioHdEngineLoop();
+     closeAllGioHdDropdowns();
+     syncGioHdXrayState();
+     return;
+   }
+
+   paintGioHdWaves();
+   syncGioHdXrayState();
+
+   if (reduced) {
+     stopGioHdEngineLoop();
+     renderGioHdEngineFrame(0);
+     return;
+   }
+
+   if (!gioHdEng.rafId) {
+     gioHdEng.lastTs = 0;
+     gioHdEng.rafId = requestAnimationFrame(tickGioHdEngine);
+   }
+ }
+
+ function initGioHdScene() {
+   if (!gioHdEng.eventsBound) {
+     gioHdEng.eventsBound = true;
+     document.addEventListener("visibilitychange", syncGioHdSceneState);
+
+     if (gioHdReducedMotionMQ) {
+       if (typeof gioHdReducedMotionMQ.addEventListener === "function") {
+         gioHdReducedMotionMQ.addEventListener("change", syncGioHdSceneState);
+       } else if (typeof gioHdReducedMotionMQ.addListener === "function") {
+         gioHdReducedMotionMQ.addListener(syncGioHdSceneState);
+       }
+     }
+
+     if (typeof MutationObserver !== "undefined") {
+       gioHdEng.themeObserver = new MutationObserver(function (mutations) {
+         for (var i = 0; i < mutations.length; i++) {
+           var attr = mutations[i].attributeName;
+           if (attr === "data-theme") {
+             paintGioHdWaves();
+           } else if (attr === "data-auth") {
+             syncGioHdSceneState();
+           }
+         }
+       });
+       gioHdEng.themeObserver.observe(document.documentElement, {
+         attributes: true,
+         attributeFilter: ["data-theme", "data-auth"]
+       });
+     }
+   }
+
+   paintGioHdWaves();
+   syncGioHdXrayState();
+   renderGioHdEngineFrame(0);
+   syncGioHdSceneState();
+ }
+
+ window.syncGioHdSceneState = syncGioHdSceneState;
+ window.syncGioHdXrayState = syncGioHdXrayState;
+ window.paintGioHdWaves = paintGioHdWaves;
+
+ if (document.readyState === "loading") {
+   document.addEventListener("DOMContentLoaded", initGioHdScene, { once: true });
+ } else {
+   initGioHdScene();
+ }

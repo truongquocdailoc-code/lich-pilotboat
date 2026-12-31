@@ -130,6 +130,12 @@
       box-sizing: border-box;
     }
 
+    #pageGioHD.is-tab-hidden .gh-anim,
+    #pageGioHD.is-tab-hidden .gh-anim::before,
+    #pageGioHD.is-tab-hidden .gh-anim::after {
+      animation-play-state: paused;
+    }
+
     #pageGioHD .gh-inner {
       width: 100%;
       max-width: none;
@@ -171,222 +177,463 @@
     #pageGioHD .accordion-inner {
       overflow: hidden;
     }
-    /* === 2. DOCK NAVY 2 HÀNG (ĐỒNG BỘ .navy-head-dock BÊN LỊCH TRỰC) === */
-    #pageGioHD .control-deck {
+    /* === 2. DOCK CẢNH BIỂN SÁNG/TỐI: CANO X-QUANG BUỒNG MÁY SỐNG (v4) === */
+    #pageGioHD .control-deck.gio-dock {
       position: relative;
-      z-index: 30;
-      border-radius: 13px;
+      z-index: 40;
       overflow: visible;
-      background: linear-gradient(95deg, #0f2038 0%, #172642 60%, #294574 100%);
-      border: none;
-      border-bottom: 3px solid var(--gh-accent);
-      padding: 14px 17px;
-      box-shadow: var(--gh-shadow-md);
+      border-radius: 16px;
+      padding: 15px 18px 16px;
+      min-height: 248px;
+      background: linear-gradient(124deg, #0b4478 0%, #1676ba 44%, #3ba4dc 78%, #77cae9 100%);
+      border: 1px solid rgba(186, 230, 253, 0.58);
+      box-shadow: 0 18px 42px rgba(15, 35, 66, 0.20);
       color: #f8fafc;
-    }
-    html[data-theme="dark"] #pageGioHD .control-deck {
-      background: linear-gradient(95deg, #091526 0%, #0d1d34 60%, #1f3b64 100%);
-      border: 1px solid #234069;
-      border-bottom: 3px solid var(--gh-accent);
-    }
-    #pageGioHD .gh-dock-body {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      justify-content: space-between;
+      transition: background 0.55s ease, border-color 0.35s ease;
     }
-    #pageGioHD .nhd-row {
+    html[data-theme="dark"] #pageGioHD .control-deck.gio-dock {
+      background: linear-gradient(135deg, #050d1a 0%, #0c1f38 52%, #081529 100%);
+      border-color: rgba(148, 163, 184, 0.28);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68);
+    }
+    #pageGioHD .control-deck.gio-dock.is-over-limit {
+      border-color: rgba(251, 146, 60, 0.78);
+    }
+
+    #pageGioHD .gio-scene-clip {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #pageGioHD .gio-scene-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    #pageGioHD .gh-only-day {
+      display: inline;
+    }
+    #pageGioHD .gh-only-night {
+      display: none;
+    }
+    html[data-theme="dark"] #pageGioHD .gh-only-day {
+      display: none;
+    }
+    html[data-theme="dark"] #pageGioHD .gh-only-night {
+      display: inline;
+    }
+
+    /* === CHUYỂN ĐỘNG CẢNH SVG (TÁCH TUYỆT ĐỐI TRANSLATE KHỎI CLASS ANIMATION) === */
+    #pageGioHD .gh-wave-back  { animation: ghDriftA 12s linear infinite; }
+    #pageGioHD .gh-wave-mid   { animation: ghDriftB 8.2s linear infinite; }
+    #pageGioHD .gh-wave-front { animation: ghDriftA 6.4s linear infinite; }
+    @keyframes ghDriftA { from { transform: translateX(0); } to { transform: translateX(-160px); } }
+    @keyframes ghDriftB { from { transform: translateX(-160px); } to { transform: translateX(0); } }
+
+    #pageGioHD .gh-twinkle { animation: ghTwinkle 3.6s ease-in-out infinite; }
+    @keyframes ghTwinkle { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.92; } }
+
+    #pageGioHD .gh-sun-rays { transform-box: fill-box; transform-origin: center; animation: ghSpin360 44s linear infinite; }
+    @keyframes ghSpin360 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    #pageGioHD .gh-cloud-a { animation: ghCloudMove 54s linear infinite; }
+    #pageGioHD .gh-cloud-b { animation: ghCloudMove 72s linear infinite -26s; }
+    @keyframes ghCloudMove { 0% { transform: translateX(-220px); } 100% { transform: translateX(1360px); } }
+
+    #pageGioHD .gh-gull-flock { animation: ghGullFly 21s linear infinite; }
+    @keyframes ghGullFly {
+      0% { transform: translate(-110px, 8px); opacity: 0; }
+      10% { opacity: 0.94; }
+      50% { transform: translate(560px, -10px); opacity: 0.96; }
+      90% { opacity: 0.9; }
+      100% { transform: translate(1280px, 6px); opacity: 0; }
+    }
+    #pageGioHD .gh-gull-wing { transform-box: fill-box; transform-origin: center; animation: ghWingBeat 0.8s ease-in-out infinite; }
+    @keyframes ghWingBeat { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(-0.52); } }
+
+    #pageGioHD .gh-cargo-crawl { animation: ghCargoMove 62s linear infinite; }
+    @keyframes ghCargoMove { 0% { transform: translateX(1260px); } 100% { transform: translateX(-170px); } }
+
+    #pageGioHD .gh-buoy-bob { transform-box: fill-box; transform-origin: center bottom; animation: ghBuoyBob 3.1s ease-in-out infinite; }
+    @keyframes ghBuoyBob { 0%, 100% { transform: translateY(0px) rotate(-3.2deg); } 50% { transform: translateY(-3.4px) rotate(3.4deg); } }
+
+    #pageGioHD .gh-buoy-strobe-green { animation: ghStrobeGreen 2.4s ease-in-out infinite; }
+    @keyframes ghStrobeGreen { 0%, 58%, 100% { opacity: 0.16; } 70%, 84% { opacity: 1; } }
+
+    #pageGioHD .gh-boat-pitch {
+      transform-box: fill-box;
+      transform-origin: 50% 80%;
+      animation: ghBoatPitch 3.2s ease-in-out infinite;
+    }
+    #pageGioHD .gio-dock.is-over-limit .gh-boat-pitch {
+      animation-duration: 2.3s;
+    }
+    @keyframes ghBoatPitch {
+      0%, 100% { transform: translateY(0px) rotate(-1.05deg); }
+      50% { transform: translateY(-3.0px) rotate(1.15deg); }
+    }
+
+    #pageGioHD .gh-flag-wave {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: ghFlagFlap 1.35s ease-in-out infinite;
+    }
+    @keyframes ghFlagFlap {
+      0%, 100% { transform: skewY(2deg) scaleX(1); }
+      50% { transform: skewY(-5deg) scaleX(0.90); }
+    }
+
+    #pageGioHD .gh-radar-bar { transform-box: fill-box; transform-origin: center; animation: ghRadarBar 1.8s linear infinite; }
+    @keyframes ghRadarBar { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.18); } }
+
+    #pageGioHD .gh-wake-spray { animation: ghWakeSpray 1.15s ease-in-out infinite; }
+    @keyframes ghWakeSpray { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.98; } }
+
+    #pageGioHD .gh-bubble-jet { animation: ghBubbleJet 0.95s linear infinite; }
+    @keyframes ghBubbleJet {
+      0% { transform: translate(0, 0) scale(0.75); opacity: 0.95; }
+      100% { transform: translate(34px, -5px) scale(1.3); opacity: 0; }
+    }
+
+    #pageGioHD .gh-exhaust-puff { animation: ghExhaustPuff 1.35s ease-out infinite; }
+    @keyframes ghExhaustPuff {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 0.85; }
+      100% { transform: translate(26px, -20px) scale(1.85); opacity: 0; }
+    }
+
+    #pageGioHD .gh-pipe-flow { stroke-dasharray: 5 7; animation: ghPipeFlow 0.75s linear infinite; }
+    @keyframes ghPipeFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -24; } }
+
+    #pageGioHD .gh-warn-blink { animation: ghWarnBlink 1.35s ease-in-out infinite; }
+    @keyframes ghWarnBlink { 0%, 50%, 100% { opacity: 0.25; } 70%, 88% { opacity: 1; } }
+
+    #pageGioHD .gh-port-glow-breath { animation: ghPortBreath 2.6s ease-in-out infinite; }
+    @keyframes ghPortBreath { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+
+    #pageGioHD .gh-wrench-turn { transform-box: fill-box; transform-origin: 18% 82%; animation: ghWrenchTurn 1.2s ease-in-out infinite; }
+    @keyframes ghWrenchTurn { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(20deg); } }
+
+    #pageGioHD .gh-lh-sweep { animation: ghLhBreath 4.2s ease-in-out infinite; }
+    @keyframes ghLhBreath { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.72; } }
+
+    #pageGioHD .gh-moon-shim { transform-box: fill-box; transform-origin: center; animation: ghMoonShim 2.8s ease-in-out infinite; }
+    @keyframes ghMoonShim { 0%, 100% { opacity: 0.25; transform: scaleX(0.84); } 50% { opacity: 0.7; transform: scaleX(1.18); } }
+
+    #pageGioHD #ghChiefEngineer,
+    #pageGioHD #ghExhaustGroup {
+      transition: opacity 0.35s ease;
+    }
+
+    /* === BỐ CỤC 3 HÀNG TRÊN DOCK === */
+    #pageGioHD .gh-dock-body {
+      position: relative;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 217px;
+    }
+    #pageGioHD .gh-dock-row {
+      position: relative;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px 14px;
     }
-    #pageGioHD .nhd-sep {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.12);
+    #pageGioHD .gh-row-top {
+      align-items: flex-start;
+      z-index: 30;
     }
-    #pageGioHD .nhd-head-left {
+    #pageGioHD .gh-row-mid {
+      justify-content: flex-start;
+      z-index: 25;
+    }
+    #pageGioHD .gh-row-days {
+      justify-content: flex-start;
+      z-index: 15;
+    }
+
+    #pageGioHD .gh-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
       min-width: 0;
+      flex: 1 1 320px;
     }
-    #pageGioHD .nhd-title-row {
+    #pageGioHD .gh-title-line {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    #pageGioHD .nhd-title {
+    #pageGioHD .gh-dock-title {
       margin: 0;
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: 0.25px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.45px;
       color: #ffffff;
       line-height: 1.25;
+      text-shadow: 0 2px 10px rgba(3, 14, 28, 0.88);
     }
     #pageGioHD .nhd-live {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 10.5px;
+      font-size: 10.6px;
       font-weight: 800;
-      padding: 2px 8.5px;
+      padding: 2px 9px;
       border-radius: 999px;
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.42);
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.65);
       white-space: nowrap;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
     }
     #pageGioHD .nhd-live.archive {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-      border-color: rgba(251, 191, 36, 0.42);
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.68);
     }
     #pageGioHD .nhd-live .live-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #10b981;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.26);
       display: inline-block;
       flex-shrink: 0;
     }
     #pageGioHD .nhd-live.archive .live-dot {
       background: #f59e0b;
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.26);
     }
-    #pageGioHD .nhd-sub {
+    #pageGioHD .gh-dock-sub {
+      margin: 0;
       font-size: 11.6px;
-      color: #bdd0e8;
-      margin-top: 2px;
-    }
-    #pageGioHD .gh-row-top {
-      align-items: flex-start;
-    }
-    #pageGioHD .gh-row-bottom {
-      min-height: 38px;
-    }
-    #pageGioHD .nhd-pill-row {
-      margin-top: 8px;
-      display: inline-flex;
-      align-items: center;
+      color: #dbeafe;
+      font-weight: 600;
+      line-height: 1.38;
+      text-shadow: 0 1px 8px rgba(3, 14, 28, 0.88);
+      display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      gap: 4px 6px;
     }
-    #pageGioHD .gh-month-pill {
+    #pageGioHD .gh-sub-sep {
+      opacity: 0.72;
+    }
+    #pageGioHD .gh-sub-sync {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      height: 33px;
-      padding: 0 13px;
+      gap: 5px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    #pageGioHD .meta-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 2.5px rgba(16, 185, 129, 0.24);
+      flex-shrink: 0;
+    }
+    #pageGioHD .meta-dot.is-loading {
+      background: #fbbf24;
+      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.28);
+    }
+    #pageGioHD .meta-dot.is-error {
+      background: #f87171;
+      box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.28);
+    }
+    #pageGioHD #gioHdStatusText {
+      font-family: var(--gh-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11px;
+      color: #e0f2fe;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 440px;
+    }
+
+    #pageGioHD .gh-dock-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      position: relative;
+      flex-shrink: 0;
+      max-width: 100%;
+    }
+
+    /* Nút viên thuốc tối trong suốt đồng bộ v4 */
+    #pageGioHD .gh-pill-btn,
+    #pageGioHD #btnRefreshGioHd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      margin-left: 0;
       border-radius: 999px;
-      border: 1.5px solid #fde68a;
-      background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+      background: rgba(8, 28, 52, 0.82);
+      border: 1px solid rgba(224, 242, 254, 0.44);
+      color: #f8fafc;
+      font-family: var(--gh-sans);
+      font-size: 11.8px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      white-space: nowrap;
+      filter: none;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    @media (hover: hover) {
+      #pageGioHD .gh-pill-btn:hover:not(:disabled),
+      #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
+        background: rgba(14, 48, 86, 0.94);
+        border-color: rgba(125, 211, 252, 0.9);
+        color: #ffffff;
+        filter: none;
+      }
+    }
+    #pageGioHD .gh-pill-btn:focus-visible,
+    #pageGioHD #btnRefreshGioHd:focus-visible,
+    #pageGioHD .gh-month-trigger:focus-visible,
+    #pageGioHD .btn-report:focus-visible {
+      outline: 2px solid #fbbf24;
+      outline-offset: 2px;
+    }
+    #pageGioHD #btnRefreshGioHd svg {
+      width: 13.5px;
+      height: 13.5px;
+      flex-shrink: 0;
+    }
+    #pageGioHD #btnRefreshGioHd.is-done {
+      background: #15803d;
+      border-color: rgba(52, 211, 153, 0.85);
+      color: #ffffff;
+    }
+
+    #pageGioHD .gh-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    #pageGioHD .gh-pill-dot.is-sheet {
+      background: #38bdf8;
+    }
+    #pageGioHD .gh-pill-dot.is-syncing {
+      background: #fbbf24;
+      box-shadow: 0 0 0 2.5px rgba(251, 191, 36, 0.32);
+    }
+
+    /* Nút "?" tông vàng hổ phách đồng bộ common.css & #pageThoiTiet */
+    #pageGioHD .gio-dock button#btnGioHelp {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(12, 32, 58, 0.82);
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+      font-size: 13px;
+      font-weight: 800;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    html[data-theme="dark"] #pageGioHD .gio-dock button#btnGioHelp {
+      background: rgba(12, 32, 58, 0.88);
+      border-color: #fbbf24;
+      color: #fcd34d;
+    }
+    @media (hover: hover) {
+      #pageGioHD .gio-dock button#btnGioHelp:hover {
+        background: rgba(245, 158, 11, 0.28);
+        border-color: #f59e0b;
+        color: #fef08a;
+      }
+    }
+    #pageGioHD .gio-dock button#btnGioHelp[aria-expanded="true"],
+    html[data-theme="dark"] #pageGioHD .gio-dock button#btnGioHelp[aria-expanded="true"] {
+      background: rgba(245, 158, 11, 0.30);
+      border-color: #f59e0b;
+      color: #fef08a;
+    }
+    #pageGioHD .gio-dock button#btnGioHelp:focus-visible,
+    html[data-theme="dark"] #pageGioHD .gio-dock button#btnGioHelp:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+    }
+    #pageGioHD #gioHelpPopover {
+      right: 0;
+      z-index: 1020;
+    }
+
+    /* Viên thuốc chọn Tháng vàng kem chuẩn web */
+    #pageGioHD .gh-month-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border: 1.4px solid #fbbf24;
       color: #0f172a;
-      font-size: 12.2px;
+      font-family: var(--gh-sans);
+      font-size: 12px;
       font-weight: 800;
       line-height: 1;
-      box-sizing: border-box;
-      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
       white-space: nowrap;
-      cursor: default;
-      user-select: none;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(251, 191, 36, 0.34);
+      transition: background 0.15s ease, box-shadow 0.15s ease;
     }
-    #pageGioHD .gh-month-pill .m-dot {
+    html[data-theme="dark"] #pageGioHD .gh-month-trigger {
+      background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+      border-color: #fbbf24;
+      color: #0f172a;
+    }
+    @media (hover: hover) {
+      #pageGioHD .gh-month-trigger:hover {
+        background: linear-gradient(180deg, #fef08a 0%, #fcd34d 100%);
+        box-shadow: 0 3px 12px rgba(251, 191, 36, 0.44);
+      }
+    }
+    #pageGioHD .gh-month-trigger .m-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
       background: #059669;
       flex-shrink: 0;
     }
-    #pageGioHD .nhd-actions {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-    #pageGioHD .nhd-bottom-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    #pageGioHD .gh-row-vsep {
-      width: 1px;
-      height: 24px;
-      background: rgba(255, 255, 255, 0.16);
-      flex-shrink: 0;
-    }
 
-    /* Dải 7 nút ngày theo tuần T2 -> CN (đồng bộ .day-pill bên Lịch trực) */
-    #pageGioHD .day-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-    }
-    #pageGioHD button.day-pill {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-width: 56px;
-      height: 38px;
-      padding: 3px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.05);
-      color: #cbd5e1;
-      cursor: pointer;
-      box-shadow: none;
-      transition: all 0.14s ease;
-    }
-    @media (hover: hover) {
-      #pageGioHD button.day-pill:hover:not(:disabled):not(.active) {
-        background: rgba(255, 255, 255, 0.14);
-        border-color: rgba(255, 255, 255, 0.34);
-        color: #ffffff;
-      }
-    }
-    #pageGioHD button.day-pill.is-weekend {
-      border-color: rgba(251, 191, 36, 0.26);
-    }
-    #pageGioHD button.day-pill.is-key-pill:not(.active) {
-      border-color: rgba(245, 213, 101, 0.65);
-      color: var(--gold-date);
-      background: rgba(245, 213, 101, 0.10);
-    }
-    #pageGioHD button.day-pill:disabled {
-      opacity: 0.28;
-      cursor: not-allowed;
-    }
-    #pageGioHD button.day-pill.active {
-      background: #f59e0b;
-      border-color: #f59e0b;
-      color: #0b1628;
-      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.38);
-      opacity: 1;
-    }
-    #pageGioHD .day-pill small {
-      font-size: 9.2px;
-      font-weight: 700;
-      opacity: 0.9;
-      line-height: 1.1;
-      white-space: nowrap;
-    }
-    #pageGioHD .day-pill b {
-      font-family: var(--gh-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 11.8px;
-      font-weight: 800;
-      line-height: 1.2;
-      margin-top: 1px;
-    }
-
-    /* Custom dropdown menus (.gh-dd) dùng chung cho Nguồn & Ngưỡng */
+    /* Custom dropdown menus (.gh-dd) cho Tháng, Nguồn & Ngưỡng */
     #pageGioHD .gh-dd {
       position: relative;
-      display: inline-block;
+      display: inline-flex;
+    }
+    #pageGioHD .gh-dd.open {
+      z-index: 60;
     }
     #pageGioHD .gh-dd-trigger {
       display: inline-flex;
@@ -395,94 +642,52 @@
       gap: 7px;
       cursor: pointer;
       white-space: nowrap;
-      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
     }
     #pageGioHD .gh-dd-chev {
       flex-shrink: 0;
-      transition: transform 0.2s ease;
+      transition: transform 0.18s ease;
     }
     #pageGioHD .gh-dd.open .gh-dd-chev {
       transform: rotate(180deg);
     }
-    #pageGioHD .gh-source-trigger {
-      height: 33px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.09);
-      color: #e2e8f0;
-      font-family: var(--gh-sans);
-      font-size: 11.8px;
-      font-weight: 700;
-    }
-    #pageGioHD .gh-source-trigger:focus,
-    #pageGioHD .gh-source-dd.open .gh-source-trigger {
-      background: rgba(255, 255, 255, 0.18);
-      border-color: rgba(255, 255, 255, 0.36);
+    #pageGioHD .gh-dd.open .gh-pill-btn {
+      background: rgba(14, 48, 86, 0.94);
+      border-color: rgba(125, 211, 252, 0.9);
       color: #ffffff;
-      outline: none;
-    }
-    @media (hover: hover) {
-      #pageGioHD .gh-source-trigger:hover {
-        background: rgba(255, 255, 255, 0.18);
-        border-color: rgba(255, 255, 255, 0.36);
-        color: #ffffff;
-      }
     }
     #pageGioHD .gh-limit-trigger {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(245, 213, 101, 0.55);
-      background: rgba(9, 20, 38, 0.55);
-      color: var(--gold-date);
-      font-family: var(--gh-mono);
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    #pageGioHD .gh-limit-trigger:focus,
-    #pageGioHD .gh-limit-dd.open .gh-limit-trigger {
-      border-color: var(--gold-date);
-      background: rgba(9, 20, 38, 0.72);
-      color: #fde68a;
-      outline: none;
-    }
-    @media (hover: hover) {
-      #pageGioHD .gh-limit-trigger:hover {
-        border-color: var(--gold-date);
-        background: rgba(9, 20, 38, 0.72);
-        color: #fde68a;
-      }
     }
     #pageGioHD .gh-dd-menu {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 7px);
       left: 0;
       min-width: 236px;
-      max-width: calc(100vw - 32px);
+      max-width: calc(100vw - 24px);
       max-height: 320px;
       overflow-y: auto;
       background: var(--gh-surface);
+      color: var(--gh-text);
       border: 1px solid var(--line-strong);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 6px;
-      box-shadow: 0 18px 40px rgba(15, 32, 56, 0.22);
+      box-shadow: 0 18px 42px rgba(15, 35, 66, 0.24);
       display: none;
       flex-direction: column;
       gap: 2px;
-      z-index: 95;
+      z-index: 1005;
     }
     html[data-theme="dark"] #pageGioHD .gh-dd-menu {
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68);
     }
+    #pageGioHD .gh-dd-menu.gh-align-right,
     #pageGioHD .gh-source-dd .gh-dd-menu {
       left: auto;
       right: 0;
-      min-width: 244px;
+      min-width: 256px;
     }
     #pageGioHD .gh-limit-dd .gh-dd-menu {
-      min-width: 226px;
+      min-width: 232px;
       overflow-y: visible;
     }
     #pageGioHD .gh-dd.open .gh-dd-menu {
@@ -490,13 +695,13 @@
     }
     #pageGioHD button.gh-dd-item {
       display: grid;
-      grid-template-columns: 20px minmax(0, 1fr);
-      align-items: center;
-      gap: 6px;
+      grid-template-columns: 18px minmax(0, 1fr);
+      align-items: start;
+      gap: 7px;
       width: 100%;
-      padding: 8px 10px;
+      padding: 7.5px 10px;
       border: none;
-      border-radius: 10px;
+      border-radius: 9px;
       background: transparent;
       color: var(--gh-text);
       text-align: left;
@@ -505,32 +710,56 @@
       transition: background 0.13s ease;
     }
     @media (hover: hover) {
-      #pageGioHD button.gh-dd-item:hover {
+      #pageGioHD button.gh-dd-item:hover:not(:disabled) {
         background: var(--gh-surface-2);
         color: var(--gh-text);
       }
     }
     #pageGioHD button.gh-dd-item.is-selected {
-      background: var(--gh-surface-3);
+      background: rgba(2, 132, 199, 0.10);
       color: var(--gh-text);
     }
+    html[data-theme="dark"] #pageGioHD button.gh-dd-item.is-selected {
+      background: rgba(56, 189, 248, 0.14);
+    }
     #pageGioHD .gh-dd-check {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       color: var(--p08-text);
       text-align: center;
+      line-height: 1.3;
     }
     #pageGioHD .gh-dd-title {
-      font-size: 12.8px;
-      font-weight: 700;
+      font-size: 12.4px;
+      font-weight: 800;
       color: var(--gh-text);
       line-height: 1.25;
     }
     #pageGioHD .gh-dd-meta {
-      font-size: 11px;
+      font-size: 10.8px;
       color: var(--gh-muted);
       margin-top: 1px;
       font-weight: 500;
+      line-height: 1.3;
+    }
+    #pageGioHD button.gh-dd-item.is-selected .gh-dd-meta {
+      color: var(--run);
+      font-weight: 700;
+    }
+    #pageGioHD button.gh-dd-action .gh-dd-action-ico {
+      color: #d97706;
+    }
+    html[data-theme="dark"] #pageGioHD button.gh-dd-action .gh-dd-action-ico {
+      color: #fbbf24;
+    }
+    #pageGioHD button#btnTriggerSync {
+      min-width: 0;
+      height: auto;
+      font-variant-numeric: tabular-nums;
+    }
+    #pageGioHD button#btnTriggerSync:disabled {
+      opacity: 0.72;
+      cursor: wait;
     }
 
     #pageGioHD .gh-limit-menu-sep {
@@ -611,46 +840,126 @@
       color: var(--gh-muted);
     }
 
+    /* Nút Báo cáo trên hàng 2 */
     #pageGioHD .btn-report {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      height: 33px;
-      padding: 0 13px;
+      height: 30px;
+      padding: 0 12px;
       border-radius: 999px;
-      font-size: 12.2px;
-      font-weight: 800;
+      font-family: var(--gh-sans);
+      font-size: 11.8px;
+      font-weight: 700;
       line-height: 1;
       box-sizing: border-box;
-      background: rgba(9, 20, 38, 0.55);
-      border: 1px solid rgba(245, 213, 101, 0.55);
-      color: var(--gold-date);
+      background: rgba(8, 28, 52, 0.82);
+      border: 1px solid rgba(224, 242, 254, 0.44);
+      color: #f8fafc;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.14s ease;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     @media (hover: hover) {
       #pageGioHD .btn-report:hover {
-        background: rgba(9, 20, 38, 0.72);
-        border-color: var(--gold-date);
-        color: #fde68a;
+        background: rgba(14, 48, 86, 0.94);
+        border-color: rgba(125, 211, 252, 0.9);
+        color: #ffffff;
       }
     }
     #pageGioHD .btn-report.is-open {
-      background: rgba(245, 213, 101, 0.20);
-      border-color: var(--gold-date);
-      color: #fde68a;
-      box-shadow: 0 0 0 2px rgba(245, 213, 101, 0.16);
+      background: rgba(12, 34, 62, 0.92);
+      border-color: #fbbf24;
+      color: #fef08a;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.22);
     }
     #pageGioHD .btn-report .chev {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       flex-shrink: 0;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #pageGioHD .btn-report.is-open .chev {
       transform: rotate(180deg);
+    }
+
+    /* Dải 7 ngày thật bên trái hàng 3 (mặt biển bên phải thoáng cho cano X-Quang) */
+    #pageGioHD .gio-day-strip {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 11px;
+      background: rgba(6, 20, 38, 0.82);
+      border: 1px solid rgba(186, 230, 253, 0.34);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      max-width: 100%;
+    }
+    #pageGioHD button.day-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      cursor: pointer;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      box-shadow: none;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    @media (hover: hover) {
+      #pageGioHD button.day-pill:hover:not(:disabled):not(.active) {
+        background: rgba(56, 189, 248, 0.22);
+        color: #ffffff;
+      }
+    }
+    #pageGioHD button.day-pill.is-weekend:not(.active) {
+      color: #e2e8f0;
+    }
+    #pageGioHD button.day-pill.is-key-pill:not(.active) {
+      border-color: rgba(251, 191, 36, 0.62);
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    #pageGioHD button.day-pill:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+    #pageGioHD button.day-pill.active {
+      background: linear-gradient(180deg, #f59e0b 0%, #ea580c 100%);
+      border-color: rgba(254, 240, 138, 0.65);
+      color: #0f172a;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.45);
+      opacity: 1;
+    }
+    #pageGioHD .day-pill small {
+      font-size: 9.2px;
+      font-weight: 800;
+      opacity: 0.82;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+    #pageGioHD button.day-pill.active small {
+      opacity: 1;
+    }
+    #pageGioHD .day-pill b {
+      font-family: var(--gh-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.4px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-top: 1px;
     }
 
     #pageGioHD .btn-xs {
@@ -660,9 +969,10 @@
       white-space: nowrap;
     }
     #pageGioHD .btn-copy-dark {
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       color: #f1f5f9;
+      cursor: pointer;
     }
     #pageGioHD .btn-copy-solo {
       background: var(--gh-surface);
@@ -693,14 +1003,16 @@
     }
 
     #pageGioHD .report-drawer-wrap {
+      position: relative;
+      z-index: 12;
       padding: 0;
     }
     #pageGioHD .report-drawer-pad {
-      padding-top: 11px;
+      padding-top: 12px;
     }
     #pageGioHD .report-drawer-box {
       padding: 12px 0 1px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(224, 242, 254, 0.22);
     }
     #pageGioHD .dock-report-grid {
       display: grid;
@@ -708,13 +1020,15 @@
       gap: 11px;
     }
     #pageGioHD .dock-report-card {
-      background: rgba(255, 255, 255, 0.065);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(6, 20, 38, 0.88);
+      border: 1px solid rgba(186, 230, 253, 0.28);
       border-radius: 11px;
       padding: 12px 14px 13px;
       display: flex;
       flex-direction: column;
       gap: 8px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
     #pageGioHD .drc-head {
       display: flex;
@@ -739,74 +1053,6 @@
       user-select: all;
     }
 
-    /* Trạng thái đồng bộ đặt cùng hàng 2 bên phải (giống .nhd-sync-wrap) */
-    #pageGioHD .nhd-sync-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      min-width: 0;
-    }
-    #pageGioHD .meta-dot {
-      width: 7.5px;
-      height: 7.5px;
-      border-radius: 50%;
-      background: var(--run);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
-      flex-shrink: 0;
-    }
-    #pageGioHD .meta-dot.is-loading {
-      background: var(--warn);
-      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
-    }
-    #pageGioHD .meta-dot.is-error {
-      background: var(--alert);
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
-    }
-    #pageGioHD #gioHdStatusText {
-      font-family: var(--gh-mono);
-      font-variant-numeric: tabular-nums;
-      font-size: 11px;
-      color: #9eb5d3;
-      font-weight: 400;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    html[data-theme="dark"] #pageGioHD #gioHdStatusText {
-      color: #9eb5d3;
-    }
-    #pageGioHD .util-btn,
-    #pageGioHD #btnTriggerSync,
-    #pageGioHD #btnRefreshGioHd {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 33px;
-      padding: 0 11px;
-      margin-left: 0;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.09);
-      color: #e2e8f0;
-      font-family: var(--gh-sans);
-      font-size: 11.8px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      filter: none;
-      transition: all 0.14s ease;
-    }
-    @media (hover: hover) {
-      #pageGioHD .util-btn:hover:not(:disabled),
-      #pageGioHD #btnTriggerSync:hover:not(:disabled),
-      #pageGioHD #btnRefreshGioHd:hover:not(:disabled) {
-        border-color: rgba(255, 255, 255, 0.36);
-        color: #ffffff;
-        background: rgba(255, 255, 255, 0.18);
-        filter: none;
-      }
-    }
     /* Nút Mở rộng / Thu gọn bảng Giờ HĐ Cano (kiểu pill viền xám chuẩn chung) */
     #pageGioHD #btnToggleGioHdRows {
       display: inline-flex;
@@ -845,19 +1091,6 @@
         border-color: var(--border, #2d4c75);
         color: #f8fafc;
       }
-    }
-    #pageGioHD #btnRefreshGioHd.is-done {
-      background: #15803d;
-      border-color: #15803d;
-      color: #ffffff;
-    }
-    #pageGioHD #btnTriggerSync {
-      min-width: 114px;
-      font-variant-numeric: tabular-nums;
-    }
-    #pageGioHD #btnTriggerSync:disabled {
-      opacity: 0.72;
-      cursor: wait;
     }
 
     /* === 3. LƯỚI 3 THẺ CANO (P05 -> P07 -> P08) === */
@@ -1347,23 +1580,11 @@
     }
 
     /* === RESPONSIVE === */
-    @media (min-width: 1024px) {
-      #pageGioHD .gh-row-bottom {
-        flex-wrap: nowrap;
-      }
-      #pageGioHD .gh-row-bottom .nhd-bottom-left {
-        flex-wrap: nowrap;
-        flex-shrink: 0;
-      }
-      #pageGioHD .day-pills {
-        flex-wrap: nowrap;
-      }
-    }
     @media (min-width: 1181px) {
       #pageGioHD .gh-row-top {
         flex-wrap: nowrap;
       }
-      #pageGioHD .gh-row-top .nhd-actions {
+      #pageGioHD .gh-row-top .gh-dock-tools {
         flex-wrap: nowrap;
       }
     }
@@ -1371,9 +1592,29 @@
       #pageGioHD .cards-grid { grid-template-columns: 1fr; }
       #pageGioHD .dock-report-grid { grid-template-columns: 1fr; }
     }
-    @media (max-width: 920px) {
+    @media (max-width: 900px) {
       #pageGioHD .gh-inner {
         gap: 10px;
+      }
+      #pageGioHD .control-deck.gio-dock {
+        padding: 13px 14px 14px;
+        min-height: 226px;
+      }
+      #pageGioHD .gh-dock-body {
+        gap: 11px;
+        min-height: 198px;
+      }
+      #pageGioHD .gh-title-wrap {
+        flex: 1 1 100%;
+      }
+      #pageGioHD #gioHdStatusText {
+        white-space: normal;
+        line-height: 1.35;
+        max-width: 100%;
+      }
+      #pageGioHD .gio-day-strip {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
       }
     }
     @media (max-width: 768px) {
@@ -1383,43 +1624,28 @@
       }
     }
     @media (max-width: 720px) {
-      #pageGioHD .control-deck {
-        padding: 11px 12px;
+      #pageGioHD .control-deck.gio-dock {
+        padding: 12px 12px 13px;
+        min-height: 214px;
       }
       #pageGioHD .gh-dock-body {
-        gap: 9px;
+        gap: 10px;
+        min-height: 188px;
       }
-      #pageGioHD .nhd-title {
-        font-size: 15px;
-      }
-      #pageGioHD #gioHdStatusText {
-        white-space: normal;
-        line-height: 1.35;
-      }
-      #pageGioHD .nhd-bottom-left {
-        width: 100%;
-      }
-      #pageGioHD .day-pills {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        max-width: 100%;
-        padding-bottom: 2px;
-        -webkit-overflow-scrolling: touch;
+      #pageGioHD .gh-dock-title {
+        font-size: 14.8px;
       }
       #pageGioHD button.day-pill {
-        flex-shrink: 0;
-        min-width: 52px;
+        min-width: 48px;
+        padding: 5px 8px;
       }
     }
     @media (max-width: 680px) {
-      #pageGioHD .gh-row-vsep {
-        display: none;
-      }
-      #pageGioHD .nhd-actions {
+      #pageGioHD .gh-row-top .gh-dock-tools {
         width: 100%;
       }
       #pageGioHD .gh-source-dd {
-        flex: 1 1 170px;
+        flex: 1 1 150px;
         min-width: 0;
       }
       #pageGioHD .gh-source-trigger {
@@ -1473,7 +1699,32 @@
     @media (prefers-reduced-motion: reduce) {
       #pageGioHD .accordion,
       #pageGioHD .h-seg-prev,
-      #pageGioHD .h-seg-today {
+      #pageGioHD .h-seg-today,
+      #pageGioHD .gh-anim,
+      #pageGioHD .gh-wave-back,
+      #pageGioHD .gh-wave-mid,
+      #pageGioHD .gh-wave-front,
+      #pageGioHD .gh-twinkle,
+      #pageGioHD .gh-sun-rays,
+      #pageGioHD .gh-cloud-a,
+      #pageGioHD .gh-cloud-b,
+      #pageGioHD .gh-gull-flock,
+      #pageGioHD .gh-gull-wing,
+      #pageGioHD .gh-cargo-crawl,
+      #pageGioHD .gh-buoy-bob,
+      #pageGioHD .gh-buoy-strobe-green,
+      #pageGioHD .gh-boat-pitch,
+      #pageGioHD .gh-flag-wave,
+      #pageGioHD .gh-radar-bar,
+      #pageGioHD .gh-wake-spray,
+      #pageGioHD .gh-bubble-jet,
+      #pageGioHD .gh-exhaust-puff,
+      #pageGioHD .gh-pipe-flow,
+      #pageGioHD .gh-warn-blink,
+      #pageGioHD .gh-port-glow-breath,
+      #pageGioHD .gh-wrench-turn,
+      #pageGioHD .gh-lh-sweep,
+      #pageGioHD .gh-moon-shim {
         animation: none;
         transition: none;
       }
@@ -1516,6 +1767,7 @@
         border: none;
         box-shadow: none;
       }
+      #pageGioHD .gio-scene-clip,
       #pageGioHD .accordion,
       #pageGioHD #controlRegion,
       #pageGioHD .btn-copy-solo,

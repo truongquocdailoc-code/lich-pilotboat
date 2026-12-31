@@ -927,42 +927,531 @@
       </div>
     </div>
 
-    <!-- 2. KHỐI ĐIỀU KHIỂN THỐNG NHẤT: DOCK NAVY 2 HÀNG ĐỒNG BỘ LỊCH TRỰC -->
+    <!-- 2. KHỐI ĐIỀU KHIỂN: CẢNH BIỂN SÁNG/TỐI "CANO X-QUANG BUỒNG MÁY SỐNG" -->
     <section id="controlRegion" class="no-print" aria-label="Thanh điều khiển báo cáo giờ hoạt động">
-      <div class="control-deck">
+      <div class="control-deck gio-dock" id="gioDock">
+        <div class="gio-scene-clip" aria-hidden="true">
+          <svg class="gio-scene-svg" viewBox="0 0 1280 252" preserveAspectRatio="xMidYMax slice">
+            <defs>
+              <radialGradient id="ghSunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+                <stop offset="35%" stop-color="#fef08a" stop-opacity="0.68"/>
+                <stop offset="72%" stop-color="#fde047" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="ghMoonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.46"/>
+                <stop offset="60%" stop-color="#fde68a" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#fde68a" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ghLhBeamGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.62"/>
+                <stop offset="100%" stop-color="#fef08a" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="ghBuoyGreenGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#bbf7d0" stop-opacity="0.98"/>
+                <stop offset="45%" stop-color="#22c55e" stop-opacity="0.56"/>
+                <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Đèn ĐỎ MẠN TRÁI (PORT LIGHT) trên nóc cam — chỉ tỏa quầng tròn dịu, không loe như đèn pha -->
+              <radialGradient id="ghPortRedHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                <stop offset="30%" stop-color="#ff3b3b" stop-opacity="0.88"/>
+                <stop offset="64%" stop-color="#dc2626" stop-opacity="0.30"/>
+                <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Ngọn lửa cháy trong xi-lanh (tâm trắng nóng -> vàng -> cam -> đỏ) -->
+              <radialGradient id="ghCombustFlameGrad" cx="50%" cy="22%" r="78%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+                <stop offset="28%" stop-color="#fef08a" stop-opacity="0.96"/>
+                <stop offset="62%" stop-color="#f97316" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+              </radialGradient>
+
+              <!-- Sơn khối thân tàu & cabin -->
+              <linearGradient id="ghHullNavyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e3c62"/>
+                <stop offset="55%" stop-color="#112642"/>
+                <stop offset="100%" stop-color="#091527"/>
+              </linearGradient>
+              <linearGradient id="ghHullRedGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dc2626"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+              <linearGradient id="ghCabinWhiteGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="72%" stop-color="#e2e8f0"/>
+                <stop offset="100%" stop-color="#cbd5e1"/>
+              </linearGradient>
+              <linearGradient id="ghOrangeRoofGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#c2410c"/>
+              </linearGradient>
+              <linearGradient id="ghGlassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="55%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0c4a6e"/>
+              </linearGradient>
+
+              <radialGradient id="ghEngineRoomLight" cx="46%" cy="22%" r="72%">
+                <stop offset="0%" id="ghErGlow0" stop-color="#a7f3d0" stop-opacity="0.70"/>
+                <stop offset="48%" id="ghErGlow1" stop-color="#10b981" stop-opacity="0.26"/>
+                <stop offset="100%" stop-color="#091628" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="ghMetalBlock" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cbd5e1"/>
+                <stop offset="45%" stop-color="#64748b"/>
+                <stop offset="100%" stop-color="#334155"/>
+              </linearGradient>
+              <linearGradient id="ghBrassMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="52%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#92400e"/>
+              </linearGradient>
+              <linearGradient id="ghBowHeadlight" x1="1" y1="0.5" x2="0" y2="0.5">
+                <stop offset="0%" stop-color="#fef08a" stop-opacity="0.62"/>
+                <stop offset="58%" stop-color="#fde047" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#fde047" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="ghWarnLampGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" id="ghWlGlow0" stop-color="#bbf7d0" stop-opacity="0.98"/>
+                <stop offset="50%" id="ghWlGlow1" stop-color="#10b981" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- LỚP 1: BẦU TRỜI NGÀY / ĐÊM -->
+            <g class="gh-only-night">
+              <circle class="gh-twinkle gh-anim" cx="460" cy="24" r="1.2" fill="#e2e8f0"/>
+              <circle class="gh-twinkle gh-anim" cx="545" cy="16" r="1" fill="#fde68a" style="animation-delay:-0.9s;"/>
+              <circle class="gh-twinkle gh-anim" cx="630" cy="30" r="1.3" fill="#ffffff" style="animation-delay:-1.8s;"/>
+              <circle class="gh-twinkle gh-anim" cx="765" cy="18" r="1.1" fill="#7dd3fc" style="animation-delay:-2.5s;"/>
+              <circle class="gh-twinkle gh-anim" cx="890" cy="26" r="1" fill="#e2e8f0" style="animation-delay:-0.4s;"/>
+              <circle class="gh-twinkle gh-anim" cx="1165" cy="24" r="1.2" fill="#fde68a" style="animation-delay:-1.4s;"/>
+              <g transform="translate(652, 36)">
+                <circle r="24" fill="url(#ghMoonGlow)"/>
+                <path d="M 9.37,5.76 A 11.0,11.0 0 1,1 1.18,-10.94 A 9.3,9.3 0 0,0 9.37,5.76 Z" fill="#fef08a"/>
+              </g>
+              <g transform="translate(652, 212)">
+                <g class="gh-moon-shim gh-anim">
+                  <rect x="-18" y="0" width="36" height="2.2" rx="1" fill="#fef08a"/>
+                  <rect x="-12" y="7" width="24" height="1.8" rx="1" fill="#fde047"/>
+                  <rect x="-7" y="14" width="14" height="1.5" rx="1" fill="#fde047"/>
+                </g>
+              </g>
+            </g>
+
+            <g class="gh-only-day">
+              <g transform="translate(652, 40)">
+                <circle r="48" fill="url(#ghSunGlow)"/>
+                <g class="gh-sun-rays gh-anim" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+                  <line x1="0" y1="-21" x2="0" y2="-30"/><line x1="0" y1="21" x2="0" y2="30"/>
+                  <line x1="-21" y1="0" x2="-30" y2="0"/><line x1="21" y1="0" x2="30" y2="0"/>
+                  <line x1="-15" y1="-15" x2="-21" y2="-21"/><line x1="15" y1="15" x2="21" y2="21"/>
+                  <line x1="15" y1="-15" x2="21" y2="-21"/><line x1="-15" y1="15" x2="-21" y2="21"/>
+                </g>
+                <circle r="13.5" fill="#fef08a" stroke="#ffffff" stroke-width="1.4"/>
+              </g>
+              <g class="gh-cloud-a gh-anim" opacity="0.72" fill="#ffffff">
+                <path d="M160,36 Q178,18 206,24 Q228,10 256,24 Q274,21 282,36 Z"/>
+                <path d="M720,30 Q740,14 770,19 Q792,6 822,20 Q840,18 848,30 Z" opacity="0.85"/>
+              </g>
+              <g class="gh-cloud-b gh-anim" opacity="0.48" fill="#e0f2fe">
+                <path d="M440,54 Q462,38 492,44 Q514,32 544,46 Q562,44 570,54 Z"/>
+                <path d="M980,48 Q1002,32 1034,38 Q1056,26 1084,40 Q1100,38 1108,48 Z"/>
+              </g>
+              <g class="gh-gull-flock gh-anim" stroke="#ffffff" stroke-width="1.7" fill="none" stroke-linecap="round">
+                <g transform="translate(0, 56)"><path class="gh-gull-wing gh-anim" d="M-8,2.5 Q-4,-4 0,0 Q4,-4 8,2.5"/></g>
+                <g transform="translate(26, 46) scale(0.82)"><path class="gh-gull-wing gh-anim" style="animation-delay:-0.25s;" d="M-8,2.5 Q-4,-4 0,0 Q4,-4 8,2.5"/></g>
+                <g transform="translate(-22, 66) scale(0.72)"><path class="gh-gull-wing gh-anim" style="animation-delay:-0.52s;" d="M-8,2.5 Q-4,-4 0,0 Q4,-4 8,2.5"/></g>
+              </g>
+            </g>
+
+            <!-- LỚP 2: VỊNH KHÁNH HÒA, ĐẢO HẢI ĐĂNG, TÀU HÀNG XA & PHAO P7 -->
+            <path d="M340,202 Q420,164 505,180 Q575,150 665,182 Q760,160 870,188 Q1000,156 1140,182 Q1218,166 1280,186 L1280,252 L340,252 Z" fill="#0d3155" opacity="0.40"/>
+
+            <!-- Mũi đảo đá & Ngọn Hải Đăng sọc đỏ-trắng -->
+            <g transform="translate(476, 152)">
+              <path d="M-28,50 Q6,14 48,26 Q72,32 92,50 Z" fill="#133d4b" stroke="#2d5f6e" stroke-width="0.9"/>
+              <path d="M-12,48 Q16,24 44,32 Q62,38 74,48 Z" fill="#1b544c" opacity="0.72"/>
+              <rect x="6" y="21" width="12" height="8" fill="#f1f5f9" stroke="#475569" stroke-width="0.6"/>
+              <polygon points="4,21 12,16 20,21" fill="#dc2626"/>
+              <path d="M21,29 L23.5,2 L29.5,2 L32,29 Z" fill="#f8fafc" stroke="#475569" stroke-width="0.6"/>
+              <rect x="23" y="8" width="7" height="4.5" fill="#dc2626"/>
+              <rect x="22" y="18" width="9" height="4.8" fill="#dc2626"/>
+              <rect x="23" y="-3" width="7" height="5" rx="0.8" fill="#1e293b" stroke="#94a3b8" stroke-width="0.7"/>
+              <polygon points="22,-3 26.5,-8 31,-3" fill="#dc2626"/>
+              <!-- Ban ngày: lồng đèn tắt màu xám bạc, KHÔNG chiếu chùm đèn; Ban đêm: bật bóng & chùm đèn quét -->
+              <circle class="gh-only-day" cx="26.5" cy="-0.5" r="1.7" fill="#64748b"/>
+              <g class="gh-only-night">
+                <circle cx="26.5" cy="-0.5" r="2.4" fill="#fef08a"/>
+                <circle cx="26.5" cy="-0.5" r="7" fill="url(#ghMoonGlow)"/>
+                <polygon class="gh-lh-sweep gh-anim" points="29,-1.5 110,-16 110,14 29,1" fill="url(#ghLhBeamGrad)"/>
+              </g>
+            </g>
+
+            <!-- Tàu hàng rời nhỏ ngoài chân trời -->
+            <g class="gh-cargo-crawl gh-anim" opacity="0.68">
+              <g transform="translate(0, 172) scale(-0.62, 0.62)">
+                <rect x="14" y="8" width="6" height="9" fill="#eab308"/>
+                <path d="M17,28 L17,13 L33,13 L36,28 Z" fill="#f1f5f9"/>
+                <line x1="61" y1="26" x2="77" y2="8" stroke="#e2e8f0" stroke-width="1.8"/>
+                <line x1="84" y1="26" x2="100" y2="8" stroke="#e2e8f0" stroke-width="1.8"/>
+                <line x1="107" y1="26" x2="123" y2="8" stroke="#e2e8f0" stroke-width="1.8"/>
+                <path d="M4,28 L128,28 L149,22 L142,38 L10,38 Z" fill="#172a45" stroke="#64748b" stroke-width="0.9"/>
+                <path d="M8,34.5 L143.5,34.5 L142,38 L10,38 Z" fill="#b91c1c"/>
+              </g>
+            </g>
+
+            <g class="gh-wave-back gh-anim" id="ghWaveBack"></g>
+
+            <!-- Phao luồng xanh lá P7 -->
+            <g transform="translate(578, 160) scale(0.76)">
+              <g class="gh-buoy-bob gh-anim">
+                <circle class="gh-only-night gh-buoy-strobe-green gh-anim" cx="34" cy="17.5" r="17" fill="url(#ghBuoyGreenGlow)"/>
+                <path d="M29,22 Q29,11.5 34,11 Q39,11.5 39,22" fill="none" stroke="#16a34a" stroke-width="1.7"/>
+                <polygon points="34,0.5 27.6,10 40.4,10" fill="#16a34a" stroke="#86efac" stroke-width="0.8"/>
+                <rect x="31" y="16" width="6" height="5.2" rx="1" fill="#052e16" stroke="#4ade80" stroke-width="0.7"/>
+                <circle class="gh-only-day" cx="34" cy="17.5" r="2.2" fill="#065f46" stroke="#86efac" stroke-width="0.7"/>
+                <g class="gh-only-night gh-buoy-strobe-green gh-anim">
+                  <circle cx="34" cy="17.5" r="3.5" fill="#22c55e"/>
+                  <circle cx="34" cy="17.5" r="1.9" fill="#ecfdf5"/>
+                </g>
+                <line x1="22.5" y1="22" x2="45.5" y2="22" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+                <path d="M23.5,58 L29.2,22 L38.8,22 L44.5,58" fill="none" stroke="#16a34a" stroke-width="2.4"/>
+                <line x1="27" y1="33" x2="41" y2="33" stroke="#15803d" stroke-width="1.6"/>
+                <line x1="25" y1="49" x2="43" y2="49" stroke="#15803d" stroke-width="1.6"/>
+                <rect x="24" y="34" width="20" height="14" rx="1.6" fill="#15803d" stroke="#86efac" stroke-width="0.95"/>
+                <text x="34" y="44.7" text-anchor="middle" fill="#ffffff" font-size="10.2" font-weight="900" font-family="Arial, sans-serif">P7</text>
+                <path d="M15,59 Q34,53 53,59 L51,67 Q34,70 17,67 Z" fill="#16a34a" stroke="#052e16" stroke-width="1"/>
+                <path d="M16,63 Q34,66 52,63 L51,67 Q34,70 17,67 Z" fill="#14532d"/>
+              </g>
+            </g>
+
+            <g class="gh-wave-mid gh-anim" id="ghWaveMid"></g>
+
+            <!-- LỚP 3: CANO HOA TIÊU PHÓNG TO (HẠ NHẸ XUỐNG y=48 ĐỂ CỘT ĐÈN & CỜ THOÁNG KHỎI CỤM NÚT GÓC TRÊN PHẢI) -->
+            <g transform="translate(684, 48)">
+              <g class="gh-boat-pitch gh-anim">
+                <!-- Luồng đèn pha mũi tàu quét biển ban đêm -->
+                <polygon class="gh-only-night" points="222,41 -40,8 -40,108 222,52" fill="url(#ghBowHeadlight)"/>
+
+                <!-- Hơi xả nhiệt bay ngược về phía lái (bên phải) -->
+                <g id="ghExhaustGroup" transform="translate(496, 128)" style="opacity:0.24;">
+                  <circle class="gh-exhaust-puff gh-anim" cx="0" cy="0" r="6" fill="#fed7aa"/>
+                  <circle class="gh-exhaust-puff gh-anim" style="animation-delay:-0.45s;" cx="6" cy="-4" r="5" fill="#fde047"/>
+                  <circle class="gh-exhaust-puff gh-anim" style="animation-delay:-0.9s;" cx="2" cy="4" r="4.5" fill="#fb923c"/>
+                </g>
+
+                <!-- Bọt nước xoáy từ chân vịt 3 cánh bắn về phía sau -->
+                <g transform="translate(476, 174)">
+                  <circle class="gh-bubble-jet gh-anim" cx="0" cy="0" r="4" fill="#ffffff"/>
+                  <circle class="gh-bubble-jet gh-anim" style="animation-delay:-0.3s;" cx="10" cy="-6" r="3" fill="#bae6fd"/>
+                  <circle class="gh-bubble-jet gh-anim" style="animation-delay:-0.6s;" cx="18" cy="3" r="3.4" fill="#e0f2fe"/>
+                </g>
+
+                <!-- 1. LAN CAN INOX BOONG MŨI & LÁI + CỌC BÍCH -->
+                <g stroke="#e2e8f0" stroke-width="1.8" fill="none" stroke-linecap="round">
+                  <path d="M22,118 L34,94 L152,94 L164,114"/>
+                  <line x1="60" y1="94" x2="60" y2="115"/><line x1="94" y1="94" x2="94" y2="114"/><line x1="128" y1="94" x2="128" y2="114"/>
+                  <path d="M28,106 L158,105" stroke-width="1.1" opacity="0.8"/>
+                  <path d="M442,110 L446,90 L504,90 L502,112"/>
+                  <line x1="474" y1="90" x2="474" y2="111"/>
+                </g>
+                <rect x="68" y="108" width="12" height="5" rx="1.5" fill="#cbd5e1" stroke="#334155" stroke-width="0.8"/>
+                <rect x="70" y="104" width="3" height="5" fill="#94a3b8"/>
+                <rect x="75" y="104" width="3" height="5" fill="#94a3b8"/>
+
+                <!-- 2. CỘT RADAR, PHAO BÈ, ĐÈN HOA TIÊU TRẮNG/ĐỎ & CỜ CHỮ H BAY NGƯỢC VỀ LÁI -->
+                <g>
+                  <path d="M326,48 L334,12 L344,12 L352,48" fill="none" stroke="#e2e8f0" stroke-width="2.2" stroke-linejoin="round"/>
+                  <line x1="322" y1="26" x2="356" y2="26" stroke="#e2e8f0" stroke-width="1.6"/>
+                  <rect x="292" y="34" width="28" height="5" rx="2.5" fill="#f8fafc" stroke="#334155" stroke-width="0.8"/>
+                  <g transform="translate(306, 31)"><rect class="gh-radar-bar gh-anim" x="-16" y="-2" width="32" height="3.8" rx="1.8" fill="#ffffff" stroke="#475569" stroke-width="0.7"/></g>
+                  <rect x="358" y="37" width="26" height="11" rx="5.5" fill="#f8fafc" stroke="#475569" stroke-width="0.9"/>
+                  <line x1="365" y1="37" x2="365" y2="48" stroke="#64748b" stroke-width="1.1"/>
+                  <line x1="377" y1="37" x2="377" y2="48" stroke="#64748b" stroke-width="1.1"/>
+                  <rect x="224" y="35" width="12" height="12" rx="3" fill="#e2e8f0" stroke="#334155" stroke-width="0.9"/>
+                  <circle class="gh-only-day" cx="225" cy="41" r="3.6" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>
+                  <circle class="gh-only-night" cx="225" cy="41" r="4" fill="#fef08a"/>
+                  <!-- Cặp đèn Hoa tiêu Trắng trên Đỏ -->
+                  <circle cx="339" cy="6" r="3.4" fill="#ffffff" stroke="#475569" stroke-width="0.6"/>
+                  <circle cx="339" cy="15" r="3.3" fill="#ef4444" stroke="#7f1d1d" stroke-width="0.6"/>
+                  <circle class="gh-only-night" cx="339" cy="6" r="9" fill="#ffffff" opacity="0.34"/>
+                  <circle class="gh-only-night" cx="339" cy="15" r="9" fill="#ef4444" opacity="0.38"/>
+
+                  <!-- Cột cờ riêng (x=354) & Cờ chữ H bay ngược về phía lái (sang phải, mép trắng sát cột, mép đỏ ngoài cùng) -->
+                  <line x1="354" y1="48" x2="354" y2="10" stroke="#f1f5f9" stroke-width="1.6" stroke-linecap="round"/>
+                  <g transform="translate(354, 12)">
+                    <g class="gh-flag-wave gh-anim">
+                      <path d="M0,0 Q6.5,-2 13,0 L13,15.5 Q6.5,13.5 0,15.5 Z" fill="#ffffff" stroke="#0f172a" stroke-width="0.55"/>
+                      <path d="M13,0 Q19.5,2 26,0 L26,15.5 Q19.5,17.5 13,15.5 Z" fill="#dc2626" stroke="#0f172a" stroke-width="0.55"/>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 3. CABIN BUỒNG LÁI CHI TIẾT + HỘP ĐÈN ĐỎ MẠN TRÁI GẮN MÉP NÓC CAM -->
+                <g>
+                  <path d="M188,58 L206,46 L396,46 L418,58 Z" fill="url(#ghOrangeRoofGrad)" stroke="#7c2d12" stroke-width="1"/>
+                  <path d="M166,112 L192,58 L414,58 L434,112 Z" fill="url(#ghCabinWhiteGrad)" stroke="#334155" stroke-width="1.3"/>
+                  <polygon points="182,100 202,65 256,65 252,100" fill="url(#ghGlassGrad)" stroke="#1e293b" stroke-width="1.2"/>
+                  <rect x="262" y="66" width="38" height="33" rx="3" fill="url(#ghGlassGrad)" stroke="#1e293b" stroke-width="1.1"/>
+                  <rect x="307" y="66" width="38" height="33" rx="3" fill="url(#ghGlassGrad)" stroke="#1e293b" stroke-width="1.1"/>
+                  <rect x="352" y="66" width="38" height="33" rx="3" fill="url(#ghGlassGrad)" stroke="#1e293b" stroke-width="1.1"/>
+                  <g class="gh-only-night" opacity="0.42">
+                    <polygon points="182,100 202,65 256,65 252,100" fill="#fde047"/>
+                    <rect x="262" y="66" width="38" height="33" rx="3" fill="#fde047"/>
+                    <rect x="307" y="66" width="38" height="33" rx="3" fill="#fde047"/>
+                    <rect x="352" y="66" width="38" height="33" rx="3" fill="#fde047"/>
+                  </g>
+                  <!-- Thuyền trưởng cầm vô lăng & Thuyền phó -->
+                  <g transform="translate(226, 76)">
+                    <circle cx="0" cy="4" r="5" fill="#fde68a" stroke="#1e293b" stroke-width="0.7"/>
+                    <path d="M-6,2 Q0,-3 6,2 Z" fill="#0f172a"/>
+                    <path d="M-7,19 L-5,10 L6,10 L8,19 Z" fill="#1e3a5f"/>
+                    <ellipse cx="-14" cy="14" rx="3.2" ry="6" fill="none" stroke="#e2e8f0" stroke-width="1.4"/>
+                    <line x1="-5" y1="13" x2="-13" y2="14" stroke="#fde68a" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <g transform="translate(282, 79)">
+                    <circle cx="0" cy="3" r="4.5" fill="#fde68a" stroke="#1e293b" stroke-width="0.7"/>
+                    <path d="M-6,16 L-4,8 L5,8 L7,16 Z" fill="#1e3a5f"/>
+                  </g>
+                  <polygon points="196,67 210,67 194,98 184,98" fill="#ffffff" opacity="0.32"/>
+                  <polygon points="270,68 280,68 270,97 264,97" fill="#ffffff" opacity="0.22"/>
+                  <g transform="translate(414, 88)">
+                    <circle r="8.5" fill="none" stroke="#f97316" stroke-width="3.6"/>
+                    <circle r="8.5" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-dasharray="3.5 9.8"/>
+                  </g>
+                  <g transform="translate(486, 100)">
+                    <circle r="7.5" fill="none" stroke="#f97316" stroke-width="3.2"/>
+                    <circle r="7.5" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="3.2 8.6"/>
+                  </g>
+
+                  <!-- HỘP ĐÈN ĐỎ MẠN TRÁI (PORT LIGHT) GẮN TRÊN MÉP NÓC CAM (CHỈ TỎA QUẦNG TRÒN DỊU, KHÔNG LOE) -->
+                  <g transform="translate(250, 44)">
+                    <circle class="gh-only-night gh-port-glow-breath gh-anim" cx="3.2" cy="6" r="13.5" fill="url(#ghPortRedHalo)"/>
+                    <path d="M0,1 L13.5,1 L13.5,11 L0,11 L2,9 L10.5,9 L10.5,3 L2,3 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="0.75"/>
+                    <circle class="gh-only-day" cx="3.2" cy="6" r="2.7" fill="#7f1d1d" stroke="#fca5a5" stroke-width="0.5"/>
+                    <g class="gh-only-night">
+                      <circle cx="3.2" cy="6" r="3.3" fill="#ef4444"/>
+                      <circle cx="3.0" cy="6" r="1.4" fill="#ffe4e6"/>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 4. THÂN VỎ CANO LỚN + ĐƯỜNG MỚN NƯỚC ĐỎ -->
+                <g>
+                  <path d="M18,116 L168,110 L176,118 L24,122 Z" fill="url(#ghOrangeRoofGrad)"/>
+                  <path d="M6,114 L168,110 L434,110 L506,112 L488,178 L98,178 Q42,162 6,114 Z" fill="url(#ghHullNavyGrad)" stroke="#94a3b8" stroke-width="1.5"/>
+                  <path d="M12,121 L168,116 L504,117" fill="none" stroke="#f97316" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M74,166 L491,166 L488,178 L98,178 Q84,174 74,166 Z" fill="url(#ghHullRedGrad)"/>
+                  <line x1="72" y1="165" x2="492" y2="165" stroke="#e2e8f0" stroke-width="1.2" opacity="0.8"/>
+                  <text x="114" y="146" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="900" font-family="-apple-system, BlinkMacSystemFont, Arial, sans-serif" letter-spacing="0.8">PILOT</text>
+                </g>
+
+                <!-- 5. TRỤC CHÂN VỊT & CHÂN VỊT 3 CÁNH ĐỒNG THAU XOAY 60FPS -->
+                <g>
+                  <line x1="406" y1="158" x2="472" y2="174" stroke="#cbd5e1" stroke-width="4.2" stroke-linecap="round"/>
+                  <line x1="448" y1="165" x2="452" y2="171" stroke="#64748b" stroke-width="3"/>
+                  <path d="M482,167 L494,167 L492,184 L481,181 Z" fill="#475569" stroke="#cbd5e1" stroke-width="0.8"/>
+                  <g transform="translate(472, 174)">
+                    <g id="ghPropellerSpin">
+                      <ellipse cx="0" cy="-11" rx="3.8" ry="10.5" fill="url(#ghBrassMetal)" stroke="#78350f" stroke-width="0.7"/>
+                      <ellipse cx="0" cy="-11" rx="3.8" ry="10.5" fill="url(#ghBrassMetal)" stroke="#78350f" stroke-width="0.7" transform="rotate(120)"/>
+                      <ellipse cx="0" cy="-11" rx="3.8" ry="10.5" fill="url(#ghBrassMetal)" stroke="#78350f" stroke-width="0.7" transform="rotate(240)"/>
+                      <circle r="4.2" fill="#fef08a" stroke="#78350f" stroke-width="0.9"/>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 6. KHOANG CẮT LỚP X-QUANG BUỒNG MÁY — 4 XI-LANH NỔ CHUẨN 1-3-4-2 + TIA LỬA CHÁY -->
+                <g>
+                  <path d="M180,118 L428,118 Q436,118 436,126 L434,166 Q433,173 425,173 L184,173 Q175,173 175,165 L175,125 Q175,118 180,118 Z"
+                        fill="#071323" stroke="#94a3b8" stroke-width="1.8"/>
+                  <path d="M182,120 L426,120 Q434,120 434,127 L432,165 Q431,171 424,171 L185,171 Q177,171 177,164 L177,126 Q177,120 182,120 Z"
+                        fill="url(#ghEngineRoomLight)"/>
+                  <rect x="250" y="120" width="44" height="3" rx="1.5" fill="#fef08a"/>
+
+                  <!-- Đường ống dầu vàng & nước làm mát xanh -->
+                  <path d="M182,128 L234,128 L242,135" fill="none" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round"/>
+                  <path class="gh-pipe-flow gh-anim" d="M182,128 L234,128 L242,135" fill="none" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M184,167 L320,167 L332,158" fill="none" stroke="#1e293b" stroke-width="3.4" stroke-linecap="round"/>
+                  <path class="gh-pipe-flow gh-anim" d="M184,167 L320,167 L332,158" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+
+                  <!-- A. MÁY ĐÈN PHỤ (GE) -->
+                  <g transform="translate(184, 138)">
+                    <rect width="38" height="24" rx="3.5" fill="url(#ghMetalBlock)" stroke="#94a3b8" stroke-width="0.9"/>
+                    <rect x="4" y="4" width="16" height="16" rx="2" fill="#0f2942" stroke="#38bdf8" stroke-width="0.7"/>
+                    <text x="12" y="14.5" text-anchor="middle" fill="#7dd3fc" font-size="7.5" font-weight="900" font-family="ui-monospace, monospace">GE</text>
+                    <g transform="translate(29, 12)">
+                      <g id="ghGeRotorSpin">
+                        <circle r="6" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="3 2.5"/>
+                        <circle r="2.2" fill="#a7f3d0"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- B. ĐỘNG CƠ CHÍNH 4 XI-LANH NỔ ĐÚNG THỨ TỰ 1 - 3 - 4 - 2 + TIA LỬA & NGỌN LỬA -->
+                  <g transform="translate(228, 123)">
+                    <rect x="8" y="0" width="82" height="6.5" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="0.8"/>
+                    <circle cx="94" cy="3.5" r="6.2" fill="#64748b" stroke="#7dd3fc" stroke-width="1" id="ghTurboHousing"/>
+                    <g transform="translate(94, 3.5)"><circle id="ghTurboWheel" r="3.2" fill="none" stroke="#fb923c" stroke-width="2" stroke-dasharray="2 1.8"/></g>
+
+                    <rect x="4" y="6.5" width="90" height="39" rx="4" fill="url(#ghMetalBlock)" stroke="#cbd5e1" stroke-width="1"/>
+
+                    <!-- XI-LANH 1 (Nổ tại 0°) -->
+                    <g transform="translate(10, 10)">
+                      <rect id="ghCylWall1" x="0" y="0" width="16" height="26" rx="2" fill="#07111f" stroke="#64748b" stroke-width="0.8"/>
+                      <rect id="ghFlame1" x="1" y="1" width="14" height="10" rx="1.5" fill="url(#ghCombustFlameGrad)" opacity="0"/>
+                      <g id="ghSpark1" opacity="0">
+                        <polygon points="8,1 9.5,4.2 13,4.2 10.2,6.2 11.4,9.5 8,7.3 4.6,9.5 5.8,6.2 3,4.2 6.5,4.2" fill="#ffffff"/>
+                        <circle cx="8" cy="4.5" r="5" fill="#fef08a" opacity="0.65"/>
+                      </g>
+                      <rect x="6.6" y="-2" width="2.8" height="3.2" rx="0.8" fill="#fde047"/>
+                      <rect id="ghPist1" x="2" y="11" width="12" height="7" rx="1.2" fill="#f8fafc" stroke="#334155" stroke-width="0.6"/>
+                      <line id="ghRod1" x1="8" y1="18" x2="8" y2="26" stroke="#cbd5e1" stroke-width="2.2"/>
+                      <text id="ghCylNum1" x="8" y="33.5" text-anchor="middle" fill="#cbd5e1" font-size="6.8" font-weight="900" font-family="ui-monospace, monospace">1</text>
+                    </g>
+
+                    <!-- XI-LANH 2 (Nổ tại 540°) -->
+                    <g transform="translate(30, 10)">
+                      <rect id="ghCylWall2" x="0" y="0" width="16" height="26" rx="2" fill="#07111f" stroke="#64748b" stroke-width="0.8"/>
+                      <rect id="ghFlame2" x="1" y="1" width="14" height="10" rx="1.5" fill="url(#ghCombustFlameGrad)" opacity="0"/>
+                      <g id="ghSpark2" opacity="0">
+                        <polygon points="8,1 9.5,4.2 13,4.2 10.2,6.2 11.4,9.5 8,7.3 4.6,9.5 5.8,6.2 3,4.2 6.5,4.2" fill="#ffffff"/>
+                        <circle cx="8" cy="4.5" r="5" fill="#fef08a" opacity="0.65"/>
+                      </g>
+                      <rect x="6.6" y="-2" width="2.8" height="3.2" rx="0.8" fill="#fde047"/>
+                      <rect id="ghPist2" x="2" y="18" width="12" height="7" rx="1.2" fill="#f8fafc" stroke="#334155" stroke-width="0.6"/>
+                      <line id="ghRod2" x1="8" y1="25" x2="8" y2="26" stroke="#cbd5e1" stroke-width="2.2"/>
+                      <text id="ghCylNum2" x="8" y="33.5" text-anchor="middle" fill="#cbd5e1" font-size="6.8" font-weight="900" font-family="ui-monospace, monospace">2</text>
+                    </g>
+
+                    <!-- XI-LANH 3 (Nổ tại 180°) -->
+                    <g transform="translate(50, 10)">
+                      <rect id="ghCylWall3" x="0" y="0" width="16" height="26" rx="2" fill="#07111f" stroke="#64748b" stroke-width="0.8"/>
+                      <rect id="ghFlame3" x="1" y="1" width="14" height="10" rx="1.5" fill="url(#ghCombustFlameGrad)" opacity="0"/>
+                      <g id="ghSpark3" opacity="0">
+                        <polygon points="8,1 9.5,4.2 13,4.2 10.2,6.2 11.4,9.5 8,7.3 4.6,9.5 5.8,6.2 3,4.2 6.5,4.2" fill="#ffffff"/>
+                        <circle cx="8" cy="4.5" r="5" fill="#fef08a" opacity="0.65"/>
+                      </g>
+                      <rect x="6.6" y="-2" width="2.8" height="3.2" rx="0.8" fill="#fde047"/>
+                      <rect id="ghPist3" x="2" y="18" width="12" height="7" rx="1.2" fill="#f8fafc" stroke="#334155" stroke-width="0.6"/>
+                      <line id="ghRod3" x1="8" y1="25" x2="8" y2="26" stroke="#cbd5e1" stroke-width="2.2"/>
+                      <text id="ghCylNum3" x="8" y="33.5" text-anchor="middle" fill="#cbd5e1" font-size="6.8" font-weight="900" font-family="ui-monospace, monospace">3</text>
+                    </g>
+
+                    <!-- XI-LANH 4 (Nổ tại 360°) -->
+                    <g transform="translate(70, 10)">
+                      <rect id="ghCylWall4" x="0" y="0" width="16" height="26" rx="2" fill="#07111f" stroke="#64748b" stroke-width="0.8"/>
+                      <rect id="ghFlame4" x="1" y="1" width="14" height="10" rx="1.5" fill="url(#ghCombustFlameGrad)" opacity="0"/>
+                      <g id="ghSpark4" opacity="0">
+                        <polygon points="8,1 9.5,4.2 13,4.2 10.2,6.2 11.4,9.5 8,7.3 4.6,9.5 5.8,6.2 3,4.2 6.5,4.2" fill="#ffffff"/>
+                        <circle cx="8" cy="4.5" r="5" fill="#fef08a" opacity="0.65"/>
+                      </g>
+                      <rect x="6.6" y="-2" width="2.8" height="3.2" rx="0.8" fill="#fde047"/>
+                      <rect id="ghPist4" x="2" y="11" width="12" height="7" rx="1.2" fill="#f8fafc" stroke="#334155" stroke-width="0.6"/>
+                      <line id="ghRod4" x1="8" y1="18" x2="8" y2="26" stroke="#cbd5e1" stroke-width="2.2"/>
+                      <text id="ghCylNum4" x="8" y="33.5" text-anchor="middle" fill="#cbd5e1" font-size="6.8" font-weight="900" font-family="ui-monospace, monospace">4</text>
+                    </g>
+                  </g>
+
+                  <!-- C. HỘP SỐ 3 BÁNH RĂNG ĐỒNG THAU ĂN KHỚP THẬT (16 - 12 - 10) -->
+                  <g transform="translate(326, 130)">
+                    <rect x="0" y="2" width="65" height="36" rx="6" fill="rgba(15, 35, 62, 0.72)" stroke="#64748b" stroke-width="0.9"/>
+                    <g transform="translate(18, 20)">
+                      <g id="ghGearFlySpin">
+                        <path d="M 14.20,0.00 L 14.15,1.23 L 17.36,2.19 L 16.88,4.62 L 13.54,4.28 L 13.12,5.43 L 12.60,6.55 L 15.20,8.67 L 13.83,10.73 L 10.87,9.14 L 10.04,10.04 L 9.14,10.87 L 10.73,13.83 L 8.67,15.20 L 6.55,12.60 L 5.43,13.12 L 4.28,13.54 L 4.62,16.88 L 2.19,17.36 L 1.23,14.15 L 0.00,14.20 L -1.23,14.15 L -2.19,17.36 L -4.62,16.88 L -4.28,13.54 L -5.43,13.12 L -6.55,12.60 L -8.67,15.20 L -10.73,13.83 L -9.14,10.87 L -10.04,10.04 L -10.87,9.14 L -13.83,10.73 L -15.20,8.67 L -12.60,6.55 L -13.12,5.43 L -13.54,4.28 L -16.88,4.62 L -17.36,2.19 L -14.15,1.23 L -14.20,0.00 L -14.15,-1.23 L -17.36,-2.19 L -16.88,-4.62 L -13.54,-4.28 L -13.12,-5.43 L -12.60,-6.55 L -15.20,-8.67 L -13.83,-10.73 L -10.87,-9.14 L -10.04,-10.04 L -9.14,-10.87 L -10.73,-13.83 L -8.67,-15.20 L -6.55,-12.60 L -5.43,-13.12 L -4.28,-13.54 L -4.62,-16.88 L -2.19,-17.36 L -1.23,-14.15 L -0.00,-14.20 L 1.23,-14.15 L 2.19,-17.36 L 4.62,-16.88 L 4.28,-13.54 L 5.43,-13.12 L 6.55,-12.60 L 8.67,-15.20 L 10.73,-13.83 L 9.14,-10.87 L 10.04,-10.04 L 10.87,-9.14 L 13.83,-10.73 L 15.20,-8.67 L 12.60,-6.55 L 13.12,-5.43 L 13.54,-4.28 L 16.88,-4.62 L 17.36,-2.19 L 14.15,-1.23 Z M 5.20,0 A 5.20,5.20 0 1,0 -5.20,0 A 5.20,5.20 0 1,0 5.20,0 Z" fill="url(#ghBrassMetal)" fill-rule="evenodd" stroke="#78350f" stroke-width="0.7"/>
+                        <circle cx="8" cy="0" r="2" fill="#fef08a"/><circle cx="-8" cy="0" r="2" fill="#fef08a"/>
+                      </g>
+                    </g>
+                    <g transform="translate(43, 14)">
+                      <g id="ghGearMidSpin">
+                        <path d="M 10.00,0.00 L 9.93,1.15 L 12.62,2.13 L 12.00,4.46 L 9.18,3.97 L 8.66,5.00 L 8.03,5.96 L 9.86,8.16 L 8.16,9.86 L 5.96,8.03 L 5.00,8.66 L 3.97,9.18 L 4.46,12.00 L 2.13,12.62 L 1.15,9.93 L 0.00,10.00 L -1.15,9.93 L -2.13,12.62 L -4.46,12.00 L -3.97,9.18 L -5.00,8.66 L -5.96,8.03 L -8.16,9.86 L -9.86,8.16 L -8.03,5.96 L -8.66,5.00 L -9.18,3.97 L -12.00,4.46 L -12.62,2.13 L -9.93,1.15 L -10.00,0.00 L -9.93,-1.15 L -12.62,-2.13 L -12.00,-4.46 L -9.18,-3.97 L -8.66,-5.00 L -8.03,-5.96 L -9.86,-8.16 L -8.16,-9.86 L -5.96,-8.03 L -5.00,-8.66 L -3.97,-9.18 L -4.46,-12.00 L -2.13,-12.62 L -1.15,-9.93 L -0.00,-10.00 L 1.15,-9.93 L 2.13,-12.62 L 4.46,-12.00 L 3.97,-9.18 L 5.00,-8.66 L 5.96,-8.03 L 8.16,-9.86 L 9.86,-8.16 L 8.03,-5.96 L 8.66,-5.00 L 9.18,-3.97 L 12.00,-4.46 L 12.62,-2.13 L 9.93,-1.15 Z M 3.60,0 A 3.60,3.60 0 1,0 -3.60,0 A 3.60,3.60 0 1,0 3.60,0 Z" fill="url(#ghBrassMetal)" fill-rule="evenodd" stroke="#78350f" stroke-width="0.7"/>
+                        <circle cx="5.5" cy="0" r="1.5" fill="#ffffff"/>
+                      </g>
+                    </g>
+                    <g transform="translate(55, 30)">
+                      <g id="ghGearOutSpin">
+                        <path d="M 7.80,0.00 L 7.73,1.07 L 9.99,2.04 L 9.28,4.23 L 6.88,3.67 L 6.31,4.58 L 5.62,5.41 L 6.89,7.52 L 5.03,8.88 L 3.41,7.02 L 2.41,7.42 L 1.37,7.68 L 1.15,10.13 L -1.15,10.13 L -1.37,7.68 L -2.41,7.42 L -3.41,7.02 L -5.03,8.88 L -6.89,7.52 L -5.62,5.41 L -6.31,4.58 L -6.88,3.67 L -9.28,4.23 L -9.99,2.04 L -7.73,1.07 L -7.80,0.00 L -7.73,-1.07 L -9.99,-2.04 L -9.28,-4.23 L -6.88,-3.67 L -6.31,-4.58 L -5.62,-5.41 L -6.89,-7.52 L -5.03,-8.88 L -3.41,-7.02 L -2.41,-7.42 L -1.37,-7.68 L -1.15,-10.13 L 1.15,-10.13 L 1.37,-7.68 L 2.41,-7.42 L 3.41,-7.02 L 5.03,-8.88 L 6.89,-7.52 L 5.62,-5.41 L 6.31,-4.58 L 6.88,-3.67 L 9.28,-4.23 L 9.99,-2.04 L 7.73,-1.07 Z M 2.80,0 A 2.80,2.80 0 1,0 -2.80,0 A 2.80,2.80 0 1,0 2.80,0 Z" fill="#cbd5e1" fill-rule="evenodd" stroke="#334155" stroke-width="0.7"/>
+                        <circle r="2.5" fill="#f59e0b"/>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- D. BẢNG ĐỒNG HỒ ÁP SUẤT + ĐÈN CẢNH BÁO + ÔNG MÁY TRƯỞNG -->
+                  <g transform="translate(394, 124)">
+                    <rect x="0" y="0" width="34" height="22" rx="3" fill="#0f253d" stroke="#64748b" stroke-width="0.9"/>
+                    <circle cx="10" cy="11" r="6" fill="#020617" stroke="#cbd5e1" stroke-width="0.8"/>
+                    <line id="ghMiniGauge1" x1="10" y1="11" x2="14" y2="8" stroke="#fbbf24" stroke-width="1.3" stroke-linecap="round"/>
+                    <circle cx="24" cy="11" r="6" fill="#020617" stroke="#cbd5e1" stroke-width="0.8"/>
+                    <line id="ghMiniGauge2" x1="24" y1="11" x2="28" y2="12" stroke="#ef4444" stroke-width="1.3" stroke-linecap="round"/>
+                    <circle id="ghErWarnHalo" class="gh-warn-blink gh-anim" cx="31" cy="3" r="9" fill="url(#ghWarnLampGlow)"/>
+                    <circle id="ghErWarnDot" class="gh-warn-blink gh-anim" cx="31" cy="3" r="2.6" fill="#10b981" stroke="#ffffff" stroke-width="0.6"/>
+                  </g>
+
+                  <g id="ghChiefEngineer" transform="translate(398, 146)" style="opacity:0;">
+                    <circle cx="14" cy="3" r="4.2" fill="#fef3c7" stroke="#334155" stroke-width="0.6"/>
+                    <path d="M9.5,2 Q14,-2 18.5,2 Z" fill="#ffffff" stroke="#334155" stroke-width="0.5"/>
+                    <rect x="9.5" y="7.5" width="9" height="11" rx="2" fill="#f97316" stroke="#7c2d12" stroke-width="0.6"/>
+                    <line x1="11.5" y1="18.5" x2="11" y2="25" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    <line x1="16.5" y1="18.5" x2="17" y2="25" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/>
+                    <g transform="translate(10, 11)">
+                      <g class="gh-wrench-turn gh-anim">
+                        <line x1="0" y1="0" x2="-11" y2="-4" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="-10" y1="-4" x2="-16" y2="-8" stroke="#e2e8f0" stroke-width="2.5" stroke-linecap="round"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+
+                <!-- 7. BỌT SÓNG TRẮNG RẼ MŨI TÀU -->
+                <g class="gh-wake-spray gh-anim" fill="none" stroke-linecap="round">
+                  <path d="M52,166 Q24,146 6,166" stroke="#ffffff" stroke-width="3.2"/>
+                  <path d="M72,174 Q36,158 14,174" stroke="#e0f2fe" stroke-width="2.2"/>
+                  <path d="M22,158 Q10,148 2,154" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+                </g>
+              </g>
+            </g>
+
+            <g class="gh-wave-front gh-anim" id="ghWaveFront"></g>
+          </svg>
+        </div>
+
         <div class="gh-dock-body">
-          <!-- HÀNG 1: TIÊU ĐỀ + HUY HIỆU & 3 NÚT HÀNH ĐỘNG -->
-          <div class="nhd-row gh-row-top">
-            <div class="nhd-head-left">
-              <div class="nhd-title-row">
-                <h1 class="nhd-title">GIỜ HOẠT ĐỘNG ĐỘI TÀU CANO</h1>
+          <!-- HÀNG 1: TIÊU ĐỀ + BADGE CHỐT GIỜ NHỎ GỌN (KHÔNG CÓ BADGE ĐỎ VƯỢT MỐC) | NGUỒN (GỒM GỌI ONEDRIVE) + LÀM MỚI + ? -->
+          <div class="gh-dock-row gh-row-top">
+            <div class="gh-title-wrap">
+              <div class="gh-title-line">
+                <h2 class="gh-dock-title">GIỜ HOẠT ĐỘNG ĐỘI TÀU CANO</h2>
                 <span id="gioHdDateBadge" class="nhd-live"><span class="live-dot" aria-hidden="true"></span><span id="gioHdDateBadgeText">Đang tải...</span></span>
               </div>
-              <div class="nhd-sub">PILOT 05 · PILOT 07 · PILOT 08</div>
-              <div class="nhd-pill-row">
-                <span class="gh-month-pill" id="gioHdMonthPill" aria-label="Tháng dữ liệu hiện hành">
-                  <span class="m-dot" aria-hidden="true"></span>
-                  <span id="gioHdMonthPillLabel">Tháng --/----</span>
+              <p class="gh-dock-sub">
+                <span>Tổng hợp giờ chạy ngày &amp; lũy kế tháng (Σ)</span>
+                <span class="gh-sub-sep" aria-hidden="true">—</span>
+                <span class="gh-sub-sync">
+                  <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
+                  <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
                 </span>
-                <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
-                  <span>Báo cáo</span>
-                  <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-                </button>
-              </div>
+              </p>
             </div>
-            <div class="nhd-actions">
+
+            <div class="gh-dock-tools">
               <input type="hidden" id="gioHdSourceSelect" value="json" />
               <div class="gh-dd gh-source-dd" id="gioHdSourceDropdown">
-                <button type="button" class="gh-dd-trigger gh-source-trigger" id="gioHdSourceTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn nguồn dữ liệu" onclick="toggleGioHdDropdown('gioHdSourceDropdown', event)">
-                  <span id="gioHdSourceLabel">Nguồn: data.json (Nhanh)</span>
-                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                <button type="button" class="gh-dd-trigger gh-pill-btn gh-source-trigger" id="gioHdSourceTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn nguồn dữ liệu và đồng bộ OneDrive" onclick="toggleGioHdDropdown('gioHdSourceDropdown', event)">
+                  <span class="gh-pill-dot" id="gioHdSourceDot" aria-hidden="true"></span>
+                  <span id="gioHdSourceLabel">Nguồn: data.json</span>
+                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
-                <div class="gh-dd-menu" id="gioHdSourceMenu" role="listbox" aria-label="Chọn nguồn dữ liệu">
+                <div class="gh-dd-menu gh-align-right" id="gioHdSourceMenu" role="listbox" aria-label="Chọn nguồn dữ liệu">
                   <button type="button" class="gh-dd-item is-selected" role="option" aria-selected="true" data-val="json" onclick="selectGioHdSource('json')">
                     <span class="gh-dd-check">✓</span>
                     <div>
                       <div class="gh-dd-title">data.json (Nhanh)</div>
-                      <div class="gh-dd-meta">Đồng bộ từ OneDrive / GitHub</div>
+                      <div class="gh-dd-meta" id="gioHdSourceJsonMeta">Đồng bộ từ OneDrive / GitHub</div>
                     </div>
                   </button>
                   <button type="button" class="gh-dd-item" role="option" aria-selected="false" data-val="sheet" onclick="selectGioHdSource('sheet')">
@@ -972,29 +1461,65 @@
                       <div class="gh-dd-meta">Đọc trực tiếp tab CHECK NL</div>
                     </div>
                   </button>
+                  <div class="gh-limit-menu-sep" aria-hidden="true"></div>
+                  <button type="button" id="btnTriggerSync" class="gh-dd-item gh-dd-action" role="menuitem" onclick="triggerGitHubSyncAction()">
+                    <span class="gh-dd-check gh-dd-action-ico" aria-hidden="true">⚡</span>
+                    <div>
+                      <div class="gh-dd-title" id="btnTriggerSyncLabel">Gọi OneDrive</div>
+                      <div class="gh-dd-meta" id="btnTriggerSyncMeta">Kích hoạt sync.py cập nhật data.json</div>
+                    </div>
+                  </button>
                 </div>
               </div>
-              <button type="button" id="btnRefreshGioHd" class="util-btn" onclick="loadGioHdFromSheet(false, true)" title="Đọc lại dữ liệu nguồn">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+
+              <button type="button" id="btnRefreshGioHd" class="gh-pill-btn" onclick="loadGioHdFromSheet(false, true)" title="Đọc lại dữ liệu nguồn">
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
                 <span>Làm mới</span>
               </button>
-              <button type="button" id="btnTriggerSync" class="util-btn" onclick="triggerGitHubSyncAction()" title="Đồng bộ trực tiếp OneDrive">
-                <span aria-hidden="true">☁</span><span id="btnTriggerSyncLabel">Gọi OneDrive</span>
-              </button>
+
+              <div class="xl-help-wrap" id="gioHelpWrap">
+                <button type="button" class="xl-help-btn" id="btnGioHelp" aria-expanded="false" aria-controls="gioHelpPopover" title="Hướng dẫn quy tắc tính giờ &amp; chốt ngày">?</button>
+                <div class="xl-help-popover" id="gioHelpPopover" role="dialog" aria-label="Quy tắc theo dõi Giờ Hoạt Động Cano">
+                  <h4>Quy tắc theo dõi Giờ Hoạt Động Cano</h4>
+                  <ul>
+                    <li><b>Công thức tính giờ:</b> <b>Tổng giờ</b> = Giờ chạy + Giờ chờ / 2; cột lũy kế (<b>Σ</b>) cộng dồn từ đầu tháng đến hết ngày đang chọn.</li>
+                    <li><b>Chốt ngày tự động:</b> Mặc định chốt mốc <b>Hết ngày hôm qua</b>; bấm dải 7 ngày hoặc bất kỳ dòng nào trong bảng để đối chiếu lại ngày trước (tự quay về hôm qua sau 15 giây).</li>
+                    <li><b>Cảnh báo bảo dưỡng:</b> Tùy chỉnh <b>Ngưỡng</b> (20–500h); khi có máy đạt hoặc vượt ngưỡng, khoang máy X-Quang tăng vòng tua, chuyển ánh sáng cam-đỏ và hiện Máy trưởng kiểm tra.</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="nhd-sep" aria-hidden="true"></div>
+          <!-- HÀNG 2: THÁNG (VIÊN THUỐC VÀNG KEM) + BÁO CÁO + NGƯỠNG -->
+          <div class="gh-dock-row gh-row-mid">
+            <div class="gh-dock-tools">
+              <div class="gh-dd gh-month-dd" id="gioHdMonthDropdown">
+                <button type="button" class="gh-dd-trigger gh-month-trigger" id="gioHdMonthPill" aria-haspopup="listbox" aria-expanded="false" aria-label="Tháng dữ liệu hiện hành" onclick="toggleGioHdDropdown('gioHdMonthDropdown', event)">
+                  <span class="m-dot" aria-hidden="true"></span>
+                  <span id="gioHdMonthPillLabel">Tháng --/----</span>
+                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="gh-dd-menu" id="gioHdMonthMenu" role="listbox" aria-label="Tháng dữ liệu hiện hành">
+                  <button type="button" class="gh-dd-item is-selected" role="option" aria-selected="true" onclick="closeAllGioHdDropdowns()">
+                    <span class="gh-dd-check">✓</span>
+                    <div>
+                      <div class="gh-dd-title" id="gioHdMonthMenuTitle">Tháng --/----</div>
+                      <div class="gh-dd-meta" id="gioHdMonthMenuMeta">Bảng hiện hành · Đang tải dữ liệu...</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
 
-          <!-- HÀNG 2: DẢI 7 NGÀY + NGƯỠNG & TRẠNG THÁI ĐỒNG BỘ -->
-          <div class="nhd-row gh-row-bottom">
-            <div class="nhd-bottom-left">
-              <div class="day-pills" id="gioHdDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
-              <span class="gh-row-vsep" aria-hidden="true"></span>
+              <button type="button" id="reportToggleBtn" class="btn btn-report" aria-expanded="false" aria-controls="reportAccordion" onclick="toggleGioHdReportDrawer()">
+                <span>Báo cáo</span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+
               <div class="gh-dd gh-limit-dd" id="gioHdLimitDropdown">
-                <button type="button" class="gh-dd-trigger gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
+                <button type="button" class="gh-dd-trigger gh-pill-btn gh-limit-trigger" id="gioHdLimitTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngưỡng cảnh báo giờ hoạt động" onclick="toggleGioHdDropdown('gioHdLimitDropdown', event)">
                   <span id="gioHdLimitLabel">Ngưỡng: 140h</span>
-                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  <svg class="gh-dd-chev" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
                 </button>
                 <div class="gh-dd-menu gh-limit-menu" id="gioHdLimitMenu" role="menu" aria-label="Chọn ngưỡng cảnh báo giờ" onclick="event.stopPropagation()">
                   <button type="button" class="gh-dd-item is-selected" role="menuitemradio" aria-checked="true" data-limit="140" onclick="selectGioHdLimitPreset(140)">
@@ -1033,10 +1558,11 @@
                 </div>
               </div>
             </div>
-            <span class="nhd-sync-wrap">
-              <span class="meta-dot" id="gioHdMetaDot" aria-hidden="true"></span>
-              <span id="gioHdStatusText">Sẵn sàng tải dữ liệu...</span>
-            </span>
+          </div>
+
+          <!-- HÀNG 3: DẢI 7 NGÀY BÊN TRÁI (MẶT BIỂN BÊN PHẢI THOÁNG RỘNG CHO CANO X-QUANG) -->
+          <div class="gh-dock-row gh-row-days">
+            <div class="gio-day-strip day-pills" id="gioHdDayPills" role="tablist" aria-label="Chọn ngày trong tuần"></div>
           </div>
         </div>
 

@@ -35,6 +35,9 @@
           requestAnimationFrame(positionGioHdBarLabels);
         }
       }
+      if (typeof syncGioHdSceneState === "function") {
+        syncGioHdSceneState();
+      }
       if (pageId === "pageThoiTiet" && typeof initThoiTietIfNeeded === "function") {
         initThoiTietIfNeeded();
       } else if (typeof syncThoiTietAnimationState === "function") {
@@ -2860,6 +2863,9 @@ function setButtonState(btn, state, text) {
             gioHdCache.rows = [];
             gioHdCache.selectedIdx = -1;
             gioHdCache.showAllRows = false;
+          }
+          if (typeof syncGioHdSceneState === "function") {
+            syncGioHdSceneState();
           }
           if (typeof pauseLtVhfScene === "function") {
             pauseLtVhfScene(true);
